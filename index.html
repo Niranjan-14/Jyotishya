@@ -27,7 +27,7 @@ main{padding:12px;max-width:760px;margin:auto}
 .hero .big{font-size:22px;font-weight:700}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .kv:last-child{border:0}
-.kv b{text-align:right}
+.kv b{text-align:right;white-space:nowrap}
 .mute{color:var(--mute);font-size:13px}
 .hero .mute{color:#ddd8f5}
 .pill{display:inline-block;font-size:12px;border-radius:99px;padding:2px 8px;background:var(--hl);color:#7a5a10;margin:2px 3px 0 0}
@@ -64,6 +64,7 @@ label+*{width:100%}
 .sc div{border:1px solid var(--line);border-radius:6px;font-size:10.5px;padding:2px;background:var(--surf);overflow:hidden}
 .sc .mid{grid-column:2/4;grid-row:2/4;display:flex;align-items:center;justify-content:center;text-align:center;border:0;background:none;font-size:12px;color:var(--mute)}
 .sc .lg{background:var(--hl);border-color:var(--accent)}
+.sc .pa{font-size:13px;color:var(--ink);margin-right:2px}
 .sc small{color:var(--brand);font-weight:700;display:block}
 .note{font-size:12px;color:var(--mute);margin:8px 2px}
 .err{background:var(--badbg);color:var(--bad);padding:10px;border-radius:10px}
@@ -116,6 +117,12 @@ const T={
   vashya:"Vashya",rajju:"Rajju",ll:"Lagna lord",planet:"Planet",rasi:"Rasi",deg:"Degree",nk:"Nakshatra-pada",nkl:"Nak. lord",
   rl:"Rasi lord",nv:"Navamsa",st:"Status",bh:"House",lord:"Lord",lordin:"Lord in",pls:"Planets",md:"Mahadasha",ad:"Antardasha",
   best:"Best & worst times",bestT:"Best times",avoidT:"Avoid",chog:"Choghadiya",dayT:"Day",nightT:"Night",Amrit:"Amrit",Shubh:"Shubh",Labh:"Labh",Char:"Char",Udveg:"Udveg",Rog:"Rog",Kaal:"Kaal",
+  goodT:"Good time",badT:"Bad time – avoid",avgT:"Average",bestH:"Good times",avoidH:"Bad times – avoid these",
+  d_brahma:"Best for prayer, study, meditation",d_abhijit:"Very good for any important work",
+  d_rahu:"Avoid starting new or important work",d_yama:"Avoid auspicious or new work",d_gulika:"Avoid new beginnings",d_varjyam:"Avoid auspicious work",
+  d_Amrit:"Excellent – good for all work",d_Shubh:"Good – favourable for auspicious work",d_Labh:"Good – gains, business, trade",d_Char:"Average – fine for travel",
+  d_Udveg:"Bad – avoid important work",d_Rog:"Bad – avoid important work",d_Kaal:"Bad – avoid important work",
+  chartKey:"Chart key",asc:"Asc",
   nvl:"Navamsa lagna",satin:"Saturn now in",frm:"House from Moon",
   exalted:"Exalted",debilitated:"Debilitated",own:"Own sign",retro:"Retrograde",combust:"Combust",
   ss12:"Sade Sati – rising phase",ss1:"Sade Sati – peak phase",ss2:"Sade Sati – setting phase",ss8:"Ashtama Shani",ss4:"Ardhashtama Shani",ssn:"None at present",
@@ -141,6 +148,12 @@ const T={
   vashya:"ವಶ್ಯ",rajju:"ರಜ್ಜು",ll:"ಲಗ್ನಾಧಿಪತಿ",planet:"ಗ್ರಹ",rasi:"ರಾಶಿ",deg:"ಅಂಶ",nk:"ನಕ್ಷತ್ರ-ಪಾದ",nkl:"ನಕ್ಷ. ಅಧಿಪತಿ",
   rl:"ರಾಶ್ಯಾಧಿಪತಿ",nv:"ನವಾಂಶ",st:"ಸ್ಥಿತಿ",bh:"ಭಾವ",lord:"ಅಧಿಪತಿ",lordin:"ಅಧಿಪತಿ ಇರುವ ಭಾವ",pls:"ಗ್ರಹಗಳು",md:"ಮಹಾದಶಾ",ad:"ಅಂತರ್ದಶಾ",
   best:"ಒಳ್ಳೆಯ ಮತ್ತು ಕೆಟ್ಟ ಸಮಯ",bestT:"ಶುಭ ಸಮಯ",avoidT:"ವರ್ಜ್ಯ ಸಮಯ",chog:"ಚೌಘಡಿಯ",dayT:"ಹಗಲು",nightT:"ರಾತ್ರಿ",Amrit:"ಅಮೃತ",Shubh:"ಶುಭ",Labh:"ಲಾಭ",Char:"ಚರ",Udveg:"ಉದ್ವೇಗ",Rog:"ರೋಗ",Kaal:"ಕಾಲ",
+  goodT:"ಒಳ್ಳೆಯ ಸಮಯ",badT:"ಕೆಟ್ಟ ಸಮಯ – ಬಿಡಿ",avgT:"ಮಧ್ಯಮ",bestH:"ಒಳ್ಳೆಯ ಸಮಯಗಳು",avoidH:"ಕೆಟ್ಟ ಸಮಯಗಳು – ಇವುಗಳನ್ನು ಬಿಡಿ",
+  d_brahma:"ಪೂಜೆ, ಅಧ್ಯಯನ, ಧ್ಯಾನಕ್ಕೆ ಉತ್ತಮ",d_abhijit:"ಯಾವುದೇ ಮುಖ್ಯ ಕೆಲಸಕ್ಕೆ ಬಹಳ ಒಳ್ಳೆಯದು",
+  d_rahu:"ಹೊಸ ಅಥವಾ ಮುಖ್ಯ ಕೆಲಸ ಆರಂಭಿಸಬೇಡಿ",d_yama:"ಶುಭ ಅಥವಾ ಹೊಸ ಕೆಲಸ ಬೇಡ",d_gulika:"ಹೊಸ ಆರಂಭ ಬೇಡ",d_varjyam:"ಶುಭ ಕೆಲಸ ಬೇಡ",
+  d_Amrit:"ಅತ್ಯುತ್ತಮ – ಎಲ್ಲ ಕೆಲಸಕ್ಕೂ ಒಳ್ಳೆಯದು",d_Shubh:"ಒಳ್ಳೆಯದು – ಶುಭ ಕೆಲಸಕ್ಕೆ ಅನುಕೂಲ",d_Labh:"ಒಳ್ಳೆಯದು – ಲಾಭ, ವ್ಯಾಪಾರಕ್ಕೆ",d_Char:"ಮಧ್ಯಮ – ಪ್ರಯಾಣಕ್ಕೆ ಸರಿ",
+  d_Udveg:"ಕೆಟ್ಟದು – ಮುಖ್ಯ ಕೆಲಸ ಬೇಡ",d_Rog:"ಕೆಟ್ಟದು – ಮುಖ್ಯ ಕೆಲಸ ಬೇಡ",d_Kaal:"ಕೆಟ್ಟದು – ಮುಖ್ಯ ಕೆಲಸ ಬೇಡ",
+  chartKey:"ಗ್ರಹ ಸಂಕೇತ",asc:"ಲ",
   nvl:"ನವಾಂಶ ಲಗ್ನ",satin:"ಶನಿ ಈಗ",frm:"ಚಂದ್ರನಿಂದ ಭಾವ",
   exalted:"ಉಚ್ಚ",debilitated:"ನೀಚ",own:"ಸ್ವಕ್ಷೇತ್ರ",retro:"ವಕ್ರಿ",combust:"ಅಸ್ತ",
   ss12:"ಸಾಡೇಸಾತಿ – ಆರಂಭ ಹಂತ",ss1:"ಸಾಡೇಸಾತಿ – ಮಧ್ಯ ಹಂತ",ss2:"ಸಾಡೇಸಾತಿ – ಕೊನೆಯ ಹಂತ",ss8:"ಅಷ್ಟಮ ಶನಿ",ss4:"ಅರ್ಧಾಷ್ಟಮ ಶನಿ",ssn:"ಸದ್ಯ ಇಲ್ಲ",
@@ -181,20 +194,25 @@ async function rToday(){
     const span=s=>s?`${s.start} – ${s.end}`:'—';
     const varj=d.varjyam.length?d.varjyam.map(v=>`${v.start} – ${v.end}`).join('<br>'):'—';
     const ch=[...d.choghadiya.day,...d.choghadiya.night];
-    const best=[];if(d.brahma_muhurta)best.push([t('brahma'),span(d.brahma_muhurta)]);if(d.abhijit_muhurta)best.push([t('abhijit'),span(d.abhijit_muhurta)]);
-    ch.filter(x=>x.kind==='good').forEach(x=>best.push([t(x.name),x.start+' – '+x.end]));
-    const avoid=[[t('rahu'),span(d.rahu_kala)],[t('yama'),span(d.yamaganda)],[t('gulika'),span(d.gulika)]];
-    d.varjyam.forEach(v=>avoid.push([t('varjyam'),v.start+' – '+v.end]));
-    ch.filter(x=>x.kind==='bad').forEach(x=>avoid.push([t(x.name),x.start+' – '+x.end]));
-    const chRows=a=>a.map(x=>kv(`<span class="pill ${x.kind==='good'?'f':x.kind==='bad'?'e':''}">${t(x.name)}</span>`,x.start+' – '+x.end)).join('');
+    const best=[],avoid=[];
+    if(d.brahma_muhurta)best.push([t('brahma'),span(d.brahma_muhurta),t('d_brahma')]);
+    if(d.abhijit_muhurta)best.push([t('abhijit'),span(d.abhijit_muhurta),t('d_abhijit')]);
+    ch.filter(x=>x.kind==='good').forEach(x=>best.push([t(x.name),x.start+' – '+x.end,t('d_'+x.name)]));
+    best.sort((p,q)=>p[1]<q[1]?-1:1);
+    avoid.push([t('rahu'),span(d.rahu_kala),t('d_rahu')],[t('yama'),span(d.yamaganda),t('d_yama')],[t('gulika'),span(d.gulika),t('d_gulika')]);
+    d.varjyam.forEach(v=>avoid.push([t('varjyam'),v.start+' – '+v.end,t('d_varjyam')]));
+    ch.filter(x=>x.kind==='bad').forEach(x=>avoid.push([t(x.name),x.start+' – '+x.end,t('d_'+x.name)]));
+    avoid.sort((p,q)=>p[1]<q[1]?-1:1);
+    const row=(p,cls)=>`<div class="kv"><span><span class="pill ${cls}">${p[0]}</span><br><small class="mute">${p[2]}</small></span><b>${p[1]}</b></div>`;
+    const kindTxt={good:t('goodT'),bad:t('badT'),neutral:t('avgT')};
+    const chRows=a=>a.map(x=>`<div class="kv"><span><span class="pill ${x.kind==='good'?'f':x.kind==='bad'?'e':''}">${t(x.name)}</span> <small class="mute">${kindTxt[x.kind]}</small></span><b>${x.start} – ${x.end}</b></div>`).join('');
     el.innerHTML=`
     <div class="dnav"><button id="pv">‹</button><input type="date" id="dt" value="${iso(curDate)}"><button id="nx">›</button><button id="td">${t('today_')}</button></div>
     <div class="card hero"><div class="mute">${d.date}</div><div class="big">${d.vara.name}</div>
       <div>${d.samvatsara} ${t('samvat')} · ${d.masa}${d.adhika_masa?' ('+t('adhika')+')':''} · ${d.tithi[0].paksha}</div>
       <div class="mute">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div></div>
-    <div class="card"><h2>⭐ ${t('best')}</h2>
-      <div class="mute">${t('bestT')}</div>${best.map(x=>kv('<span class="pill f">'+x[0]+'</span>',x[1])).join('')}
-      <div class="mute" style="margin-top:8px">${t('avoidT')}</div>${avoid.map(x=>kv('<span class="pill e">'+x[0]+'</span>',x[1])).join('')}</div>
+    <div class="card"><h2>✅ ${t('bestH')}</h2>${best.map(x=>row(x,'f')).join('')}</div>
+    <div class="card"><h2>⛔ ${t('avoidH')}</h2>${avoid.map(x=>row(x,'e')).join('')}</div>
     <div class="card"><h2>${t('tithi')}</h2>${lim(d.tithi)}</div>
     <div class="card"><h2>${t('nak')}</h2>${lim(d.nakshatra)}</div>
     <div class="card"><h2>${t('yoga')}</h2>${lim(d.yoga)}</div>
@@ -203,9 +221,9 @@ async function rToday(){
       ${kv(t('sunrise'),d.sunrise)}${kv(t('sunset'),d.sunset)}${kv(t('moonrise'),d.moonrise||'—')}${kv(t('moonset'),d.moonset||'—')}
       ${kv(t('dinamana'),d.dinamana_ghati+' '+t('ghati')+' ('+d.dinamana_hours+' h)')}
       ${kv(t('sunrasi'),d.sun_rasi)}${kv(t('moonrasi'),d.moon_rasi)}</div>
-    <div class="card"><h2><span class="pill f">${t('good')}</span></h2>
+    <div class="card"><h2><span class="pill f">${t('goodT')}</span></h2>
       ${kv(t('abhijit'),span(d.abhijit_muhurta))}${kv(t('brahma'),span(d.brahma_muhurta))}</div>
-    <div class="card"><h2><span class="pill e">${t('bad')}</span></h2>
+    <div class="card"><h2><span class="pill e">${t('badT')}</span></h2>
       ${kv(t('rahu'),span(d.rahu_kala))}${kv(t('yama'),span(d.yamaganda))}${kv(t('gulika'),span(d.gulika))}${kv(t('varjyam'),varj)}</div>
     <div class="card"><h2>${t('chog')} · ${t('dayT')}</h2>${chRows(d.choghadiya.day)}</div>
     <div class="card"><h2>${t('chog')} · ${t('nightT')}</h2>${chRows(d.choghadiya.night)}</div>
@@ -303,6 +321,7 @@ const KNV={"Deva":"ದೇವ","Manushya":"ಮನುಷ್ಯ","Rakshasa":"ರಾ
  "Buffalo":"ಎಮ್ಮೆ","Tiger":"ಹುಲಿ","Deer":"ಜಿಂಕೆ","Monkey":"ಕೋತಿ","Mongoose":"ಮುಂಗುಸಿ","Lion":"ಸಿಂಹ",
  "Pada (foot)":"ಪಾದ","Kati (waist)":"ಕಟಿ","Nabhi (navel)":"ನಾಭಿ","Kantha (neck)":"ಕಂಠ","Siro (head)":"ಶಿರ"};
 const kv_=v=>lang==='kn'&&KNV[v]?KNV[v]:v;
+const ABB={Sun:['Su','ಸೂ'],Moon:['Mo','ಚಂ'],Mars:['Ma','ಕು'],Mercury:['Me','ಬು'],Jupiter:['Ju','ಗು'],Venus:['Ve','ಶು'],Saturn:['Sa','ಶ'],Rahu:['Ra','ರಾ'],Ketu:['Ke','ಕೇ']};
 function report(j){
   const r=j.report,b=r.birth_panchang,m=r.janma;
   const kv=(k,v)=>`<div class="kv"><span>${t(k)}</span><b>${v}</b></div>`;
@@ -337,15 +356,16 @@ function rChart(){
       const j=await post('/api/chart',{date:$('#cd').value,time:$('#ct').value,city:$('#cc').value,lang});
       // South Indian layout: rasi numbers by grid cell
       const pos={0:12,1:1,2:2,3:3,4:11,7:4,8:10,11:5,12:9,13:8,14:7,15:6};
-      const by={};j.planets.forEach(p=>{(by[p.rasi_no]=by[p.rasi_no]||[]).push(p.planet.slice(0,lang==='kn'?3:2))});
+      const by={};j.planets.forEach(p=>{(by[p.rasi_no]=by[p.rasi_no]||[]).push(ABB[p.key][lang==='kn'?1:0]+(p.retrograde&&p.key!=='Rahu'&&p.key!=='Ketu'?'℞':''))});
       let g='';for(let i=0;i<16;i++){
         if(i===5){g+=`<div class="mid">${j.lagna.rasi}<br>${t('lagna')}</div>`;continue}
         if([6,9,10].includes(i))continue;
-        const r=pos[i];const isL=r===j.lagna.rasi_no;
-        g+=`<div class="${isL?'lg':''}"><small>${r}${isL?' ⟡':''}</small>${(by[r]||[]).join(' ')}</div>`}
+        const r=pos[i];const isL=r===j.lagna.rasi_no;const lt=isL?`<b class="pa">${t('asc')}</b> `:'';
+        g+=`<div class="${isL?'lg':''}"><small>${r}${isL?' ⟡':''}</small>${lt}${(by[r]||[]).map(x=>`<b class="pa">${x}</b>`).join(' ')}</div>`}
       const rows=j.planets.map(p=>`<tr><td>${p.planet}${p.retrograde?' ℞':''}</td><td>${p.rasi} ${p.degree_in_sign.toFixed(2)}°</td><td>${p.nakshatra}-${p.pada}</td><td>${p.house}</td></tr>`).join('');
       const md=j.dasha.mahadasha.slice(0,9).map(m=>`<div class="kv"><span>${m.lord}</span><b>${m.start} → ${m.end}</b></div>`).join('');
-      res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div></div>
+      res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div>
+      <div class="mute" style="margin-top:8px"><b>${t('chartKey')}:</b> ${j.planets.map(p=>`<b>${ABB[p.key][lang==='kn'?1:0]}</b> = ${p.planet}`).join(' · ')}</div></div>
       ${report(j)}
       <div class="card"><h2>${t('dashaT')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${md}</div>
       <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
