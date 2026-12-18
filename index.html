@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1f0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Jyotish Panchanga</title>
+<style>
+:root{--bg:#fff8ee;--card:#fff;--ink:#2b1d14;--mute:#7b6a5c;--brand:#7a1f0e;--accent:#e8890c;--ok:#1d7a3a;--bad:#b3261e;--line:#ecdcc6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Kannada","Noto Sans",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:72px}
+header{background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:5}
+header .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}
+select,input,button{font:inherit}
+select,input[type=date],input[type=time],input[type=number],input[type=text]{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;color:var(--ink);max-width:100%}
+header select{background:#fff3e0;border:0}
+.lang{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:7px 10px;font-weight:600}
+main{padding:12px;max-width:760px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--brand)}
+.hero{background:linear-gradient(135deg,#7a1f0e,#b5470f);color:#fff;border:0}
+.hero h2{color:#ffd9a0}
+.hero .big{font-size:22px;font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+.kv b{text-align:right}
+.mute{color:var(--mute);font-size:13px}
+.hero .mute{color:#ffe7c4}
+.pill{display:inline-block;font-size:12px;border-radius:99px;padding:2px 8px;background:#fde7c8;color:#7a3b00;margin:2px 3px 0 0}
+.pill.f{background:#e6f4ea;color:var(--ok)}.pill.e{background:#fdeceb;color:var(--bad)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;padding:9px 2px 7px;font-size:11px;color:var(--mute)}
+nav button .i{display:block;font-size:20px}
+nav button.on{color:var(--brand);font-weight:700}
+.dnav{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.dnav button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px}
+.dnav input{flex:1}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grid .h{text-align:center;font-size:11px;color:var(--mute)}
+.cell{border:1px solid var(--line);border-radius:8px;min-height:68px;padding:3px;font-size:10.5px;background:#fff;cursor:pointer;overflow:hidden}
+.cell .d{font-weight:700;font-size:13px}
+.cell.t{outline:2px solid var(--accent)}
+.cell .tg{display:block;font-size:9.5px;line-height:1.15;color:var(--ok)}
+.cell .tg.a{color:var(--bad)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{color:var(--mute);font-weight:600;font-size:12px}
+.bar{height:6px;background:#f1e4d1;border-radius:4px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:8px;border:1px solid var(--line);background:#fff;border-radius:8px}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:12px;color:var(--mute);display:block;margin:6px 0 2px}
+label+*{width:100%}
+.btn{width:100%;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;margin-top:10px}
+.score{font-size:34px;font-weight:800;color:var(--brand)}
+.sc{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,76px);gap:3px}
+.sc div{border:1px solid var(--line);border-radius:6px;font-size:10.5px;padding:2px;background:#fff;overflow:hidden}
+.sc .mid{grid-column:2/4;grid-row:2/4;display:flex;align-items:center;justify-content:center;text-align:center;border:0;background:none;font-size:12px;color:var(--mute)}
+.sc .lg{background:#fff1d6;border-color:var(--accent)}
+.sc small{color:var(--brand);font-weight:700;display:block}
+.note{font-size:12px;color:var(--mute);margin:8px 2px}
+.err{background:#fdeceb;color:var(--bad);padding:10px;border-radius:10px}
+.sec{display:none}.sec.on{display:block}
+.loading{text-align:center;padding:30px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1 id="title">ಪಂಚಾಂಗ · Panchanga</h1>
+    <div style="display:flex;gap:6px">
+      <select id="city" aria-label="City"></select>
+      <button class="lang" id="langBtn">ಕನ್ನಡ</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="sec on" id="s-today"></section>
+  <section class="sec" id="s-cal"></section>
+  <section class="sec" id="s-match"></section>
+  <section class="sec" id="s-chart"></section>
+  <section class="sec" id="s-muhurta"></section>
+</main>
+<nav id="nav"></nav>
+
+<script>
+const API = (localStorage.getItem('api') || '');
+const NAKS_EN=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purvashadha","Uttarashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
+const NAKS_KN=["ಅಶ್ವಿನಿ","ಭರಣಿ","ಕೃತ್ತಿಕಾ","ರೋಹಿಣಿ","ಮೃಗಶಿರ","ಆರಿದ್ರಾ","ಪುನರ್ವಸು","ಪುಷ್ಯ","ಆಶ್ಲೇಷಾ","ಮಘಾ","ಪೂರ್ವ ಫಲ್ಗುಣಿ","ಉತ್ತರ ಫಲ್ಗುಣಿ","ಹಸ್ತ","ಚಿತ್ತಾ","ಸ್ವಾತಿ","ವಿಶಾಖಾ","ಅನುರಾಧಾ","ಜ್ಯೇಷ್ಠಾ","ಮೂಲಾ","ಪೂರ್ವಾಷಾಢ","ಉತ್ತರಾಷಾಢ","ಶ್ರವಣ","ಧನಿಷ್ಠಾ","ಶತಭಿಷಾ","ಪೂರ್ವಾಭಾದ್ರಪದ","ಉತ್ತರಾಭಾದ್ರಪದ","ರೇವತಿ"];
+const T={
+ en:{today:"Panchanga",cal:"Calendar",match:"Match",chart:"Horoscope",muhurta:"Muhurta",
+  tithi:"Tithi",nak:"Nakshatra",yoga:"Yoga",karana:"Karana",vara:"Vara",upto:"upto",ghati:"ghati",
+  sunrise:"Sunrise",sunset:"Sunset",moonrise:"Moonrise",moonset:"Moonset",dinamana:"Dinamana",
+  rahu:"Rahu Kala",yama:"Yamaganda",gulika:"Gulika",abhijit:"Abhijit Muhurta",varjyam:"Varjyam",brahma:"Brahma Muhurta",
+  good:"Auspicious",bad:"Inauspicious",masa:"Masa",samvat:"Samvatsara",saka:"Shaka",ritu:"Ritu",ayana:"Ayana",
+  adhika:"Adhika masa",sunrasi:"Sun rasi",moonrasi:"Moon rasi",conv:"Lahiri ayanamsa · Drik ganita · sunrise = upper limb",
+  bride:"Bride",groom:"Groom",byStar:"By birth star",byBirth:"By birth details",star:"Janma nakshatra",pada:"Pada",
+  date:"Date",time:"Time (24h)",calc:"Calculate",ashta:"Ashtakoota (36 guna)",dasha:"Dashakoota (10 poruthams)",
+  manglik:"Kuja dosha (Manglik)",verdict:"Verdict",total:"Total",matched:"matched",yes:"Yes",no:"No",
+  lagna:"Lagna",planets:"Planets",house:"House",dashaT:"Vimshottari Dasha",balance:"Dasha balance at birth",yrs:"yrs",
+  event:"Event",from:"From",to:"To",find:"Find days",none:"No days matched in this range.",
+  vivaha:"Marriage",griha_pravesha:"Griha Pravesha",upanayana:"Upanayana",vahana:"Vehicle purchase",
+  today_:"Today",loading:"Calculating…",err:"Could not load. Check connection.",
+  mars:"Mars house from Lagna",balanced:"Balanced",unbalanced:"Not balanced",
+  disc:"Traditional aid only. Confirm important decisions with a qualified purohit/astrologer."},
+ kn:{today:"ಪಂಚಾಂಗ",cal:"ಕ್ಯಾಲೆಂಡರ್",match:"ಗುಣಮೇಲನ",chart:"ಜಾತಕ",muhurta:"ಮುಹೂರ್ತ",
+  tithi:"ತಿಥಿ",nak:"ನಕ್ಷತ್ರ",yoga:"ಯೋಗ",karana:"ಕರಣ",vara:"ವಾರ",upto:"ವರೆಗೆ",ghati:"ಘಟಿ",
+  sunrise:"ಸೂರ್ಯೋದಯ",sunset:"ಸೂರ್ಯಾಸ್ತ",moonrise:"ಚಂದ್ರೋದಯ",moonset:"ಚಂದ್ರಾಸ್ತ",dinamana:"ದಿನಮಾನ",
+  rahu:"ರಾಹುಕಾಲ",yama:"ಯಮಗಂಡ",gulika:"ಗುಳಿಕ",abhijit:"ಅಭಿಜಿತ್ ಮುಹೂರ್ತ",varjyam:"ವರ್ಜ್ಯ",brahma:"ಬ್ರಾಹ್ಮೀ ಮುಹೂರ್ತ",
+  good:"ಶುಭ",bad:"ಅಶುಭ",masa:"ಮಾಸ",samvat:"ಸಂವತ್ಸರ",saka:"ಶಕ",ritu:"ಋತು",ayana:"ಅಯನ",
+  adhika:"ಅಧಿಕ ಮಾಸ",sunrasi:"ಸೂರ್ಯ ರಾಶಿ",moonrasi:"ಚಂದ್ರ ರಾಶಿ",conv:"ಲಾಹಿರಿ ಅಯನಾಂಶ · ದೃಕ್ ಗಣಿತ · ಉದಯ = ಸೂರ್ಯ ಬಿಂಬದ ಮೇಲ್ಭಾಗ",
+  bride:"ವಧು",groom:"ವರ",byStar:"ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ",byBirth:"ಜನ್ಮ ವಿವರದಿಂದ",star:"ಜನ್ಮ ನಕ್ಷತ್ರ",pada:"ಪಾದ",
+  date:"ದಿನಾಂಕ",time:"ಸಮಯ (24 ಗಂ)",calc:"ಲೆಕ್ಕ ಹಾಕಿ",ashta:"ಅಷ್ಟಕೂಟ (36 ಗುಣ)",dasha:"ದಶಕೂಟ (10 ಪೊರುತ್ತಂ)",
+  manglik:"ಕುಜ ದೋಷ",verdict:"ಫಲಿತಾಂಶ",total:"ಒಟ್ಟು",matched:"ಹೊಂದಾಣಿಕೆ",yes:"ಹೌದು",no:"ಇಲ್ಲ",
+  lagna:"ಲಗ್ನ",planets:"ಗ್ರಹಗಳು",house:"ಭಾವ",dashaT:"ವಿಂಶೋತ್ತರಿ ದಶಾ",balance:"ಜನನ ಕಾಲದ ದಶಾ ಶಿಲ್ಕು",yrs:"ವರ್ಷ",
+  event:"ಕಾರ್ಯ",from:"ಇಂದ",to:"ವರೆಗೆ",find:"ದಿನಗಳನ್ನು ಹುಡುಕಿ",none:"ಈ ಅವಧಿಯಲ್ಲಿ ಯಾವ ದಿನವೂ ಸಿಗಲಿಲ್ಲ.",
+  vivaha:"ವಿವಾಹ",griha_pravesha:"ಗೃಹ ಪ್ರವೇಶ",upanayana:"ಉಪನಯನ",vahana:"ವಾಹನ ಖರೀದಿ",
+  today_:"ಇಂದು",loading:"ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…",err:"ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.",
+  mars:"ಲಗ್ನದಿಂದ ಕುಜನ ಭಾವ",balanced:"ಸಮತೋಲನ",unbalanced:"ಸಮತೋಲನವಿಲ್ಲ",
+  disc:"ಇದು ಸಾಂಪ್ರದಾಯಿಕ ಸಹಾಯಕ ಮಾತ್ರ. ಮುಖ್ಯ ನಿರ್ಧಾರಗಳಿಗೆ ಪುರೋಹಿತರು/ಜ್ಯೋತಿಷಿಗಳನ್ನು ಸಂಪರ್ಕಿಸಿ."}
+};
+let lang=localStorage.getItem('lang')||'kn', city=localStorage.getItem('city')||'Bengaluru', tab='today';
+let curDate=new Date(); let cities=[];
+const t=k=>T[lang][k]||k;
+const $=s=>document.querySelector(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const q=o=>Object.entries(o).filter(([,v])=>v!==undefined&&v!=='').map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+async function get(path,params){
+  const key='c:'+path+q(params);
+  try{const r=await fetch(API+path+'?'+q(params));if(!r.ok)throw new Error((await r.json()).detail||r.status);const j=await r.json();try{localStorage.setItem(key,JSON.stringify(j))}catch(e){};return j}
+  catch(e){const c=localStorage.getItem(key);if(c)return JSON.parse(c);throw e}
+}
+async function post(path,body){
+  const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json(); if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail)); return j;
+}
+const err=e=>`<div class="err">${t('err')}<br><small>${e.message||e}</small></div>`;
+const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+
+function buildNav(){
+  const items=[['today','☀️'],['cal','📅'],['match','💞'],['chart','🪐'],['muhurta','🕉️']];
+  $('#nav').innerHTML=items.map(([k,i])=>`<button data-t="${k}" class="${tab===k?'on':''}"><span class="i">${i}</span>${t(k)}</button>`).join('');
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+}
+function show(k){tab=k;document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));buildNav();render()}
+function render(){({today:rToday,cal:rCal,match:rMatch,chart:rChart,muhurta:rMuhurta})[tab]()}
+
+/* ---------------- Today ---------------- */
+async function rToday(){
+  const el=$('#s-today'); el.innerHTML=`<div class="loading">${t('loading')}</div>`;
+  try{
+    const d=await get('/api/panchang',{date:iso(curDate),city,lang});
+    const lim=(arr,withPada)=>arr.map(x=>`<div class="kv"><span>${x.name}${x.paksha?` <span class="mute">(${x.paksha})</span>`:''}${x.pada_at_sunrise?` <span class="mute">${t('pada')} ${x.pada_at_sunrise}</span>`:''}</span><b>${x.end}${x.ends_next_day?' <span class="mute">+1</span>':''} <span class="mute">${t('upto')}</span><br><span class="mute">${x.end_ghati} ${t('ghati')}</span></b></div>`).join('');
+    const span=s=>s?`${s.start} – ${s.end}`:'—';
+    const varj=d.varjyam.length?d.varjyam.map(v=>`${v.start} – ${v.end}`).join('<br>'):'—';
+    el.innerHTML=`
+    <div class="dnav"><button id="pv">‹</button><input type="date" id="dt" value="${iso(curDate)}"><button id="nx">›</button><button id="td">${t('today_')}</button></div>
+    <div class="card hero"><div class="mute">${d.date}</div><div class="big">${d.vara.name}</div>
+      <div>${d.samvatsara} ${t('samvat')} · ${d.masa}${d.adhika_masa?' ('+t('adhika')+')':''} · ${d.tithi[0].paksha}</div>
+      <div class="mute">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div></div>
+    <div class="card"><h2>${t('tithi')}</h2>${lim(d.tithi)}</div>
+    <div class="card"><h2>${t('nak')}</h2>${lim(d.nakshatra)}</div>
+    <div class="card"><h2>${t('yoga')}</h2>${lim(d.yoga)}</div>
+    <div class="card"><h2>${t('karana')}</h2>${lim(d.karana)}</div>
+    <div class="card"><h2>☀️ ${t('sunrise')} / ${t('sunset')}</h2>
+      ${kv(t('sunrise'),d.sunrise)}${kv(t('sunset'),d.sunset)}${kv(t('moonrise'),d.moonrise||'—')}${kv(t('moonset'),d.moonset||'—')}
+      ${kv(t('dinamana'),d.dinamana_ghati+' '+t('ghati')+' ('+d.dinamana_hours+' h)')}
+      ${kv(t('sunrasi'),d.sun_rasi)}${kv(t('moonrasi'),d.moon_rasi)}</div>
+    <div class="card"><h2><span class="pill f">${t('good')}</span></h2>
+      ${kv(t('abhijit'),span(d.abhijit_muhurta))}${kv(t('brahma'),span(d.brahma_muhurta))}</div>
+    <div class="card"><h2><span class="pill e">${t('bad')}</span></h2>
+      ${kv(t('rahu'),span(d.rahu_kala))}${kv(t('yama'),span(d.yamaganda))}${kv(t('gulika'),span(d.gulika))}${kv(t('varjyam'),varj)}</div>
+    <div class="note">${t('conv')}<br>${t('disc')}</div>`;
+    $('#pv').onclick=()=>{curDate.setDate(curDate.getDate()-1);rToday()};
+    $('#nx').onclick=()=>{curDate.setDate(curDate.getDate()+1);rToday()};
+    $('#td').onclick=()=>{curDate=new Date();rToday()};
+    $('#dt').onchange=e=>{if(e.target.value){const [y,m,dd]=e.target.value.split('-').map(Number);curDate=new Date(y,m-1,dd);rToday()}};
+  }catch(e){el.innerHTML=err(e)}
+}
+
+/* ---------------- Calendar ---------------- */
+let calY=new Date().getFullYear(), calM=new Date().getMonth()+1;
+async function rCal(){
+  const el=$('#s-cal'); el.innerHTML=`<div class="loading">${t('loading')}</div>`;
+  try{
+    const d=await get('/api/calendar',{year:calY,month:calM,city,lang});
+    const days=d.days, first=new Date(calY,calM-1,1).getDay();
+    const hd=lang==='kn'?['ಭಾ','ಸೋ','ಮಂ','ಬು','ಗು','ಶು','ಶ']:['S','M','T','W','T','F','S'];
+    let cells=hd.map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(first);
+    const todayIso=iso(new Date());
+    days.forEach(x=>{
+      const tg=x.tags.slice(0,2).map(g=>`<span class="tg ${['amavasya','sankashti'].includes(g.type)?'a':''}">${g.name}</span>`).join('');
+      cells+=`<div class="cell ${x.date===todayIso?'t':''}" data-d="${x.date}"><div class="d">${+x.date.slice(8)}</div>${x.tithi}${tg}</div>`;
+    });
+    const mn=new Date(calY,calM-1,1).toLocaleDateString(lang==='kn'?'kn-IN':'en-IN',{month:'long',year:'numeric'});
+    const list=days.filter(x=>x.tags.some(g=>['festival','sankranti'].includes(g.type))).map(x=>`<div class="kv"><span>${x.date.slice(8)} · ${x.weekday}</span><b>${x.tags.filter(g=>['festival','sankranti'].includes(g.type)).map(g=>g.name+(g.time?' '+g.time:'')).join(', ')}</b></div>`).join('');
+    el.innerHTML=`<div class="dnav"><button id="cp">‹</button><b style="flex:1;text-align:center">${mn}</b><button id="cn">›</button></div>
+      <div class="grid">${cells}</div>
+      ${list?`<div class="card" style="margin-top:12px"><h2>🪔</h2>${list}</div>`:''}
+      <div class="note">Festival dates marked by tithi rules (sunrise / midday / pradosha / midnight). Confirm with your local panchanga before observing.</div>`;
+    $('#cp').onclick=()=>{calM--;if(calM<1){calM=12;calY--}rCal()};
+    $('#cn').onclick=()=>{calM++;if(calM>12){calM=1;calY++}rCal()};
+    document.querySelectorAll('.cell').forEach(c=>c.onclick=()=>{const [y,m,dd]=c.dataset.d.split('-').map(Number);curDate=new Date(y,m-1,dd);show('today')});
+  }catch(e){el.innerHTML=err(e)}
+}
+
+/* ---------------- Person form ---------------- */
+function personForm(id,title){
+  const opts=(lang==='kn'?NAKS_KN:NAKS_EN).map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('');
+  const cityOpts=cities.map(c=>`<option ${c.name===city?'selected':''}>${c.name}</option>`).join('');
+  return `<div class="card"><h2>${title}</h2>
+   <div class="tabs"><button type="button" class="on" data-m="star" data-p="${id}">${t('byStar')}</button><button type="button" data-m="birth" data-p="${id}">${t('byBirth')}</button></div>
+   <div id="${id}-star" class="two"><div><label>${t('star')}</label><select id="${id}-nak">${opts}</select></div>
+     <div><label>${t('pada')}</label><select id="${id}-pada"><option>1</option><option>2</option><option>3</option><option>4</option></select></div></div>
+   <div id="${id}-birth" style="display:none"><div class="two"><div><label>${t('date')}</label><input type="date" id="${id}-d" value="1995-01-01"></div>
+     <div><label>${t('time')}</label><input type="time" id="${id}-t" value="06:00"></div></div>
+     <label>📍</label><select id="${id}-city">${cityOpts}</select></div></div>`;
+}
+function readPerson(id){
+  const mode=document.querySelector(`[data-p="${id}"].on`).dataset.m;
+  if(mode==='star')return{nakshatra:+$('#'+id+'-nak').value,pada:+$('#'+id+'-pada').value};
+  return{birth:{date:$('#'+id+'-d').value,time:$('#'+id+'-t').value,city:$('#'+id+'-city').value}};
+}
+function wirePerson(id){
+  document.querySelectorAll(`[data-p="${id}"]`).forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(`[data-p="${id}"]`).forEach(x=>x.classList.toggle('on',x===b));
+    $('#'+id+'-star').style.display=b.dataset.m==='star'?'grid':'none';
+    $('#'+id+'-birth').style.display=b.dataset.m==='birth'?'block':'none';
+  });
+}
+
+/* ---------------- Match ---------------- */
+function rMatch(){
+  const el=$('#s-match');
+  el.innerHTML=personForm('br','👰 '+t('bride'))+personForm('gr','🤵 '+t('groom'))+`<button class="btn" id="go">${t('calc')}</button><div id="res"></div>`;
+  wirePerson('br');wirePerson('gr');
+  $('#go').onclick=async()=>{
+    const res=$('#res');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
+    try{
+      const j=await post('/api/match',{bride:readPerson('br'),groom:readPerson('gr'),lang});
+      const a=j.ashtakoota,d=j.dashakoota,kn=lang==='kn';
+      const rows=a.kootas.map(k=>`<tr><td>${kn?k.name_kn:k.name_en}<div class="mute">${k.detail}</div></td><td><b>${k.score}</b> / ${k.max}<div class="bar"><i style="width:${k.score/k.max*100}%"></i></div></td></tr>`).join('');
+      const drows=d.poruthams.map(p=>`<tr><td>${kn?p.name_kn:p.name_en}<div class="mute">${p.detail}</div></td><td><span class="pill ${p.ok?'f':'e'}">${p.ok?'✓':'✗'}</span></td></tr>`).join('');
+      let mg='';
+      if(j.manglik){const m=j.manglik;mg=`<div class="card"><h2>${t('manglik')}</h2>
+        ${kv(t('bride'),`${m.bride.present_from_lagna?t('yes'):t('no')} <span class="mute">(${t('mars')} ${m.bride.mars_house_from_lagna})</span>`)}
+        ${kv(t('groom'),`${m.groom.present_from_lagna?t('yes'):t('no')} <span class="mute">(${t('mars')} ${m.groom.mars_house_from_lagna})</span>`)}
+        ${kv(t('verdict'),m.balanced?t('balanced'):t('unbalanced'))}<div class="note">${m.note}</div></div>`}
+      res.innerHTML=`<div class="card" style="text-align:center"><div class="mute">${t('ashta')}</div><div class="score">${a.total} / 36</div><b>${a.verdict}</b>
+        <div class="mute">${a.bride.nakshatra} (${a.bride.rasi}) ✕ ${a.groom.nakshatra} (${a.groom.rasi})</div></div>
+        <div class="card"><h2>${t('ashta')}</h2><table class="tbl">${rows}</table>${a.notes.map(n=>`<div class="note">• ${n}</div>`).join('')}</div>
+        <div class="card"><h2>${t('dasha')} — ${d.matched}/10 ${t('matched')}</h2><div style="margin-bottom:6px"><b>${d.verdict}</b></div><table class="tbl">${drows}</table>
+          <div class="note">Baseline rules (Karnataka/Tamil usage varies by panchanga). Verify against your preferred reference.</div></div>
+        ${mg}<div class="note">${j.disclaimer}</div>`;
+    }catch(e){res.innerHTML=err(e)}
+  };
+}
+
+/* ---------------- Chart ---------------- */
+function rChart(){
+  const el=$('#s-chart');
+  const cityOpts=cities.map(c=>`<option ${c.name===city?'selected':''}>${c.name}</option>`).join('');
+  el.innerHTML=`<div class="card"><div class="two"><div><label>${t('date')}</label><input type="date" id="cd" value="1995-01-01"></div>
+    <div><label>${t('time')}</label><input type="time" id="ct" value="06:00"></div></div><label>📍</label><select id="cc">${cityOpts}</select>
+    <button class="btn" id="cg">${t('calc')}</button></div><div id="cres"></div>`;
+  $('#cg').onclick=async()=>{
+    const res=$('#cres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
+    try{
+      const j=await post('/api/chart',{date:$('#cd').value,time:$('#ct').value,city:$('#cc').value,lang});
+      // South Indian layout: rasi numbers by grid cell
+      const pos={0:12,1:1,2:2,3:3,4:11,7:4,8:10,11:5,12:9,13:8,14:7,15:6};
+      const by={};j.planets.forEach(p=>{(by[p.rasi_no]=by[p.rasi_no]||[]).push(p.planet.slice(0,lang==='kn'?3:2))});
+      let g='';for(let i=0;i<16;i++){
+        if(i===5){g+=`<div class="mid">${j.lagna.rasi}<br>${t('lagna')}</div>`;continue}
+        if([6,9,10].includes(i))continue;
+        const r=pos[i];const isL=r===j.lagna.rasi_no;
+        g+=`<div class="${isL?'lg':''}"><small>${r}${isL?' ⟡':''}</small>${(by[r]||[]).join(' ')}</div>`}
+      const rows=j.planets.map(p=>`<tr><td>${p.planet}${p.retrograde?' ℞':''}</td><td>${p.rasi} ${p.degree_in_sign.toFixed(2)}°</td><td>${p.nakshatra}-${p.pada}</td><td>${p.house}</td></tr>`).join('');
+      const md=j.dasha.mahadasha.slice(0,9).map(m=>`<div class="kv"><span>${m.lord}</span><b>${m.start} → ${m.end}</b></div>`).join('');
+      res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div></div>
+      <div class="card"><h2>${t('planets')}</h2><table class="tbl"><tr><th></th><th>Rasi</th><th>${t('nak')}</th><th>${t('house')}</th></tr>${rows}</table></div>
+      <div class="card"><h2>${t('dashaT')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${md}</div>
+      <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
+      res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';
+    }catch(e){res.innerHTML=err(e)}
+  };
+}
+
+/* ---------------- Muhurta ---------------- */
+function rMuhurta(){
+  const el=$('#s-muhurta');
+  const a=new Date(),b=new Date();b.setDate(b.getDate()+90);
+  el.innerHTML=`<div class="card"><label>${t('event')}</label><select id="ev">${['vivaha','griha_pravesha','upanayana','vahana'].map(k=>`<option value="${k}">${t(k)}</option>`).join('')}</select>
+   <div class="two"><div><label>${t('from')}</label><input type="date" id="f" value="${iso(a)}"></div><div><label>${t('to')}</label><input type="date" id="to" value="${iso(b)}"></div></div>
+   <button class="btn" id="mg">${t('find')}</button></div><div id="mres"></div>`;
+  $('#mg').onclick=async()=>{
+    const res=$('#mres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
+    try{
+      const j=await get('/api/muhurta',{event:$('#ev').value,start:$('#f').value,end:$('#to').value,city,lang});
+      res.innerHTML=j.days.length?j.days.map(x=>`<div class="card"><b>${x.date} · ${x.weekday}</b><div>${x.tithi} (${x.paksha}) · ${x.nakshatra} · ${x.masa}</div>
+        <div class="mute">${t('rahu')} ${x.rahu_kala.start}–${x.rahu_kala.end}${x.abhijit?` · ${t('abhijit')} ${x.abhijit.start}–${x.abhijit.end}`:''}</div>
+        <span class="pill ${x.match.score===4?'f':''}">${x.match.score}/4</span></div>`).join('')+`<div class="note">${j.disclaimer}</div>`:`<div class="card">${t('none')}</div>`;
+    }catch(e){res.innerHTML=err(e)}
+  };
+}
+
+/* ---------------- boot ---------------- */
+async function boot(){
+  try{cities=await get('/api/cities',{})}catch(e){cities=[{name:'Bengaluru'}]}
+  $('#city').innerHTML=cities.map(c=>`<option ${c.name===city?'selected':''}>${c.name}</option>`).join('');
+  $('#city').onchange=e=>{city=e.target.value;localStorage.setItem('city',city);render()};
+  const setLang=()=>{document.documentElement.lang=lang;$('#langBtn').textContent=lang==='kn'?'English':'ಕನ್ನಡ';$('#title').textContent=lang==='kn'?'ಪಂಚಾಂಗ':'Panchanga';buildNav()};
+  $('#langBtn').onclick=()=>{lang=lang==='kn'?'en':'kn';localStorage.setItem('lang',lang);setLang();render()};
+  setLang();render();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+boot();
+</script>
+</body>
+</html>

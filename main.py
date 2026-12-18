@@ -1,0 +1,181 @@
+"""FastAPI service: panchang, calendar/festivals, muhurta, birth chart, kundali milan."""
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Optional
+from zoneinfo import ZoneInfo
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+import astro as A
+import cal, chart, match, panchang
+from cities import CITIES
+
+app = FastAPI(title="Jyotish API", version="0.1.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+def place(city: Optional[str], lat: Optional[float], lon: Optional[float], tz: Optional[str]):
+    if lat is not None and lon is not None:
+        tzn = tz or "Asia/Kolkata"
+    else:
+        c = CITIES.get(city or "Bengaluru")
+        if not c:
+            raise HTTPException(404, f"Unknown city {city}")
+        lat, lon, tzn = c
+    try:
+        ZoneInfo(tzn)
+    except Exception:
+        raise HTTPException(400, f"Bad timezone {tzn}")
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(400, "lat/lon out of range")
+    return lat, lon, tzn
+
+
+def lang_of(lang: str):
+    if lang not in ("en", "kn"):
+        raise HTTPException(400, "lang must be en or kn")
+    return lang
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True}
+
+
+@app.get("/api/cities")
+def cities():
+    return [{"name": k, "lat": v[0], "lon": v[1], "tz": v[2]} for k, v in CITIES.items()]
+
+
+@app.get("/api/panchang")
+def get_panchang(date_: Optional[date] = Query(None, alias="date"), city: Optional[str] = None,
+                 lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,
+                 lang: str = "en", sunrise_centre: bool = False):
+    la, lo, tzn = place(city, lat, lon, tz)
+    d = date_ or datetime.now(ZoneInfo(tzn)).date()
+    return panchang.compute(d, la, lo, tzn, lang_of(lang), center_disc=sunrise_centre)
+
+
+@app.get("/api/calendar")
+def get_calendar(year: int = Query(..., ge=1900, le=2100), month: int = Query(..., ge=1, le=12),
+                 city: Optional[str] = None, lat: Optional[float] = None, lon: Optional[float] = None,
+                 tz: Optional[str] = None, lang: str = "en"):
+    la, lo, tzn = place(city, lat, lon, tz)
+    return {"year": year, "month": month, "days": cal.month_calendar(year, month, la, lo, tzn, lang_of(lang))}
+
+
+@app.get("/api/muhurta")
+def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
+                lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,
+                lang: str = "en"):
+    if event not in cal.EVENTS:
+        raise HTTPException(400, f"event must be one of {list(cal.EVENTS)}")
+    if end < start or (end - start).days > 180:
+        raise HTTPException(400, "range must be 0-180 days")
+    la, lo, tzn = place(city, lat, lon, tz)
+    return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang))
+
+
+class Birth(BaseModel):
+    date: date
+    time: str  # HH:MM (24h, local)
+    city: Optional[str] = None
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+    tz: Optional[str] = None
+
+
+def birth_dt(b: Birth):
+    la, lo, tzn = place(b.city, b.lat, b.lon, b.tz)
+    try:
+        hh, mm = [int(x) for x in b.time.split(":")[:2]]
+        dt = datetime(b.date.year, b.date.month, b.date.day, hh, mm, tzinfo=ZoneInfo(tzn))
+    except Exception:
+        raise HTTPException(400, "time must be HH:MM")
+    return dt, la, lo
+
+
+class ChartReq(Birth):
+    lang: str = "en"
+
+
+@app.post("/api/chart")
+def post_chart(r: ChartReq):
+    dt, la, lo = birth_dt(r)
+    c = chart.birth_chart(dt, la, lo, lang_of(r.lang))
+    c.pop("_lons"), c.pop("_lagna")
+    return c
+
+
+class Person(BaseModel):
+    # either janma nakshatra (1-27) + pada (1-4) ...
+    nakshatra: Optional[int] = None
+    pada: Optional[int] = None
+    # ... or full birth details
+    birth: Optional[Birth] = None
+
+
+class MatchReq(BaseModel):
+    bride: Person
+    groom: Person
+    lang: str = "en"
+
+
+def person_moon(p: Person):
+    """Return (moon_lon, manglik_or_None)."""
+    if p.birth:
+        dt, la, lo = birth_dt(p.birth)
+        c = chart.birth_chart(dt, la, lo, "en")
+        return c["moon"]["longitude"], c["manglik"]
+    if p.nakshatra and p.pada and 1 <= p.nakshatra <= 27 and 1 <= p.pada <= 4:
+        return match.moon_from_nakshatra(p.nakshatra, p.pada), None
+    raise HTTPException(400, "Give nakshatra (1-27) and pada (1-4), or full birth details")
+
+
+@app.post("/api/match")
+def post_match(r: MatchReq):
+    lang_of(r.lang)
+    bm, bmang = person_moon(r.bride)
+    gm, gmang = person_moon(r.groom)
+    out = {"ashtakoota": match.ashtakoota(bm, gm), "dashakoota": match.dashakoota(bm, gm)}
+    if bmang is not None and gmang is not None:
+        out["manglik"] = {
+            "bride": bmang, "groom": gmang,
+            "balanced": bmang["present_from_lagna"] == gmang["present_from_lagna"],
+            "note": "Kuja dosha is counted from Lagna (also Moon, Venus shown). Both having it, or neither, "
+                    "is traditionally considered balanced; confirm cancellations with a qualified astrologer.",
+        }
+    else:
+        out["manglik"] = None
+        out["manglik_note"] = "Manglik needs full birth details (date, time, place) for both."
+    out["disclaimer"] = ("Matching is a traditional aid, not a verdict on a relationship. "
+                         "Confirm with a qualified astrologer/purohit.")
+    return out
+
+
+from fastapi.responses import FileResponse
+
+HERE = Path(__file__).resolve().parent
+_PUBLIC = {"sw.js": "application/javascript", "manifest.webmanifest": "application/manifest+json",
+           "icon-192.png": "image/png", "icon-512.png": "image/png", "icon-maskable-512.png": "image/png"}
+
+
+@app.get("/")
+@app.get("/index.html")
+def _index():
+    return FileResponse(HERE / "index.html", media_type="text/html")
+
+
+@app.get("/.well-known/assetlinks.json")
+def _assetlinks():
+    return FileResponse(HERE / "assetlinks.json", media_type="application/json")
+
+
+@app.get("/{name}")
+def _public(name: str):
+    if name in _PUBLIC:
+        return FileResponse(HERE / name, media_type=_PUBLIC[name])
+    raise HTTPException(404, "Not found")
