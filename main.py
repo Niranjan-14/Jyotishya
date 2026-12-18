@@ -10,7 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import astro as A
-import cal, chart, match, panchang
+import cal, chart, match, panchang, report
+import names as N
 from cities import CITIES
 
 app = FastAPI(title="Jyotish API", version="0.1.0")
@@ -106,6 +107,8 @@ class ChartReq(Birth):
 def post_chart(r: ChartReq):
     dt, la, lo = birth_dt(r)
     c = chart.birth_chart(dt, la, lo, lang_of(r.lang))
+    c["report"] = report.build(dt, c, lang_of(r.lang))
+    c["report"]["navamsa_lagna"] = N.pick(N.RASI_EN, N.RASI_KN, chart.navamsa_rasi(A.ascendant(A.to_jd(dt), la, lo)), lang_of(r.lang))
     c.pop("_lons"), c.pop("_lagna")
     return c
 

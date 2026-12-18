@@ -107,6 +107,15 @@ const T={
   vivaha:"Marriage",griha_pravesha:"Griha Pravesha",upanayana:"Upanayana",vahana:"Vehicle purchase",
   today_:"Today",loading:"Calculating…",err:"Could not load. Check connection.",
   mars:"Mars house from Lagna",balanced:"Balanced",unbalanced:"Not balanced",
+  rep_birth:"Birth details",rep_janma:"Janma details (Avakahada)",rep_pl:"Planetary positions",rep_hs:"Houses (Bhava)",
+  rep_nv:"Navamsa (D9)",rep_cur:"Running dasha",rep_ss:"Saturn transit (Sade Sati)",
+  wd:"Weekday",paksha:"Paksha",jrasi:"Janma rasi",jrl:"Rasi lord",jnak:"Janma nakshatra",nl:"Nakshatra lord",
+  sunsign:"Sun sign",sunnak:"Sun nakshatra",syl:"Name syllable",gana:"Gana",yoni:"Yoni",nadi:"Nadi",varna:"Varna",
+  vashya:"Vashya",rajju:"Rajju",ll:"Lagna lord",planet:"Planet",rasi:"Rasi",deg:"Degree",nk:"Nakshatra-pada",nkl:"Nak. lord",
+  rl:"Rasi lord",nv:"Navamsa",st:"Status",bh:"House",lord:"Lord",lordin:"Lord in",pls:"Planets",md:"Mahadasha",ad:"Antardasha",
+  nvl:"Navamsa lagna",satin:"Saturn now in",frm:"House from Moon",
+  exalted:"Exalted",debilitated:"Debilitated",own:"Own sign",retro:"Retrograde",combust:"Combust",
+  ss12:"Sade Sati – rising phase",ss1:"Sade Sati – peak phase",ss2:"Sade Sati – setting phase",ss8:"Ashtama Shani",ss4:"Ardhashtama Shani",ssn:"None at present",
   disc:"Traditional aid only. Confirm important decisions with a qualified purohit/astrologer."},
  kn:{today:"ಪಂಚಾಂಗ",cal:"ಕ್ಯಾಲೆಂಡರ್",match:"ಗುಣಮೇಲನ",chart:"ಜಾತಕ",muhurta:"ಮುಹೂರ್ತ",
   tithi:"ತಿಥಿ",nak:"ನಕ್ಷತ್ರ",yoga:"ಯೋಗ",karana:"ಕರಣ",vara:"ವಾರ",upto:"ವರೆಗೆ",ghati:"ಘಟಿ",
@@ -122,6 +131,15 @@ const T={
   vivaha:"ವಿವಾಹ",griha_pravesha:"ಗೃಹ ಪ್ರವೇಶ",upanayana:"ಉಪನಯನ",vahana:"ವಾಹನ ಖರೀದಿ",
   today_:"ಇಂದು",loading:"ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…",err:"ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.",
   mars:"ಲಗ್ನದಿಂದ ಕುಜನ ಭಾವ",balanced:"ಸಮತೋಲನ",unbalanced:"ಸಮತೋಲನವಿಲ್ಲ",
+  rep_birth:"ಜನನ ವಿವರ",rep_janma:"ಜನ್ಮ ವಿವರ (ಅವಕಹಡ)",rep_pl:"ಗ್ರಹ ಸ್ಥಿತಿ",rep_hs:"ಭಾವಗಳು",
+  rep_nv:"ನವಾಂಶ (D9)",rep_cur:"ನಡೆಯುತ್ತಿರುವ ದಶಾ",rep_ss:"ಶನಿ ಸಂಚಾರ (ಸಾಡೇಸಾತಿ)",
+  wd:"ವಾರ",paksha:"ಪಕ್ಷ",jrasi:"ಜನ್ಮ ರಾಶಿ",jrl:"ರಾಶ್ಯಾಧಿಪತಿ",jnak:"ಜನ್ಮ ನಕ್ಷತ್ರ",nl:"ನಕ್ಷತ್ರಾಧಿಪತಿ",
+  sunsign:"ಸೂರ್ಯ ರಾಶಿ",sunnak:"ಸೂರ್ಯ ನಕ್ಷತ್ರ",syl:"ನಾಮಾಕ್ಷರ",gana:"ಗಣ",yoni:"ಯೋನಿ",nadi:"ನಾಡಿ",varna:"ವರ್ಣ",
+  vashya:"ವಶ್ಯ",rajju:"ರಜ್ಜು",ll:"ಲಗ್ನಾಧಿಪತಿ",planet:"ಗ್ರಹ",rasi:"ರಾಶಿ",deg:"ಅಂಶ",nk:"ನಕ್ಷತ್ರ-ಪಾದ",nkl:"ನಕ್ಷ. ಅಧಿಪತಿ",
+  rl:"ರಾಶ್ಯಾಧಿಪತಿ",nv:"ನವಾಂಶ",st:"ಸ್ಥಿತಿ",bh:"ಭಾವ",lord:"ಅಧಿಪತಿ",lordin:"ಅಧಿಪತಿ ಇರುವ ಭಾವ",pls:"ಗ್ರಹಗಳು",md:"ಮಹಾದಶಾ",ad:"ಅಂತರ್ದಶಾ",
+  nvl:"ನವಾಂಶ ಲಗ್ನ",satin:"ಶನಿ ಈಗ",frm:"ಚಂದ್ರನಿಂದ ಭಾವ",
+  exalted:"ಉಚ್ಚ",debilitated:"ನೀಚ",own:"ಸ್ವಕ್ಷೇತ್ರ",retro:"ವಕ್ರಿ",combust:"ಅಸ್ತ",
+  ss12:"ಸಾಡೇಸಾತಿ – ಆರಂಭ ಹಂತ",ss1:"ಸಾಡೇಸಾತಿ – ಮಧ್ಯ ಹಂತ",ss2:"ಸಾಡೇಸಾತಿ – ಕೊನೆಯ ಹಂತ",ss8:"ಅಷ್ಟಮ ಶನಿ",ss4:"ಅರ್ಧಾಷ್ಟಮ ಶನಿ",ssn:"ಸದ್ಯ ಇಲ್ಲ",
   disc:"ಇದು ಸಾಂಪ್ರದಾಯಿಕ ಸಹಾಯಕ ಮಾತ್ರ. ಮುಖ್ಯ ನಿರ್ಧಾರಗಳಿಗೆ ಪುರೋಹಿತರು/ಜ್ಯೋತಿಷಿಗಳನ್ನು ಸಂಪರ್ಕಿಸಿ."}
 };
 let lang=localStorage.getItem('lang')||'kn', city=localStorage.getItem('city')||'Bengaluru', tab='today';
@@ -261,6 +279,35 @@ function rMatch(){
   };
 }
 
+
+const KNV={"Deva":"ದೇವ","Manushya":"ಮನುಷ್ಯ","Rakshasa":"ರಾಕ್ಷಸ","Adi":"ಆದಿ","Madhya":"ಮಧ್ಯ","Antya":"ಅಂತ್ಯ",
+ "Brahmin":"ಬ್ರಾಹ್ಮಣ","Kshatriya":"ಕ್ಷತ್ರಿಯ","Vaishya":"ವೈಶ್ಯ","Shudra":"ಶೂದ್ರ",
+ "Chatushpada":"ಚತುಷ್ಪಾದ","Manava":"ಮಾನವ","Jalachara":"ಜಲಚರ","Vanachara":"ವನಚರ","Keeta":"ಕೀಟ",
+ "Horse":"ಅಶ್ವ","Elephant":"ಆನೆ","Sheep":"ಕುರಿ","Serpent":"ಸರ್ಪ","Dog":"ನಾಯಿ","Cat":"ಬೆಕ್ಕು","Rat":"ಇಲಿ","Cow":"ಹಸು",
+ "Buffalo":"ಎಮ್ಮೆ","Tiger":"ಹುಲಿ","Deer":"ಜಿಂಕೆ","Monkey":"ಕೋತಿ","Mongoose":"ಮುಂಗುಸಿ","Lion":"ಸಿಂಹ",
+ "Pada (foot)":"ಪಾದ","Kati (waist)":"ಕಟಿ","Nabhi (navel)":"ನಾಭಿ","Kantha (neck)":"ಕಂಠ","Siro (head)":"ಶಿರ"};
+const kv_=v=>lang==='kn'&&KNV[v]?KNV[v]:v;
+function report(j){
+  const r=j.report,b=r.birth_panchang,m=r.janma;
+  const kv=(k,v)=>`<div class="kv"><span>${t(k)}</span><b>${v}</b></div>`;
+  const birth=kv('wd',b.weekday)+kv('paksha',b.paksha)+kv('tithi',b.tithi)+kv('nak',b.nakshatra+'-'+b.pada)+kv('yoga',b.yoga)+kv('karana',b.karana);
+  const jan=kv('jrasi',m.janma_rasi)+kv('jrl',m.janma_rasi_lord)+kv('jnak',m.janma_nakshatra+'-'+m.pada)+kv('nl',m.nakshatra_lord)
+    +kv('syl',m.name_syllable)+kv('sunsign',m.sun_sign)+kv('sunnak',m.sun_nakshatra)+kv('ll',m.lagna_lord)
+    +kv('gana',kv_(m.gana))+kv('yoni',kv_(m.yoni))+kv('nadi',kv_(m.nadi))+kv('varna',kv_(m.varna))+kv('vashya',kv_(m.vashya))+kv('rajju',kv_(m.rajju));
+  const pr=r.planets.map(p=>`<tr><td><b>${p.planet}</b></td><td>${p.rasi}<br><small>${p.dms}</small></td><td>${p.nakshatra}-${p.pada}<br><small>${p.nak_lord}</small></td><td>${p.house}</td><td>${p.navamsa}</td><td><small>${p.status.map(t).join(', ')}</small></td></tr>`).join('');
+  const hs=r.houses.map(h=>`<tr><td>${h.house}</td><td>${h.rasi}</td><td>${h.lord} (${h.lord_in})</td><td>${h.planets.join(' ')||'–'}</td></tr>`).join('');
+  const nv=r.navamsa_chart.map(x=>`<tr><td>${x.rasi}</td><td>${x.planets.join(' ')}</td></tr>`).join('');
+  const c=r.current_dasha;
+  const cd=c?kv('md',`${c.mahadasha}<br><small>${c.md_start} → ${c.md_end}</small>`)+(c.antardasha?kv('ad',`${c.antardasha}<br><small>${c.ad_start} → ${c.ad_end}</small>`):''):'';
+  const s=r.sade_sati,ssk={12:'ss12',1:'ss1',2:'ss2',8:'ss8',4:'ss4'}[s.from_moon]||'ssn';
+  return `<div class="card"><h2>${t('rep_birth')}</h2>${birth}</div>
+  <div class="card"><h2>${t('rep_janma')}</h2>${jan}</div>
+  <div class="card"><h2>${t('rep_pl')}</h2><table class="tbl"><tr><th>${t('planet')}</th><th>${t('rasi')}</th><th>${t('nk')}</th><th>${t('bh')}</th><th>${t('nv')}</th><th>${t('st')}</th></tr>${pr}</table></div>
+  <div class="card"><h2>${t('rep_hs')}</h2><table class="tbl"><tr><th>${t('bh')}</th><th>${t('rasi')}</th><th>${t('lord')}</th><th>${t('pls')}</th></tr>${hs}</table></div>
+  <div class="card"><h2>${t('rep_nv')}</h2><div class="mute">${t('nvl')}: ${r.navamsa_lagna}</div><table class="tbl"><tr><th>${t('rasi')}</th><th>${t('pls')}</th></tr>${nv}</table></div>
+  <div class="card"><h2>${t('rep_cur')}</h2>${cd}</div>
+  <div class="card"><h2>${t('rep_ss')}</h2>${kv('satin',s.saturn_now_in)}${kv('frm',s.from_moon)}${kv('rep_ss',t(ssk))}</div>`;
+}
 /* ---------------- Chart ---------------- */
 function rChart(){
   const el=$('#s-chart');
@@ -283,7 +330,7 @@ function rChart(){
       const rows=j.planets.map(p=>`<tr><td>${p.planet}${p.retrograde?' ℞':''}</td><td>${p.rasi} ${p.degree_in_sign.toFixed(2)}°</td><td>${p.nakshatra}-${p.pada}</td><td>${p.house}</td></tr>`).join('');
       const md=j.dasha.mahadasha.slice(0,9).map(m=>`<div class="kv"><span>${m.lord}</span><b>${m.start} → ${m.end}</b></div>`).join('');
       res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div></div>
-      <div class="card"><h2>${t('planets')}</h2><table class="tbl"><tr><th></th><th>Rasi</th><th>${t('nak')}</th><th>${t('house')}</th></tr>${rows}</table></div>
+      ${report(j)}
       <div class="card"><h2>${t('dashaT')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${md}</div>
       <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
       res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';
