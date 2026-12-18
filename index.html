@@ -113,6 +113,7 @@ const T={
   sunsign:"Sun sign",sunnak:"Sun nakshatra",syl:"Name syllable",gana:"Gana",yoni:"Yoni",nadi:"Nadi",varna:"Varna",
   vashya:"Vashya",rajju:"Rajju",ll:"Lagna lord",planet:"Planet",rasi:"Rasi",deg:"Degree",nk:"Nakshatra-pada",nkl:"Nak. lord",
   rl:"Rasi lord",nv:"Navamsa",st:"Status",bh:"House",lord:"Lord",lordin:"Lord in",pls:"Planets",md:"Mahadasha",ad:"Antardasha",
+  best:"Best & worst times",bestT:"Best times",avoidT:"Avoid",chog:"Choghadiya",dayT:"Day",nightT:"Night",Amrit:"Amrit",Shubh:"Shubh",Labh:"Labh",Char:"Char",Udveg:"Udveg",Rog:"Rog",Kaal:"Kaal",
   nvl:"Navamsa lagna",satin:"Saturn now in",frm:"House from Moon",
   exalted:"Exalted",debilitated:"Debilitated",own:"Own sign",retro:"Retrograde",combust:"Combust",
   ss12:"Sade Sati – rising phase",ss1:"Sade Sati – peak phase",ss2:"Sade Sati – setting phase",ss8:"Ashtama Shani",ss4:"Ardhashtama Shani",ssn:"None at present",
@@ -137,6 +138,7 @@ const T={
   sunsign:"ಸೂರ್ಯ ರಾಶಿ",sunnak:"ಸೂರ್ಯ ನಕ್ಷತ್ರ",syl:"ನಾಮಾಕ್ಷರ",gana:"ಗಣ",yoni:"ಯೋನಿ",nadi:"ನಾಡಿ",varna:"ವರ್ಣ",
   vashya:"ವಶ್ಯ",rajju:"ರಜ್ಜು",ll:"ಲಗ್ನಾಧಿಪತಿ",planet:"ಗ್ರಹ",rasi:"ರಾಶಿ",deg:"ಅಂಶ",nk:"ನಕ್ಷತ್ರ-ಪಾದ",nkl:"ನಕ್ಷ. ಅಧಿಪತಿ",
   rl:"ರಾಶ್ಯಾಧಿಪತಿ",nv:"ನವಾಂಶ",st:"ಸ್ಥಿತಿ",bh:"ಭಾವ",lord:"ಅಧಿಪತಿ",lordin:"ಅಧಿಪತಿ ಇರುವ ಭಾವ",pls:"ಗ್ರಹಗಳು",md:"ಮಹಾದಶಾ",ad:"ಅಂತರ್ದಶಾ",
+  best:"ಒಳ್ಳೆಯ ಮತ್ತು ಕೆಟ್ಟ ಸಮಯ",bestT:"ಶುಭ ಸಮಯ",avoidT:"ವರ್ಜ್ಯ ಸಮಯ",chog:"ಚೌಘಡಿಯ",dayT:"ಹಗಲು",nightT:"ರಾತ್ರಿ",Amrit:"ಅಮೃತ",Shubh:"ಶುಭ",Labh:"ಲಾಭ",Char:"ಚರ",Udveg:"ಉದ್ವೇಗ",Rog:"ರೋಗ",Kaal:"ಕಾಲ",
   nvl:"ನವಾಂಶ ಲಗ್ನ",satin:"ಶನಿ ಈಗ",frm:"ಚಂದ್ರನಿಂದ ಭಾವ",
   exalted:"ಉಚ್ಚ",debilitated:"ನೀಚ",own:"ಸ್ವಕ್ಷೇತ್ರ",retro:"ವಕ್ರಿ",combust:"ಅಸ್ತ",
   ss12:"ಸಾಡೇಸಾತಿ – ಆರಂಭ ಹಂತ",ss1:"ಸಾಡೇಸಾತಿ – ಮಧ್ಯ ಹಂತ",ss2:"ಸಾಡೇಸಾತಿ – ಕೊನೆಯ ಹಂತ",ss8:"ಅಷ್ಟಮ ಶನಿ",ss4:"ಅರ್ಧಾಷ್ಟಮ ಶನಿ",ssn:"ಸದ್ಯ ಇಲ್ಲ",
@@ -176,11 +178,21 @@ async function rToday(){
     const lim=(arr,withPada)=>arr.map(x=>`<div class="kv"><span>${x.name}${x.paksha?` <span class="mute">(${x.paksha})</span>`:''}${x.pada_at_sunrise?` <span class="mute">${t('pada')} ${x.pada_at_sunrise}</span>`:''}</span><b>${x.end}${x.ends_next_day?' <span class="mute">+1</span>':''} <span class="mute">${t('upto')}</span><br><span class="mute">${x.end_ghati} ${t('ghati')}</span></b></div>`).join('');
     const span=s=>s?`${s.start} – ${s.end}`:'—';
     const varj=d.varjyam.length?d.varjyam.map(v=>`${v.start} – ${v.end}`).join('<br>'):'—';
+    const ch=[...d.choghadiya.day,...d.choghadiya.night];
+    const best=[];if(d.brahma_muhurta)best.push([t('brahma'),span(d.brahma_muhurta)]);if(d.abhijit_muhurta)best.push([t('abhijit'),span(d.abhijit_muhurta)]);
+    ch.filter(x=>x.kind==='good').forEach(x=>best.push([t(x.name),x.start+' – '+x.end]));
+    const avoid=[[t('rahu'),span(d.rahu_kala)],[t('yama'),span(d.yamaganda)],[t('gulika'),span(d.gulika)]];
+    d.varjyam.forEach(v=>avoid.push([t('varjyam'),v.start+' – '+v.end]));
+    ch.filter(x=>x.kind==='bad').forEach(x=>avoid.push([t(x.name),x.start+' – '+x.end]));
+    const chRows=a=>a.map(x=>kv(`<span class="pill ${x.kind==='good'?'f':x.kind==='bad'?'e':''}">${t(x.name)}</span>`,x.start+' – '+x.end)).join('');
     el.innerHTML=`
     <div class="dnav"><button id="pv">‹</button><input type="date" id="dt" value="${iso(curDate)}"><button id="nx">›</button><button id="td">${t('today_')}</button></div>
     <div class="card hero"><div class="mute">${d.date}</div><div class="big">${d.vara.name}</div>
       <div>${d.samvatsara} ${t('samvat')} · ${d.masa}${d.adhika_masa?' ('+t('adhika')+')':''} · ${d.tithi[0].paksha}</div>
       <div class="mute">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div></div>
+    <div class="card"><h2>⭐ ${t('best')}</h2>
+      <div class="mute">${t('bestT')}</div>${best.map(x=>kv('<span class="pill f">'+x[0]+'</span>',x[1])).join('')}
+      <div class="mute" style="margin-top:8px">${t('avoidT')}</div>${avoid.map(x=>kv('<span class="pill e">'+x[0]+'</span>',x[1])).join('')}</div>
     <div class="card"><h2>${t('tithi')}</h2>${lim(d.tithi)}</div>
     <div class="card"><h2>${t('nak')}</h2>${lim(d.nakshatra)}</div>
     <div class="card"><h2>${t('yoga')}</h2>${lim(d.yoga)}</div>
@@ -193,6 +205,8 @@ async function rToday(){
       ${kv(t('abhijit'),span(d.abhijit_muhurta))}${kv(t('brahma'),span(d.brahma_muhurta))}</div>
     <div class="card"><h2><span class="pill e">${t('bad')}</span></h2>
       ${kv(t('rahu'),span(d.rahu_kala))}${kv(t('yama'),span(d.yamaganda))}${kv(t('gulika'),span(d.gulika))}${kv(t('varjyam'),varj)}</div>
+    <div class="card"><h2>${t('chog')} · ${t('dayT')}</h2>${chRows(d.choghadiya.day)}</div>
+    <div class="card"><h2>${t('chog')} · ${t('nightT')}</h2>${chRows(d.choghadiya.night)}</div>
     <div class="note">${t('conv')}<br>${t('disc')}</div>`;
     $('#pv').onclick=()=>{curDate.setDate(curDate.getDate()-1);rToday()};
     $('#nx').onclick=()=>{curDate.setDate(curDate.getDate()+1);rToday()};

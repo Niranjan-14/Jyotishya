@@ -34,6 +34,31 @@ def ghati_pala(dt: datetime, sunrise: datetime, next_sunrise=None) -> str:
     return f"{g}:{p:02d}"
 
 
+# Choghadiya: 8 day parts and 8 night parts, sequence by weekday (Sunday=0)
+CHOG_DAY = [
+    "Udveg Char Labh Amrit Kaal Shubh Rog Udveg", "Amrit Kaal Shubh Rog Udveg Char Labh Amrit",
+    "Rog Udveg Char Labh Amrit Kaal Shubh Rog", "Labh Amrit Kaal Shubh Rog Udveg Char Labh",
+    "Shubh Rog Udveg Char Labh Amrit Kaal Shubh", "Char Labh Amrit Kaal Shubh Rog Udveg Char",
+    "Kaal Shubh Rog Udveg Char Labh Amrit Kaal"]
+CHOG_NIGHT = [
+    "Shubh Amrit Char Rog Kaal Labh Udveg Shubh", "Char Rog Kaal Labh Udveg Shubh Amrit Char",
+    "Kaal Labh Udveg Shubh Amrit Char Rog Kaal", "Udveg Shubh Amrit Char Rog Kaal Labh Udveg",
+    "Amrit Char Rog Kaal Labh Udveg Shubh Amrit", "Rog Kaal Labh Udveg Shubh Amrit Char Rog",
+    "Labh Udveg Shubh Amrit Char Rog Kaal Labh"]
+CHOG_KIND = {"Amrit": "good", "Shubh": "good", "Labh": "good", "Char": "neutral",
+             "Udveg": "bad", "Rog": "bad", "Kaal": "bad"}
+
+
+def _choghadiya(start: datetime, end: datetime, seq: str):
+    part = (end - start) / 8
+    out = []
+    for i, name in enumerate(seq.split()):
+        a, b = start + part * i, start + part * (i + 1)
+        out.append({"name": name, "kind": CHOG_KIND[name], "start": _fmt(a), "end": _fmt(b),
+                    "start_iso": _iso(a), "end_iso": _iso(b)})
+    return out
+
+
 def _span(sr: datetime, part: timedelta, k: int, tz):
     a = sr + part * (k - 1)
     b = sr + part * k
@@ -179,6 +204,8 @@ def compute(day: date, lat: float, lon: float, tz_name: str = "Asia/Kolkata", la
         "gulika": gul,
         "abhijit_muhurta": abhijit,
         "brahma_muhurta": {"start": _fmt(bm_a), "end": _fmt(bm_b)},
+        "choghadiya": {"day": _choghadiya(sr_dt, ss_dt, CHOG_DAY[wd]),
+                       "night": _choghadiya(ss_dt, srn_dt, CHOG_NIGHT[wd])},
         "varjyam": varjyam,
         "dinamana_ghati": ghati_pala(ss_dt, sr_dt),
         "ratrimana_ghati": ghati_pala(sr_dt + (srn_dt - ss_dt), sr_dt),
