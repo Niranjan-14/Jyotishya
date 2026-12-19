@@ -180,10 +180,10 @@ def compute(lons, lagna, shadbala_rows, lang="en"):
                 gap = (ah - mh) % 12 + 1            # house of the AD lord counted from the MD lord
                 if gap in (6, 8, 12):
                     sc -= 1.0
-                    note.append("ಭುಕ್ತಿನಾಥ ದಶಾನಾಥನಿಂದ %dನೇ ಭಾವದಲ್ಲಿ (ಕಷ್ಟ)" % gap if kn else "AD lord is in house %d from the MD lord (difficult)" % gap)
+                    note.append("ಭುಕ್ತಿನಾಥ ದಶಾನಾಥನಿಂದ %dನೇ ಭಾವದಲ್ಲಿ (ಕಷ್ಟ, ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ನಿಯಮ)" % gap if kn else "AD lord is in house %d from the MD lord (difficult; BPHS rule)" % gap)
                 elif gap in (1, 4, 5, 7, 9, 10, 11):
                     sc += 0.75
-                    note.append("ಭುಕ್ತಿನಾಥ ದಶಾನಾಥನಿಂದ %dನೇ ಭಾವದಲ್ಲಿ (ಶುಭ)" % gap if kn else "AD lord is in house %d from the MD lord (good)" % gap)
+                    note.append("ಭುಕ್ತಿನಾಥ ದಶಾನಾಥನಿಂದ %dನೇ ಭಾವದಲ್ಲಿ (ಶುಭ, ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ನಿಯಮ)" % gap if kn else "AD lord is in house %d from the MD lord (good; BPHS rule)" % gap)
                 if md in FRIEND and ad in FRIEND:
                     r = _rel(md, ad)
                     if r == "friend":
