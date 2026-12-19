@@ -155,7 +155,17 @@ KUJA_PARIHARA_TEXT = {
     5: "Capricorn or Cancer lagna with Mars in the 7th", 6: "Sagittarius or Pisces lagna with Mars in the 8th",
     7: "Taurus or Libra lagna with Mars in the 12th", 8: "Moon in Aquarius or Leo",
     9: "Jupiter or Venus in the lagna or 7th house", 10: "Mars in the 7th joined or aspected by Moon, Mercury or Jupiter",
-    11: "Saturn in the 1st, 4th, 7th, 8th or 12th from lagna"}
+    11: "Saturn in the 1st, 4th, 7th, 8th or 12th from lagna",
+    12: "Born in Ashwini, Mrigashira, Punarvasu, Pushya, Ashlesha, Uttara Phalguni, Swati, Anuradha, Purvashadha, Uttarashadha, Shravana, Uttarabhadra or Revati"}
+KUJA_PARIHARA_KN = {
+    2: "ಕುಜನು ಸ್ವಕ್ಷೇತ್ರ, ಉಚ್ಚ ಅಥವಾ ಮಿತ್ರಕ್ಷೇತ್ರದಲ್ಲಿದ್ದು ಶುಭಗ್ರಹ (ಚಂದ್ರ, ಬುಧ, ಗುರು) ಸಂಬಂಧ ಅಥವಾ ದೃಷ್ಟಿ",
+    3: "ಮಿಥುನ ಅಥವಾ ಕನ್ಯಾ ಲಗ್ನದಲ್ಲಿ ಕುಜ ದ್ವಿತೀಯದಲ್ಲಿ", 4: "ಮೇಷ ಅಥವಾ ವೃಶ್ಚಿಕ ಲಗ್ನದಲ್ಲಿ ಕುಜ ಚತುರ್ಥದಲ್ಲಿ",
+    5: "ಮಕರ ಅಥವಾ ಕರ್ಕಾಟಕ ಲಗ್ನದಲ್ಲಿ ಕುಜ ಸಪ್ತಮದಲ್ಲಿ", 6: "ಧನು ಅಥವಾ ಮೀನ ಲಗ್ನದಲ್ಲಿ ಕುಜ ಅಷ್ಟಮದಲ್ಲಿ",
+    7: "ವೃಷಭ ಅಥವಾ ತುಲಾ ಲಗ್ನದಲ್ಲಿ ಕುಜ ದ್ವಾದಶದಲ್ಲಿ", 8: "ಚಂದ್ರ ಕುಂಭ ಅಥವಾ ಸಿಂಹ ರಾಶಿಯಲ್ಲಿ",
+    9: "ಗುರು ಅಥವಾ ಶುಕ್ರ ಲಗ್ನ ಅಥವಾ ಸಪ್ತಮದಲ್ಲಿ", 10: "ಕುಜ ಸಪ್ತಮದಲ್ಲಿದ್ದು ಚಂದ್ರ, ಬುಧ ಅಥವಾ ಗುರುವಿನ ಯುತಿ/ದೃಷ್ಟಿ",
+    11: "ಶನಿ ಲಗ್ನದಿಂದ 1, 4, 7, 8 ಅಥವಾ 12ನೇ ಭಾವದಲ್ಲಿ",
+    12: "ಅಶ್ವಿನಿ, ಮೃಗಶಿರ, ಪುನರ್ವಸು, ಪುಷ್ಯ, ಆಶ್ಲೇಷ, ಉತ್ತರಾ ಫಲ್ಗುಣಿ, ಸ್ವಾತಿ, ಅನುರಾಧ, ಪೂರ್ವಾಷಾಢ, ಉತ್ತರಾಷಾಢ, ಶ್ರವಣ, ಉತ್ತರಾಭಾದ್ರ ಅಥವಾ ರೇವತಿ ನಕ್ಷತ್ರದಲ್ಲಿ ಜನನ"}
+KUJA_FREE_NAK = {0, 4, 6, 7, 8, 11, 14, 16, 19, 20, 21, 25, 26}
 
 
 def manglik(lagna: int, lons: dict):
@@ -186,6 +196,7 @@ def manglik(lagna: int, lons: dict):
     if any((rs(p) - lagna) % 12 in (0, 6) for p in ("Jupiter", "Venus")): par.append(9)
     if h == 7 and (ben or asp): par.append(10)
     if ((rs("Saturn") - lagna) % 12 + 1) in (1, 4, 7, 8, 12): par.append(11)
-    res["parihara"] = [{"rule": r, "text": KUJA_PARIHARA_TEXT[r]} for r in par]
+    if int(lons["Moon"] // (360 / 27)) in KUJA_FREE_NAK: par.append(12)
+    res["parihara"] = [{"rule": r, "text": KUJA_PARIHARA_TEXT[r], "text_kn": KUJA_PARIHARA_KN[r]} for r in par]
     res["net_present"] = res["present_any"] and not par
     return res

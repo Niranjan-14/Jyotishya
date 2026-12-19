@@ -15,6 +15,12 @@ OWN = {"Sun": [4], "Moon": [3], "Mars": [0, 7], "Mercury": [2, 5], "Jupiter": [8
        "Venus": [1, 6], "Saturn": [9, 10]}
 COMBUST = {"Moon": 12, "Mars": 17, "Mercury": 14, "Jupiter": 11, "Venus": 10, "Saturn": 15}
 # traditional starting syllables for the four padas of each nakshatra
+SYLLABLES_KN = [
+    "ಚು ಚೆ ಚೊ ಲ", "ಲಿ ಲು ಲೆ ಲೊ", "ಅ ಇ ಉ ಎ", "ಒ ವ ವಿ ವು", "ವೆ ವೊ ಕ ಕಿ", "ಕು ಘ ಙ ಛ", "ಕೆ ಕೊ ಹ ಹಿ", "ಹು ಹೆ ಹೊ ಡ",
+    "ಡಿ ಡು ಡೆ ಡೊ", "ಮ ಮಿ ಮು ಮೆ", "ಮೊ ಟ ಟಿ ಟು", "ಟೆ ಟೊ ಪ ಪಿ", "ಪು ಷ ಣ ಠ", "ಪೆ ಪೊ ರ ರಿ", "ರು ರೆ ರೊ ತ", "ತಿ ತು ತೆ ತೊ",
+    "ನ ನಿ ನು ನೆ", "ನೊ ಯ ಯಿ ಯು", "ಯೆ ಯೊ ಬ ಬಿ", "ಬು ಧ ಭ ಢ", "ಬೆ ಬೊ ಜ ಜಿ", "ಖಿ ಖು ಖೆ ಖೊ", "ಗ ಗಿ ಗು ಗೆ", "ಗೊ ಸ ಸಿ ಸು",
+    "ಸೆ ಸೊ ದ ದಿ", "ದು ಥ ಝ ಞ", "ದೆ ದೊ ಚ ಚಿ"]
+
 SYLLABLES = [
     "Chu Che Cho La", "Li Lu Le Lo", "A I U E", "O Va Vi Vu", "Ve Vo Ka Ki", "Ku Gha Nga Chha",
     "Ke Ko Ha Hi", "Hu He Ho Da", "Di Du De Do", "Ma Mi Mu Me", "Mo Ta Ti Tu", "Te To Pa Pi",
@@ -82,7 +88,7 @@ def build(dt: datetime, c: dict, lang: str, now: datetime | None = None, system:
         "janma_nakshatra": nn(mn), "pada": mp, "nakshatra_lord": pl(NAKSHATRA_LORD[mn]),
         "sun_sign": rn(A.rasi_of(lons["Sun"])),
         "sun_nakshatra": f"{nn(sn)}-{sp}",
-        "name_syllable": SYLLABLES[mn].split()[mp - 1],
+        "name_syllable": (SYLLABLES_KN if lang == "kn" else SYLLABLES)[mn].split()[mp - 1],
         "gana": M.GANA_NAME[M.NAK_GANA[mn]],
         "yoni": M.YONI_ANIMALS[M.NAK_YONI[mn]],
         "nadi": NADI[[0, 1, 2, 2, 1, 0][mn % 6]],

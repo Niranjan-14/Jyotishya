@@ -483,8 +483,8 @@ function rMatch(){
       const drows=d.poruthams.map(p=>`<tr><td>${kn?p.name_kn:p.name_en}<div class="mute">${p.detail}</div></td><td><span class="pill ${p.ok?'f':'e'}">${p.ok?'✓':'✗'}</span></td></tr>`).join('');
       let mg='';
       if(j.manglik){const m=j.manglik;mg=`<div class="card"><h2>${t('manglik')}</h2>
-        ${kv(t('bride'),`${m.bride.net_present?t('yes'):t('no')} <span class="mute">(${t('mars')} ${m.bride.mars_house_from_lagna}; ${m.bride.lagna_percent}%)</span>${m.bride.parihara.length?'<br><small>'+t('cancel')+': '+m.bride.parihara.map(p=>p.text).join('; ')+'</small>':''}`)}
-        ${kv(t('groom'),`${m.groom.net_present?t('yes'):t('no')} <span class="mute">(${t('mars')} ${m.groom.mars_house_from_lagna}; ${m.groom.lagna_percent}%)</span>${m.groom.parihara.length?'<br><small>'+t('cancel')+': '+m.groom.parihara.map(p=>p.text).join('; ')+'</small>':''}`)}
+        ${kv(t('bride'),`${m.bride.net_present?t('yes'):t('no')} <span class="mute">(${t('mars')} ${m.bride.mars_house_from_lagna}; ${m.bride.lagna_percent}%)</span>${m.bride.parihara.length?'<br><small>'+t('cancel')+': '+m.bride.parihara.map(p=>lang==='kn'?p.text_kn:p.text).join('; ')+'</small>':''}`)}
+        ${kv(t('groom'),`${m.groom.net_present?t('yes'):t('no')} <span class="mute">(${t('mars')} ${m.groom.mars_house_from_lagna}; ${m.groom.lagna_percent}%)</span>${m.groom.parihara.length?'<br><small>'+t('cancel')+': '+m.groom.parihara.map(p=>lang==='kn'?p.text_kn:p.text).join('; ')+'</small>':''}`)}
         ${kv(t('verdict'),m.balanced?t('balanced'):t('unbalanced'))}<div class="note">${m.note}</div></div>`}
       res.innerHTML=`<div class="card" style="text-align:center;border:2px solid var(--${bg.ok?'ok':'bad'})"><div class="mute">${t('bookG')}</div><div class="score">${bg.score} / 36</div><b>${bg.verdict}</b>
         <div class="mute">${bg.bride_slot.join(' / ')} ✕ ${bg.groom_slot.join(' / ')}</div><div class="note">${t('bookGn')}</div></div>
