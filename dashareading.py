@@ -197,3 +197,101 @@ def compute(lons, lagna, dasha_lords, lang="en", retro=None):
         d = out[disp]
         out[n]["via"] = {"planet": KN[disp] if kn else disp, "areas": d["areas"], "state": d["state"]}
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Antardasha rating, from BPHS ch.52-60 (same conditions are repeated for every dasha/antardasha pair):
+#   favourable : AD lord exalted / own sign / own or exalted navamsa; in kendra, trikona or 11th from lagna;
+#                in kendra, trikona, 2nd, 5th or 11th from the dasha lord; with the dasha lord; joined or
+#                aspected by a benefic.
+#   unfavourable: AD lord debilitated, in an enemy sign, combust, in 6/8/12 from lagna or from the dasha lord,
+#                joined by a malefic with no benefic help.
+#   caution    : AD lord rules the 2nd or 7th house (BPHS warns of "premature death" here; the app shows only
+#                a health-caution flag, never a prediction).
+BENEFIC = ("Jupiter", "Venus", "Mercury")
+MALEFIC_ = ("Sun", "Mars", "Saturn", "Rahu", "Ketu")
+
+
+def _ad_flags(ad, md, lons, lagna, kn):
+    sg = lambda p: int(lons[p] // 30) % 12
+    house = (sg(ad) - lagna) % 12 + 1
+    g, b = [], []
+    T = (lambda a, e: a if kn else e)
+    if ad not in ("Rahu", "Ketu"):
+        dig, _ = _dignity(ad, sg(ad), lons[ad] % 30)
+        if dig in ("exalted", "own", "moolatrikona"):
+            g.append(T("ಉಚ್ಚ ಅಥವಾ ಸ್ವರಾಶಿಯಲ್ಲಿ", "exalted or in own sign"))
+        if dig == "debilitated":
+            b.append(T("ನೀಚ ರಾಶಿಯಲ್ಲಿ", "debilitated"))
+        if dig == "enemy":
+            b.append(T("ಶತ್ರು ರಾಶಿಯಲ್ಲಿ", "in an enemy sign"))
+        if ad in COMBUST and ad != "Moon" and abs((lons[ad] - lons["Sun"] + 180) % 360 - 180) < COMBUST[ad]:
+            b.append(T("ಅಸ್ತ (ಸೂರ್ಯನ ಸಮೀಪ)", "combust"))
+    if house in (1, 4, 7, 10, 5, 9, 11):
+        g.append(T("ಲಗ್ನದಿಂದ %dನೇ ಭಾವ (ಕೇಂದ್ರ/ತ್ರಿಕೋಣ/ಲಾಭ)" % house, "house %d from lagna (kendra, trikona or 11th)" % house))
+    elif house in (6, 8, 12):
+        b.append(T("ಲಗ್ನದಿಂದ %dನೇ ಭಾವ (ದುಃಸ್ಥಾನ)" % house, "house %d from lagna (dusthana)" % house))
+    if ad != md:
+        gap = (sg(ad) - sg(md)) % 12 + 1
+        if gap in (1, 4, 7, 10, 5, 9):
+            g.append(T("ದಶಾನಾಥನಿಂದ %dನೇ ಭಾವ" % gap, "house %d from the dasha lord" % gap))
+        elif gap in (6, 8, 12):
+            b.append(T("ದಶಾನಾಥನಿಂದ %dನೇ ಭಾವ (ಅಶುಭ)" % gap, "house %d from the dasha lord (unfavourable)" % gap))
+    # association
+    ben = any(q in BENEFIC and q != ad and sg(q) == sg(ad) for q in PLANETS)
+    jup_asp = ad != "Jupiter" and (sg(ad) - sg("Jupiter")) % 12 + 1 in (5, 7, 9)
+    mal = any(q in MALEFIC_ and q != ad and sg(q) == sg(ad) for q in PLANETS)
+    if ben or jup_asp:
+        g.append(T("ಶುಭಗ್ರಹ ಯೋಗ ಅಥವಾ ದೃಷ್ಟಿ", "joined or aspected by a benefic"))
+    if mal and not (ben or jup_asp):
+        b.append(T("ಪಾಪಗ್ರಹ ಯೋಗ, ಶುಭ ದೃಷ್ಟಿ ಇಲ್ಲ", "joined by a malefic without benefic help"))
+    care = False
+    owned = {(s - lagna) % 12 + 1 for s in range(12) if LORD[s] == ad} if ad not in ("Rahu", "Ketu") else set()
+    if owned & {2, 7}:
+        care = True
+    return g, b, care
+
+
+def _w(flags, kn):
+    # dignity / association count 1.5, house from lagna 1.0, house from dasha lord 0.75
+    t = 0.0
+    for f in flags:
+        if "ದಶಾನಾಥ" in f or "dasha lord" in f:
+            t += 0.75
+        elif "ಲಗ್ನ" in f or "lagna" in f:
+            t += 1.0
+        else:
+            t += 1.5
+    return t
+
+
+def pairs(lons, lagna, lang="en"):
+    kn = lang == "kn"
+    out = {}
+    for md in PLANETS:
+        out[md] = {}
+        for ad in PLANETS:
+            g, b, care = _ad_flags(ad, md, lons, lagna, kn)
+            net = _w(g, kn) - _w(b, kn)
+            if net >= 3.5:
+                k = "great"
+            elif net >= 1.5:
+                k = "good"
+            elif net > -1.0:
+                k = "mixed"
+            else:
+                k = "hard"
+            lab = {"great": ("ಅತಿಶುಭ", "Very favourable"), "good": ("ಶುಭ", "Favourable"),
+                   "mixed": ("ಮಿಶ್ರ", "Mixed"), "hard": ("ಅಶುಭ", "Challenging")}[k][0 if kn else 1]
+            note = []
+            if g:
+                note.append(("ಶುಭ: " if kn else "Favourable: ") + ", ".join(g))
+            if b:
+                note.append(("ಅಶುಭ: " if kn else "Unfavourable: ") + ", ".join(b))
+            if care:
+                note.append("ಭುಕ್ತಿನಾಥ ಧನ/ಕಳತ್ರ ಭಾವಾಧಿಪ: ಆರೋಗ್ಯದ ಬಗ್ಗೆ ಎಚ್ಚರ ವಹಿಸಿ" if kn else
+                            "AD lord rules the 2nd or 7th house: take care of health")
+            note.append("ಆಧಾರ: ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ಅ.52-60" if kn else "Source: BPHS ch.52-60")
+            out[md][ad] = {"score": net, "rating": k, "label": lab, "note": " | ".join(note),
+                           "good": g, "bad": b, "care": care}
+    return out
