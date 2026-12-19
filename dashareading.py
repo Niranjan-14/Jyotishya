@@ -152,12 +152,45 @@ def _one(p, lons, lagna, rating, kn):
             "health": list(dict.fromkeys(health))}
 
 
-def compute(lons, lagna, dasha_lords, lang="en"):
+# BPHS ch.47 (R. Santhanam / Girish Chand Sharma editions differ in numbering; this is the verse set 3-89)
+# 47.5-6: favourable if the dasha lord is in lagna, exalted, own or a friendly sign; unfavourable in 6/8/12,
+# debilitated or in an enemy sign.  47.7-89 add planet-wise houses that give the good results.
+GOOD_H = {"Sun": (1, 4, 7, 10, 11), "Moon": (1, 4, 7, 10, 11, 9, 5, 2), "Mars": (1, 4, 7, 10, 11, 2, 3),
+          "Mercury": (11, 5, 9), "Jupiter": (10, 5, 9), "Venus": (1, 4, 7, 10, 5, 9), "Saturn": (3, 11, 1, 4, 7, 10, 5, 9),
+          "Rahu": (1, 4, 7, 10, 11, 3), "Ketu": (1, 4, 7, 10, 5, 9, 11, 3, 6)}
+BAD_H = {"Ketu": (2, 8, 12)}
+
+
+def _bphs(p, lons, lagna, retro):
+    sign = int(lons[p] // 30) % 12
+    house = (sign - lagna) % 12 + 1
+    good = house in GOOD_H[p]
+    bad = house in BAD_H.get(p, (6, 8, 12))
+    if p not in ("Rahu", "Ketu"):
+        dig, _ = _dignity(p, sign, lons[p] % 30)
+        good = good or dig in ("exalted", "own", "moolatrikona", "friend")
+        bad = bad or dig in ("debilitated", "enemy")
+        if p in COMBUST and p != "Moon" and abs((lons[p] - lons["Sun"] + 180) % 360 - 180) < COMBUST[p]:
+            bad = True
+    st = "mixed" if good and bad else "strong" if good else "weak" if bad else "mixed"
+    # 47.3-4: decanate of the planet decides which third of the dasha carries its results; reversed if retrograde
+    d = int((lons[p] % 30) // 10)
+    rev = bool(retro.get(p)) or p in ("Rahu", "Ketu")
+    return st, (2 - d if rev else d), rev
+
+
+def compute(lons, lagna, dasha_lords, lang="en", retro=None):
+    retro = retro or {}
     kn = lang == "kn"
     out = {}
     for p in PLANETS:
         r = dasha_lords[p]["rating"]
         out[p] = _one(p, lons, lagna, r, kn)
+        bs, part, rev = _bphs(p, lons, lagna, retro)
+        out[p]["bphs"] = bs
+        out[p]["part"] = part
+        out[p]["rev"] = rev
+        out[p]["conflict"] = bs != out[p]["state"] and "mixed" not in (bs, out[p]["state"])
     # Rahu and Ketu give the results of their sign lord as well (classical rule)
     for n in ("Rahu", "Ketu"):
         disp = LORD[int(lons[n] // 30) % 12]

@@ -162,7 +162,7 @@ def post_chart(r: ChartReq):
     retro = {p["key"]: p["retrograde"] for p in c["planets"]}
     c["shadbala"] = bala.compute(dt, la, lo, dt.tzinfo.key, lons, lag, retro)
     c["dasha_phala"] = dashaphala.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
-    c["dasha_reading"] = dashareading.compute(lons, lag, c["dasha_phala"]["lords"], lang_of(r.lang))
+    c["dasha_reading"] = dashareading.compute(lons, lag, c["dasha_phala"]["lords"], lang_of(r.lang), retro)
     c["gochara"] = ref.transits(A.rasi_of(lons["Moon"]), lag, datetime.now(dt.tzinfo), sy, lang_of(r.lang))
     c["lucky"] = ref.rasi_lucky(A.rasi_of(lons["Moon"]), lang_of(r.lang))
     c.pop("_lons"), c.pop("_lagna")
