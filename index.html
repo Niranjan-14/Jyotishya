@@ -158,7 +158,7 @@ details.ad>summary{font-weight:500;padding:6px 0}
  .bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .pill,.slot,.koota{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-.dchip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;vertical-align:middle;white-space:nowrap}.dchip.great{background:#1f6b43}.dchip.good{background:#2e7d4f}.dchip.mixed{background:#b9770e}.dchip.hard{background:#b3261e}
+.dtl{margin:0 0 12px}.dtl>summary{cursor:pointer;font-weight:700;color:var(--brand);padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}.dchip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;vertical-align:middle;white-space:nowrap}.dchip.great{background:#1f6b43}.dchip.good{background:#2e7d4f}.dchip.mixed{background:#b9770e}.dchip.hard{background:#b3261e}
 .dn summary{flex-wrap:wrap;gap:2px 8px}.dn summary>b{margin-left:auto}.dn summary>span{white-space:nowrap}.dn.l1 summary>b,.dn.l2 summary>b{font-size:12.5px}
 .sec{display:none}.sec.on{display:block}
 .loading{text-align:center;padding:30px;color:var(--mute)}
@@ -513,6 +513,71 @@ function lordsCard(j){
      ${v.reasons.map(r=>`<div class="kv"><span class="pill ${r.s==='+'?'f':r.s==='-'?'e':''}">${r.s==='+'?'＋':r.s==='-'?'－':'•'}</span><b style="text-align:left;font-weight:500">${r.t}</b></div>`).join('')}</details>`}).join('')}
    <div class="note">${L('ಸೂಚನೆ: ದಶೆ ಮತ್ತು ಭುಕ್ತಿ ಸಾಲುಗಳ ಪಕ್ಕದ ಚಿಹ್ನೆ ಈ ಬಲ ಮತ್ತು ಇಬ್ಬರು ನಾಥರ ಪರಸ್ಪರ ಸ್ಥಿತಿಯನ್ನು ಸೇರಿಸಿ ಕೊಡಲಾಗಿದೆ.','The marker beside each mahadasha and antardasha combines these strengths with how the two lords stand to each other.')}</div></div>`;
 }
+const pdt=s=>{const a=s.split('-');return Date.UTC(+a[0],+a[1]-1,+a[2])};
+let SUMJ=null;
+function sumPts(key){
+  const kn=lang==='kn',v=SUMJ.dasha_reading[key];if(!v)return{g:'',c:''};
+  const g=(v.best[0]&&v.best[0].t)||((v.areas.find(a=>a.tone==='+')||{}).t)||'';
+  const c=(v.care[0]&&v.care[0].t)||((v.areas.find(a=>a.tone==='-')||{}).t)||'';
+  return{g,c};
+}
+function sumBlock(md,ad){
+  // md, ad = planet keys (ad optional)
+  const j=SUMJ,P=j.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const v=ad?P.pairs[md][ad]:P.lords[md];
+  const verdict={great:L('ಅತ್ಯಂತ ಅನುಕೂಲಕರ ಅವಧಿ','A very favourable period'),good:L('ಅನುಕೂಲಕರ ಅವಧಿ','A favourable period'),
+    mixed:L('ಶುಭ ಮತ್ತು ಅಶುಭ ಎರಡೂ ಇರುವ ಅವಧಿ; ಎಚ್ಚರದಿಂದ ಮುಂದುವರಿಯಿರಿ','A mixed period; proceed with care'),
+    hard:L('ಎಚ್ಚರ ಬೇಕಾದ ಅವಧಿ; ಮುಖ್ಯ ನಿರ್ಧಾರಗಳನ್ನು ಹಿರಿಯರ ಸಲಹೆಯೊಂದಿಗೆ ಮಾಡಿ','A period needing care; take important decisions with advice')}[v.rating];
+  const pk=sumPts(ad||md),mdp=ad?sumPts(md):null;
+  const lines=[];
+  if(pk.g)lines.push(`<div class="kv"><span class="pill f">＋</span><b style="text-align:left;font-weight:500">${pk.g}</b></div>`);
+  if(pk.c)lines.push(`<div class="kv"><span class="pill e">－</span><b style="text-align:left;font-weight:500">${pk.c}</b></div>`);
+  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${lines.join('')}`;
+}
+function sumPick(kind,md,ad,a,b){
+  const el=document.getElementById('sumsel');if(!el)return;
+  const kn=lang==='kn',P=SUMJ.dasha_phala,nm=P.names,birth=pms(SUMJ.dasha.birth_dt);
+  const age=x=>Math.round((x-birth)/YMS);
+  const title=ad?`${nm[md]} – ${nm[ad]}`:`${nm[md]} ${kn?'ಮಹಾದಶೆ':'mahadasha'}`;
+  el.innerHTML=`<b>${title}</b><div class="mute" style="font-size:13px">${fmtD(a,false)} – ${fmtD(b,false)} · ${kn?'ವಯಸ್ಸು':'age'} ${Math.max(0,age(a))}–${age(b)}</div>${sumBlock(md,ad)}`;
+  if(!ad){ // show the antardasha strip of this mahadasha
+    const m=SUMJ.dasha.mahadasha.find(x=>x.key===md);
+    document.getElementById('sumad').innerHTML=strip(m.antardasha.map((x,k)=>{const key=DORD[(DORD.findIndex(d=>d[0]===md)+k)%9][0];return{key,md,s:pdt(x.start),e:pdt(x.end),k:'ad'}}));
+  }
+}
+function strip(items){
+  const P=SUMJ.dasha_phala,tot=items[items.length-1].e-items[0].s;
+  const col={great:'#1f6b43',good:'#2e7d4f',mixed:'#b9770e',hard:'#b3261e'};
+  const now=Date.now();
+  return `<div style="display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--line);height:34px">${items.map(it=>{
+    const r=it.k==='ad'?P.pairs[it.md][it.key].rating:P.lords[it.key].rating,w=Math.max(2,(it.e-it.s)/tot*100),cur=now>=it.s&&now<it.e;
+    return `<div onclick="sumPick('${it.k}','${it.md||it.key}','${it.k==='ad'?it.key:''}',${it.s},${it.e})" style="width:${w}%;background:${col[r]};${cur?'outline:3px solid #fff;outline-offset:-3px;':''}border-right:1px solid #fff8;cursor:pointer;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;overflow:hidden">${w>9?SUMJ.dasha_phala.names[it.key].slice(0,3):''}</div>`}).join('')}</div>`;
+}
+function summaryCard(j){
+  if(!j.dasha_phala||!j.dasha_reading)return '';SUMJ=j;
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,P=j.dasha_phala,nm=P.names,n=Date.now();
+  const birth=pms(j.dasha.birth_dt),mds=j.dasha.mahadasha.map(m=>({key:m.key,s:pms(m.start_dt),e:pms(m.end_dt),k:'md'}));
+  const cm=j.dasha.mahadasha.find(m=>pms(m.start_dt)<=n&&n<pms(m.end_dt));if(!cm)return '';
+  const mi=DORD.findIndex(d=>d[0]===cm.key);
+  const ads=cm.antardasha.map((x,k)=>({key:DORD[(mi+k)%9][0],s:pdt(x.start),e:pdt(x.end)}));
+  const ca=ads.find(x=>x.s<=n&&n<x.e)||ads[0];
+  // upcoming periods (next 12 years): first favourable and first difficult antardasha
+  const up=[];
+  j.dasha.mahadasha.forEach(m=>{const i=DORD.findIndex(d=>d[0]===m.key);m.antardasha.forEach((x,k)=>{up.push({md:m.key,key:DORD[(i+k)%9][0],s:pdt(x.start),e:pdt(x.end)})})});
+  const fut=up.filter(x=>x.s>n&&x.s<n+12*365.25*864e5).map(x=>({...x,r:P.pairs[x.md][x.key].rating}));
+  const nextG=fut.find(x=>x.r==='good'||x.r==='great'),nextH=fut.find(x=>x.r==='hard');
+  const row=(x,lab)=>x?`<div class="kv"><span>${lab}</span><b>${nm[x.md]} – ${nm[x.key]}: ${fmtD(x.s,false)}</b></div>`:'';
+  setTimeout(()=>{const e=document.getElementById('sumad');if(e)e.innerHTML=strip(ads.map(x=>({...x,md:cm.key,k:'ad'})))},0);
+  return `<div class="card"><h2>${L('ಸಾರಾಂಶ','Summary')}</h2>
+   <div class="note">${L('ಈಗ ನಡೆಯುತ್ತಿರುವ ಅವಧಿ','Running now')}: <b>${nm[cm.key]} ${L('ಮಹಾದಶೆ','mahadasha')} – ${nm[ca.key]} ${L('ಭುಕ್ತಿ','antardasha')}</b> (${fmtD(ca.s,false)} – ${fmtD(ca.e,false)})</div>
+   ${sumBlock(cm.key,ca.key)}
+   <h3 style="margin:12px 0 4px;font-size:14px">${L('ಜೀವನದ ಎಲ್ಲಾ ಮಹಾದಶೆ (ಒತ್ತಿದರೆ ವಿವರ)','Whole life by mahadasha (tap for details)')}</h3>${strip(mds)}
+   <div class="mute" style="font-size:12px;margin:4px 0">${L('ಹಸಿರು = ಶುಭ · ಹಳದಿ = ಮಿಶ್ರ · ಕೆಂಪು = ಅಶುಭ','Green = favourable · amber = mixed · red = needing care')}</div>
+   <h3 style="margin:10px 0 4px;font-size:14px">${L('ಆ ಮಹಾದಶೆಯ ಭುಕ್ತಿಗಳು','Antardashas of the chosen mahadasha')}</h3><div id="sumad"></div>
+   <div id="sumsel" class="note" style="margin-top:8px"></div>
+   <h3 style="margin:12px 0 4px;font-size:14px">${L('ಮುಂದಿನ 12 ವರ್ಷಗಳು','Next 12 years')}</h3>${row(nextG,L('ಮುಂದಿನ ಶುಭ ಅವಧಿ','Next favourable'))}${row(nextH,L('ಮುಂದಿನ ಎಚ್ಚರದ ಅವಧಿ','Next period needing care'))}
+   <div class="note">${L('ಇವು ಗ್ರಂಥಗಳ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು; ನಿರ್ದಿಷ್ಟ ಘಟನೆ ಅಥವಾ ದಿನಾಂಕದ ಭವಿಷ್ಯವಲ್ಲ.','These are tendencies from the classical rules, not predictions of specific events or dates.')}</div></div>`;
+}
 function readCard(j){
   const R=j.dasha_reading,P=j.dasha_phala;if(!R||!P)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const n=new Date(),now=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds());
@@ -741,7 +806,7 @@ function chartTabs(j){
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
   <div class="cp" id="cp-info">${report(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
-    <div id="dv-vim">${lordsCard(j)}${readCard(j)}<div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
+    <div id="dv-vim">${summaryCard(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${avView(j.ashtakavarga)}</div>
   <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>
