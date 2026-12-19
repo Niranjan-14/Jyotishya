@@ -15,10 +15,11 @@
 body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Kannada","Noto Sans",Roboto,sans-serif;font-size:16px;line-height:1.45;background:var(--bg);color:var(--ink);padding-bottom:78px}
 header{background:linear-gradient(120deg,#5e1420,#8c2a30 60%,#a3442c);color:#fff;border-bottom:3px solid #d9a441;box-shadow:0 3px 14px rgba(70,20,10,.3);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:5}
 header .row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:space-between}
-header h1{font-family:var(--serif);font-size:21px;font-weight:700;margin:0;white-space:nowrap;color:#ffe3a6;letter-spacing:.2px}header select{min-width:0;max-width:100%;flex:1 1 auto;width:auto}
+header h1{font-family:var(--serif);font-size:21px;font-weight:700;margin:0;white-space:nowrap;color:#ffe3a6;letter-spacing:.2px}header select{min-width:0;max-width:100%;flex:1 1 0;width:auto}#city{flex:1.3 1 0}
 select,input,button{font:inherit}
 select,input[type=date],input[type=time],input[type=number],input[type=text]{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surf);color:var(--ink);max-width:100%}
 header select{background:rgba(255,235,200,.18);color:#fff;border:0}header select option{color:#2e201b}
+.hsel{font-size:14px;padding:7px 4px;font-weight:600;border-radius:8px;flex:1 1 0;min-width:0}
 .lang{background:#e2a93a;color:#3a1c00;border:0;border-radius:8px;padding:7px 10px;font-weight:600}
 main{padding:12px;max-width:760px;margin:auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 17px;margin:0 0 12px;box-shadow:var(--shadow)}
@@ -140,10 +141,10 @@ details.ad>summary{font-weight:500;padding:6px 0}
 <header>
   <div class="row">
     <h1 id="title">ಪಂಚಾಂಗ · Panchanga</h1>
-    <div style="display:flex;gap:6px;flex:1 1 auto;min-width:0;justify-content:flex-end">
+    <div style="display:flex;gap:6px;flex:1 1 100%;min-width:0">
       <select id="city" aria-label="City"></select>
-      <button class="lang" id="sysBtn" title="Calculation method">Ont</button>
-      <button class="lang" id="langBtn">ಕನ್ನಡ</button>
+      <select id="sysSel" class="hsel" aria-label="Panchanga type"></select>
+      <select id="langSel" class="hsel" aria-label="Language"></select>
     </div>
   </div>
 </header>
@@ -354,7 +355,7 @@ async function rToday(){
     <div class="card"><h2>${t('chog')} · ${t('dayT')}</h2>${chRows(d.choghadiya.day)}</div>
     <div class="card"><h2>${t('chog')} · ${t('nightT')}</h2>${chRows(d.choghadiya.night)}</div>
     <div class="note">${t('conv')}<br>${t('disc')}</div>`;
-    $('#sysTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sysm=b.dataset.s;localStorage.setItem('sys',sysm);$('#sysBtn').textContent=sysm==='ontikoppal'?(lang==='kn'?'ಒಂಟಿ':'Ont'):(lang==='kn'?'ದೃಕ್':'Drik');rToday()};
+    $('#sysTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sysm=b.dataset.s;localStorage.setItem('sys',sysm);fillSel();rToday()};
     $('#msS').onchange=e=>{localStorage.setItem('mystar',e.target.value);rToday()};$('#msR').onchange=e=>{localStorage.setItem('myrasi',e.target.value);rToday()};
     $('#pv').onclick=()=>{curDate.setDate(curDate.getDate()-1);rToday()};
     $('#nx').onclick=()=>{curDate.setDate(curDate.getDate()+1);rToday()};
@@ -541,7 +542,9 @@ function matchView(j){
       <div class="bar"><i style="width:${k.score/k.max*100}%;background:var(--${k.band==='zero'?'bad':k.band==='part'?'accent':'ok'})"></i></div>
       <div class="mean">${k.meaning}</div>
       <div class="two vals"><div><small>${bn}</small><br><b>${k.bride}</b></div><div><small>${gn}</small><br><b>${k.groom}</b></div></div>
-      ${k.extra?`<div class="mute">${k.extra}</div>`:''}<div class="res">${k.result}</div></div>`).join('')+`</div>`;
+      ${k.extra?`<div class="mute">${k.extra}</div>`:''}<div class="res">${k.result}</div></div>`).join('')+`<div class="koota full"><div class="kh"><span class="nm">${L('ಒಟ್ಟು (ಎಲ್ಲವನ್ನೂ ಕೂಡಿದಾಗ)','Total (all added up)')}</span><span class="sc2"><b>${f.total}</b> / 36</span></div>
+      <div class="mean" style="font-size:15px;color:var(--ink)">${f.ashtakoota.map(k=>k.score).join(' + ')} = <b>${f.total}</b></div>
+      <div class="mute">${L('ಪಂಚಾಂಗದ ಗುಣ ಕೋಷ್ಟಕವು ತನ್ನದೇ ಅಂತಿಮ ಸಂಖ್ಯೆ ನೀಡುತ್ತದೆ (ಮೇಲೆ ತೋರಿಸಿದೆ); ಅದರ ಕೂಟವಾರು ವಿಂಗಡಣೆ ಪುಸ್ತಕದಲ್ಲಿ ಮುದ್ರಿತವಾಗಿಲ್ಲ.','The panchanga guna table gives its own final number (shown above); its koota-wise split is not printed in the book.')}</div></div>`+`</div>`;
   const dos=`<div class="card"><h2>${L('ದೋಷ ಪರಿಶೀಲನೆ ಮತ್ತು ಪರಿಹಾರ','Dosha check and cancellations')}</h2>
     ${f.doshas.map(x=>`<div class="kv" style="flex-direction:column;gap:2px"><span><b>${x.name}</b> <span class="pill ${dst[x.status][0]}">${dst[x.status][1]}</span></span><span class="mute" style="max-width:none">${x.text}</span></div>`).join('')}</div>`;
   const dash=`<div class="card"><h2>${L('ದಶಕೂಟ (ದಕ್ಷಿಣ ಭಾರತ ಪೊರುತ್ತಂ) ವಿವರ','Dashakoota (South Indian poruthams) in detail')}</h2>
@@ -748,10 +751,16 @@ async function boot(){
   try{cities=await get('/api/cities',{})}catch(e){cities=[{name:'Bengaluru'}]}
   $('#city').innerHTML=cities.map(c=>`<option ${c.name===city?'selected':''}>${c.name}</option>`).join('');
   $('#city').onchange=e=>{city=e.target.value;localStorage.setItem('city',city);render()};
-  const setSys=()=>{$('#sysBtn').textContent=sysm==='ontikoppal'?(lang==='kn'?'ಒಂಟಿ':'Ont'):(lang==='kn'?'ದೃಕ್':'Drik')};
-  $('#sysBtn').onclick=()=>{sysm=sysm==='ontikoppal'?'modern':'ontikoppal';localStorage.setItem('sys',sysm);setSys();render()};
-  const setLang=()=>{setSys();document.documentElement.lang=lang;$('#langBtn').textContent=lang==='kn'?'English':'ಕನ್ನಡ';$('#title').textContent=lang==='kn'?'ಪಂಚಾಂಗ':'Panchanga';buildNav()};
-  $('#langBtn').onclick=()=>{lang=lang==='kn'?'en':'kn';localStorage.setItem('lang',lang);setLang();render()};
+  const fillSel=()=>{
+    const kn=lang==='kn';
+    $('#sysSel').innerHTML=`<option value="ontikoppal">${kn?'ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗ':'Ontikoppal panchanga'}</option><option value="modern">${kn?'ದೃಕ್ ಪಂಚಾಂಗ (ನಿಖರ)':'Drik panchanga (exact)'}</option>`;
+    $('#sysSel').value=sysm;
+    $('#langSel').innerHTML='<option value="kn">ಕನ್ನಡ</option><option value="en">English</option>';
+    $('#langSel').value=lang;
+  };
+  $('#sysSel').onchange=e=>{sysm=e.target.value;localStorage.setItem('sys',sysm);render()};
+  const setLang=()=>{fillSel();document.documentElement.lang=lang;$('#title').textContent=lang==='kn'?'ಪಂಚಾಂಗ':'Panchanga';buildNav()};
+  $('#langSel').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);setLang();render()};
   setLang();render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
