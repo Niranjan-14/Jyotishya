@@ -603,13 +603,14 @@ function dpRow(kind,md,ad,s,e,open){
     body=`<div style="padding:0 8px 8px">${dpPts(md)}<div style="margin:10px 0 2px"><b>${L('ಭುಕ್ತಿಗಳು','Antardashas')}</b></div>${body}</div>`;
   }else{
     const reasons=(v.note||'').split(' | ').filter(x=>x).map(x=>`<div class="kv"><b style="text-align:left;font-weight:500">${x}</b></div>`).join('');
-    body=`<div style="padding:0 10px 10px">${reasons}${dpPts(ad)}${dpPts(md)}</div>`;
+    const full=(info.good.length||info.bad.length)?`<div style="margin:6px 0 2px"><b>${L('ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ಪ್ರಕಾರ ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುವ ಫಲ','Results that fit this chart (BPHS)')}</b> <small class="mute">[${info.refs.map(r=>(kn?'ಅ.':'ch.')+r).join(', ')}]</small></div>${info.good.length?`<div class="kv"><span class="pill f">＋</span><b style="text-align:left;font-weight:500">${info.good.join(', ')}</b></div>`:''}${info.bad.length?`<div class="kv"><span class="pill e">－</span><b style="text-align:left;font-weight:500">${info.bad.join(', ')}</b></div>`:''}${info.good.length&&info.bad.length?`<div class="note">${L('ಶುಭ ಮತ್ತು ಅಶುಭ ಎರಡೂ ಷರತ್ತುಗಳು ಹೊಂದುತ್ತವೆ; ಆದ್ದರಿಂದ ಮಿಶ್ರ ಫಲ.','Both favourable and unfavourable conditions hold, so the result is mixed.')}</div>`:''}`:`<div class="mute" style="font-size:13px;margin:6px 0">${L('ಈ ಜೋಡಿಗೆ ಗ್ರಂಥದ ಷರತ್ತುಗಳು ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುತ್ತಿಲ್ಲ; ಸಾಮಾನ್ಯ ಫಲ ಮಾತ್ರ ಕೆಳಗಿದೆ.','No condition of the book for this pair holds in this chart; only the general results are below.')}</div>`;
+    body=`<div style="padding:0 10px 10px">${full}${reasons}${dpPts(ad)}${dpPts(md)}</div>`;
   }
   return `<details class="pr ${ad?'ad':''} ${st}" ${open?'open':''} data-s="${s}" data-e="${e}"><summary><div class="bar" style="background:${col}"></div><div class="pm">
    <div><b>${title}</b> <span class="dchip ${v.rating}">${v.label}</span> <small class="mute">${tag}</small></div>
    <div class="mute" style="font-size:12px">${fmtD(s,false)} – ${fmtD(e,false)} · ${L('ವಯಸ್ಸು','age')} ${age(s)}–${age(e)}</div>
    <div style="font-size:13px;margin-top:3px">${info.fact}</div>
-   <div style="font-size:13px;font-weight:600">${info.verdict}</div>${dpMarks(info.marks)}</div></summary>${body}</details>`;
+   ${ad&&(info.good.length||info.bad.length)?`<div style="font-size:13px;margin-top:3px">${info.good.length?`<span style="color:var(--ok);font-weight:700">${L('ಸಾಧ್ಯತೆ','Likely')}:</span> ${info.good.slice(0,4).join(', ')}<br>`:''}${info.bad.length?`<span style="color:var(--bad);font-weight:700">${L('ಎಚ್ಚರ','Care')}:</span> ${info.bad.slice(0,4).join(', ')}`:''}</div>`:`<div style="font-size:13px;font-weight:600">${info.verdict}</div>`}${dpMarks(info.marks)}</div></summary>${body}</details>`;
 }
 function dashaList(j){
   if(!j.dasha_phala||!j.dasha_reading||!j.dasha_periods)return '';SUMJ=j;

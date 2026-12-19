@@ -265,7 +265,7 @@ def _w(flags, kn):
     return t
 
 
-def pairs(lons, lagna, lang="en"):
+def pairs(lons, lagna, lang="en", PR=None):
     kn = lang == "kn"
     out = {}
     for md in PLANETS:
@@ -273,7 +273,9 @@ def pairs(lons, lagna, lang="en"):
         for ad in PLANETS:
             g, b, care = _ad_flags(ad, md, lons, lagna, kn)
             net = _w(g, kn) - _w(b, kn)
-            if net >= 3.5:
+            if PR:
+                net += 1.0 * (PR[md][ad]["ng"] - PR[md][ad]["nb"])
+            if net >= 4.5:
                 k = "great"
             elif net >= 1.5:
                 k = "good"
@@ -425,6 +427,7 @@ def periods(lons, lagna, lords_, lang="en", retro=None):
         m = pack(pa[p], pt[p])
         lord_out[p] = {"marks": m, "fact": facts[p], "verdict": verdict(m)}
     pair_out = {}
+    PR = pair_results(lons, lagna, retro, lang)
     for md in PLANETS:
         pair_out[md] = {}
         for ad in PLANETS:
@@ -435,5 +438,109 @@ def periods(lons, lagna, lords_, lang="en", retro=None):
             if md != ad:
                 gap = (int(lons[ad] // 30) % 12 - int(lons[md] // 30) % 12) % 12 + 1
                 rel = (" · ದಶಾನಾಥನಿಂದ %dನೇ ಭಾವ" % gap) if kn else " · house %d from the dasha lord" % gap
-            pair_out[md][ad] = {"marks": m, "fact": facts[ad] + rel, "verdict": verdict(m)}
+            pr = PR[md][ad]
+            pair_out[md][ad] = {"marks": m, "fact": facts[ad] + rel, "verdict": verdict(m),
+                                "good": pr["good"], "bad": pr["bad"], "refs": pr["refs"]}
     return {"names": names, "order": [a for a, _, _ in AREAS], "lords": lord_out, "pairs": pair_out}
+
+
+# ---------------------------------------------------------------------------------------------
+# Pair-specific outcomes from BPHS ch.52-60 (adrules.json is built by tools/build_adrules.py:
+# structured conditions and outcome themes only, no book text).
+import json as _json
+import os as _os
+try:
+    ADRULES = _json.load(open(_os.path.join(_os.path.dirname(__file__), "adrules.json"), encoding="utf8"))
+except Exception:
+    ADRULES = {}
+TH_GOOD = {"marriage": ("ವಿವಾಹ ಯೋಗ", "Marriage"), "children": ("ಸಂತಾನ ಸುಖ", "Children"), "house": ("ಗೃಹ ಲಾಭ", "A house"),
+           "land": ("ಭೂಮಿ-ಪಶು ಲಾಭ", "Land and cattle"), "vehicle": ("ವಾಹನ", "Vehicles"), "wealth": ("ಧನ-ವಸ್ತ್ರ ಲಾಭ", "Wealth and goods"),
+           "position": ("ಸ್ಥಾನ-ಗೌರವ", "Position and honour"), "victory": ("ವಿರೋಧಿಗಳ ಮೇಲೆ ಜಯ", "Victory over opponents"),
+           "comfort": ("ಸುಖ-ನೆಮ್ಮದಿ", "Comfort and peace"), "dharma": ("ಧಾರ್ಮಿಕ ಕಾರ್ಯ", "Religious acts"), "health_ok": ("ಉತ್ತಮ ಆರೋಗ್ಯ", "Good health")}
+TH_BAD = {"family_strain": ("ಕುಟುಂಬದಲ್ಲಿ ಒತ್ತಡ", "Strain in the family"), "wealth_loss": ("ಧನ ನಷ್ಟ", "Loss of wealth"),
+          "kin_dispute": ("ಬಂಧು-ಸಹೋದರರೊಂದಿಗೆ ಕಲಹ", "Disputes with relatives"), "enemies_thieves": ("ವಿರೋಧಿ-ಕಳ್ಳರಿಂದ ತೊಂದರೆ", "Trouble from opponents or thieves"),
+          "health_care": ("ಆರೋಗ್ಯದಲ್ಲಿ ಎಚ್ಚರ", "Health needing care"), "authority": ("ಅಧಿಕಾರಿಗಳ ಅಸಮಾಧಾನ", "Displeasure of authority"),
+          "travel": ("ಅಲೆದಾಟ-ದೂರ ಪ್ರಯಾಣ", "Wandering or distant travel"), "mind": ("ಮಾನಸಿಕ ಒತ್ತಡ", "Mental strain"),
+          "position_loss": ("ಸ್ಥಾನ ಹಾನಿ", "Loss of standing"), "mother": ("ತಾಯಿಯ ಬಗ್ಗೆ ಚಿಂತೆ", "Worry about mother")}
+
+
+def _tok_true(t, ad, md, lons, lagna, rel_md, retro):
+    sg = lambda p: int(lons[p] // 30) % 12
+    hl = (sg(ad) - lagna) % 12 + 1
+    hm = (sg(ad) - sg(md)) % 12 + 1
+    h = hm if rel_md else hl
+    node = ad in ("Rahu", "Ketu")
+    dig = None if node else _dignity(ad, sg(ad), lons[ad] % 30)[0]
+    owned = set() if node else {(x - lagna) % 12 + 1 for x in range(12) if LORD[x] == ad}
+    if t == "exalted":
+        return dig == "exalted"
+    if t == "own":
+        return dig in ("own", "moolatrikona")
+    if t == "kendra":
+        return h in (1, 4, 7, 10)
+    if t == "trikona":
+        return h in (1, 5, 9)
+    if t == "labha":
+        return h == 11
+    if t == "dusthana":
+        return h in (6, 8, 12)
+    if t == "debil":
+        return dig == "debilitated"
+    if t == "enemy_rasi":
+        return dig == "enemy"
+    if t == "friend_rasi":
+        return dig == "friend"
+    if t == "combust":
+        return (not node) and ad in COMBUST and ad != "Moon" and abs((lons[ad] - lons["Sun"] + 180) % 360 - 180) < COMBUST[ad]
+    ben = any(q in BENEFIC and q != ad and sg(q) == sg(ad) for q in PLANETS) or (ad != "Jupiter" and (sg(ad) - sg("Jupiter")) % 12 + 1 in (5, 7, 9))
+    mal = any(q in MALEFIC_ and q != ad and sg(q) == sg(ad) for q in PLANETS)
+    if t == "benefic":
+        return ben
+    if t == "malefic":
+        return mal
+    if t == "no_benefic":
+        return not ben
+    if t == "waning":
+        return ad == "Moon" and ((lons["Moon"] - lons["Sun"]) % 360) > 180
+    if t == "weak":
+        return dig in ("debilitated", "enemy") or hl in (6, 8, 12)
+    if t == "lagna_lord":
+        return LORD[lagna] == ad or sg(LORD[lagna]) == sg(ad) if False else (LORD[lagna] == ad or sg(ad) == sg(LORD[lagna]))
+    if t == "md_lord_assoc":
+        return ad != md and sg(ad) == sg(md)
+    if t == "yogakaraka":
+        return bool(owned & {4, 7, 10}) and bool(owned & {5, 9})
+    if t == "lord_9_10":
+        return bool(owned & {9, 10})
+    if t == "maraka":
+        return bool(owned & {2, 7})
+    if t == "upachaya":
+        return hl in (3, 6, 10, 11)
+    return False
+
+
+def pair_results(lons, lagna, retro, lang="en"):
+    kn = lang == "kn"
+    out = {}
+    for md in PLANETS:
+        out[md] = {}
+        for ad in PLANETS:
+            good, bad, refs = [], [], []
+            ng = nb = 0
+            for r in ADRULES.get(md, {}).get(ad, []):
+                if md == ad and r["rel_md"]:
+                    continue
+                if any(_tok_true(t, ad, md, lons, lagna, r["rel_md"], retro) for t in r["tokens"]):
+                    tgt, tab = (good, TH_GOOD) if r["pol"] == "good" else (bad, TH_BAD)
+                    if r["pol"] == "good":
+                        ng += 1
+                    else:
+                        nb += 1
+                    for th in r["themes"]:
+                        if th in tab and tab[th][0 if kn else 1] not in tgt:
+                            tgt.append(tab[th][0 if kn else 1])
+                    ref = "%d.%s" % (r["ch"], r["verse"])
+                    if ref not in refs:
+                        refs.append(ref)
+            out[md][ad] = {"good": good, "bad": bad, "refs": refs, "ng": ng, "nb": nb}
+    return out
