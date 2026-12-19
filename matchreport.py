@@ -85,7 +85,7 @@ def _band(key, score, mx):
     return "zero" if score < mx * 0.3 else "part"
 
 
-def build(bride_moon: float, groom_moon: float, lang="en", manglik=None):
+def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=None):
     kn = lang == "kn"
     L = 0 if kn else 1  # index into (kn, en) tuples
     b, g = M._info(bride_moon), M._info(groom_moon)
@@ -228,18 +228,27 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None):
     crit = [x["name"] for x in dash if x["critical"] and not x["ok"]]
 
     # ---- overall summary
-    total = a["total"]
+    total = book["total"] if book else a["total"]
     unresolved = [x["name"] for x in dos if x["status"] == "present" and x["name"] in (("ನಾಡಿ ದೋಷ", "ಭಕೂಟ ದೋಷ", "ರಜ್ಜು ದೋಷ", "ವೇಧ ದೋಷ") if kn else ("Nadi dosha", "Bhakoot dosha", "Rajju dosha", "Vedha dosha"))]
-    strong = [x["name"] for x in ash if x["band"] == "full"]
-    weak = [x["name"] for x in ash if x["band"] == "zero"]
+    if book:
+        _pk = [x for x in book["kootas"] if x["points"] is not None]
+        strong = [x["name"] for x in _pk if x["points"] == x["max"]]
+        weak = [x["name"] for x in _pk if x["points"] == 0]
+    else:
+        strong = [x["name"] for x in ash if x["band"] == "full"]
+        weak = [x["name"] for x in ash if x["band"] == "zero"]
     lines = []
-    lines.append((f"ಅಷ್ಟಕೂಟ: {total:g} / 36 ({'ಅತ್ಯುತ್ತಮ' if total >= 33 else 'ಉತ್ತಮ' if total >= 25 else 'ಮಧ್ಯಮ (ಒಪ್ಪಬಹುದು)' if total >= 18 else 'ಕಡಿಮೆ'}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು." if kn else
-                  f"Ashtakoota: {total:g} / 36 ({a['verdict']}). A minimum of 18 is needed."))
+    if book:
+        lines.append((f"ಗುಣ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ): {total:g} / 36 ({book['band']}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು." if kn else
+                      f"Guna (Ghatitartha Chandrika): {total:g} / 36 ({book['band']}). A minimum of 18 is needed."))
+    else:
+      lines.append((f"ಅಷ್ಟಕೂಟ: {total:g} / 36 ({'ಅತ್ಯುತ್ತಮ' if total >= 33 else 'ಉತ್ತಮ' if total >= 25 else 'ಮಧ್ಯಮ (ಒಪ್ಪಬಹುದು)' if total >= 18 else 'ಕಡಿಮೆ'}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು." if kn else
+                    f"Ashtakoota: {total:g} / 36 ({a['verdict']}). A minimum of 18 is needed."))
     lines.append((f"ದಶಕೂಟ: 10 ರಲ್ಲಿ {good} ಹೊಂದಾಣಿಕೆ." if kn else f"Dashakoota: {good} of 10 poruthams match."))
     if strong:
-        lines.append(("ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟದಲ್ಲಿ ಪೂರ್ಣ ಗುಣ ಪಡೆದ ಕೂಟಗಳು: " if kn else "Kootas with full points (standard Ashtakoota): ") + ", ".join(strong))
+        lines.append(("ಪೂರ್ಣ ಗುಣ ಪಡೆದ ಕೂಟಗಳು: " if kn else "Kootas with full points: ") + ", ".join(strong))
     if weak:
-        lines.append(("ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟದಲ್ಲಿ ಗುಣ ಸಿಗದ ಕೂಟಗಳು: " if kn else "Kootas with zero points (standard Ashtakoota): ") + ", ".join(weak))
+        lines.append(("ಗುಣ ಸಿಗದ ಕೂಟಗಳು: " if kn else "Kootas with zero points: ") + ", ".join(weak))
     lines.append(("ಪರಿಹಾರವಾಗದ ಮಹಾದೋಷಗಳು: " + (", ".join(unresolved) if unresolved else "ಇಲ್ಲ") if kn else
                   "Uncancelled major doshas: " + (", ".join(unresolved) if unresolved else "none")))
     if crit:

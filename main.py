@@ -16,7 +16,7 @@ import reminders
 import sankalpa
 import shraddha
 import ssmodel
-import ashtaka, bala, cal, chart, gunagrid, match, matchreport, panchang, ref, report
+import ashtaka, bala, lalita, cal, chart, gunagrid, match, matchreport, panchang, ref, report
 import names as N
 from cities import CITIES
 
@@ -262,6 +262,7 @@ def post_match(r: MatchReq):
     gm, gmang = person_moon(r.groom, _sys(r.system))
     out = {"ashtakoota": match.ashtakoota(bm, gm), "dashakoota": match.dashakoota(bm, gm),
            "book_guna": gunagrid.lookup(bm, gm, lang_of(r.lang)),
+           "lalita": lalita.book(bm, gm, lang_of(r.lang)),
            "same_star": ref.same_star_rules(bm, gm, lang_of(r.lang))}
     kn = lang_of(r.lang) == "kn"
     mline = None
@@ -280,7 +281,7 @@ def post_match(r: MatchReq):
         out["manglik"] = None
         out["manglik_note"] = ("ಕುಜ ದೋಷಕ್ಕೆ ಇಬ್ಬರ ಜನ್ಮ ದಿನಾಂಕ, ಸಮಯ, ಸ್ಥಳ ಬೇಕು." if kn else "Manglik needs full birth details (date, time, place) for both.")
     out["fallback"] = any(p.birth and _sys(r.system, p.birth.date) != _sys(r.system) for p in (r.bride, r.groom))
-    out["full"] = matchreport.build(bm, gm, lang_of(r.lang), mline)
+    out["full"] = matchreport.build(bm, gm, lang_of(r.lang), mline, out["lalita"])
     f = out["full"]
     # birth details block (only for people given with full birth data)
     def binfo(p):
@@ -295,43 +296,43 @@ def post_match(r: MatchReq):
     out["births"] = {"bride": binfo(r.bride), "groom": binfo(r.groom)}
     bgk = out["book_guna"]
     tot = f["total"]
+    bsc = out["lalita"]["total"]
     unbal = out.get("manglik") is not None and not out["manglik"]["balanced"]
     problems = []
     if f["crit"]: problems.append("ರಜ್ಜು/ವೇಧ" if kn else "Rajju/Vedha")
     if f["unresolved"]: problems.append(", ".join(f["unresolved"]))
+    if bgk["flag"] == "b": problems.append("ಒಂಟಿಕೊಪ್ಪಲ್ ಕೋಷ್ಟಕದಲ್ಲಿ ಈ ಜೋಡಿಗೆ ಅಶುಭ ಗುರುತು" if kn else "Ontikoppal table marks this pair as inauspicious")
     if unbal: problems.append("ಕುಜ ದೋಷ ಅಸಮತೋಲನ" if kn else "Kuja dosha not balanced")
-    low = (bgk["flag"] == "b") or (bgk["score"] < 18 and bgk["flag"] != "h") or tot < 18
+    low = bsc < 18
     consult = bool(problems) or low
     if kn:
-        bk = "ಕನಿಷ್ಠ ಮಿತಿ" if bgk["score"] == 18 else ("ಮಿತಿಗಿಂತ ಹೆಚ್ಚು" if bgk["score"] > 18 else "ಮಿತಿಗಿಂತ ಕಡಿಮೆ")
-        t = (f"ಪಂಚಾಂಗ ಕೋಷ್ಟಕದಲ್ಲಿ {bgk['score']}/36 ({bk}); ಅಷ್ಟಕೂಟ ಲೆಕ್ಕದಲ್ಲಿ {tot:g}/36; ದಶಕೂಟ {f['matched']}/10. ")
+        bk = "ಕನಿಷ್ಠ ಮಿತಿ" if bsc == 18 else ("ಮಿತಿಗಿಂತ ಹೆಚ್ಚು" if bsc > 18 else "ಮಿತಿಗಿಂತ ಕಡಿಮೆ")
+        t = (f"ಗುಣ {bsc}/36 ({bk}); ದಶಕೂಟ {f['matched']}/10. ")
         t += ("ಗಮನಿಸಬೇಕಾದದ್ದು: " + "; ".join(problems) + ". " if problems else "ರಜ್ಜು, ವೇಧ, ನಾಡಿ, ಭಕೂಟ ಮತ್ತು ಕುಜ ದೋಷದಲ್ಲಿ ಪರಿಹಾರವಾಗದ ದೋಷ ಕಂಡುಬಂದಿಲ್ಲ. ")
         t += "ಗುಣ ಸಂಖ್ಯೆಗಿಂತ ರಜ್ಜು, ವೇಧ, ನಾಡಿ, ಕುಜ ದೋಷ ಹೆಚ್ಚು ಮುಖ್ಯ."
-        head = "ಪುರೋಹಿತರ ಸಲಹೆ ಪಡೆಯಿರಿ" if consult else ("ಶುಭ ಹೊಂದಾಣಿಕೆ" if bgk["score"] >= 25 else "ಒಪ್ಪಬಹುದಾದ (ಮಧ್ಯಮ) ಹೊಂದಾಣಿಕೆ")
+        head = "ಪುರೋಹಿತರ ಸಲಹೆ ಪಡೆಯಿರಿ" if consult else ("ಶುಭ ಹೊಂದಾಣಿಕೆ" if bsc >= 25 else "ಒಪ್ಪಬಹುದಾದ (ಮಧ್ಯಮ) ಹೊಂದಾಣಿಕೆ")
     else:
-        bk = "at the minimum" if bgk["score"] == 18 else ("above the minimum" if bgk["score"] > 18 else "below the minimum")
-        t = f"Panchanga table {bgk['score']}/36 ({bk}); Ashtakoota {tot:g}/36; Dashakoota {f['matched']}/10. "
+        bk = "at the minimum" if bsc == 18 else ("above the minimum" if bsc > 18 else "below the minimum")
+        t = f"Guna {bsc}/36 ({bk}); Dashakoota {f['matched']}/10. "
         t += ("Points to note: " + "; ".join(problems) + ". " if problems else "No uncancelled dosha in Rajju, Vedha, Nadi, Bhakoot or Kuja. ")
         t += "Rajju, Vedha, Nadi and Kuja matter more than the total."
-        head = "Consult a purohit" if consult else ("A favourable match" if bgk["score"] >= 25 else "An acceptable (moderate) match")
+        head = "Consult a purohit" if consult else ("A favourable match" if bsc >= 25 else "An acceptable (moderate) match")
     out["verdict"] = {"head": head, "text": t, "consult": consult}
     # make the book (panchanga table) score the headline of the overall summary
-    hard = bool(f["crit"] or f["unresolved"] or bgk["flag"] == "b" or (bgk["score"] < 18 and bgk["flag"] != "h"))
+    hard = bool(f["crit"] or f["unresolved"] or bgk["flag"] == "b" or bsc < 18)
     if hard:
         grade = "bad"
     elif consult:
         grade = "mid"
     else:
-        grade = "good" if bgk["score"] >= 25 else "mid"
+        grade = "good" if bsc >= 25 else "mid"
     if kn:
         gtxt = {"bad": "ಈ ಜೋಡಿಗೆ ಶಿಫಾರಸು ಇಲ್ಲ; ಪುರೋಹಿತರ ಸಲಹೆ ಅಗತ್ಯ.", "mid": "ಮಧ್ಯಮ ಹೊಂದಾಣಿಕೆ: ಕೆಳಗಿನ ಸೂಚನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.", "good": "ಹೊಂದಾಣಿಕೆ ಶುಭ."}[grade]
-        l0 = f"ಪಂಚಾಂಗ ಗುಣ ಕೋಷ್ಟಕ: {bgk['score']} / 36 ({bk}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು."
-        l1 = f"ಹೋಲಿಕೆಗೆ: ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟ ಲೆಕ್ಕ {tot:g} / 36 (ಇತರ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಕಾಣುವುದು; ಬೇರೆ ವಿಧಾನ, ಪಂಚಾಂಗದ ಸಂಖ್ಯೆಗೆ ಸಮನಲ್ಲ)."
+        l0 = f"ಗುಣ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ): {bsc} / 36 ({bk}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು."
     else:
         gtxt = {"bad": "Not recommended as it stands; consult a purohit.", "mid": "A moderate match: review the points below.", "good": "A favourable match."}[grade]
-        l0 = f"Panchanga guna table: {bgk['score']} / 36 ({bk}). A minimum of 18 is needed."
-        l1 = f"For comparison: standard Ashtakoota {tot:g} / 36 (what other apps show; a different method, not equal to the panchanga number)."
-    f["summary"]["lines"] = [l0, l1] + f["summary"]["lines"][1:]
+        l0 = f"Guna (Ghatitartha Chandrika): {bsc} / 36 ({bk}). A minimum of 18 is needed."
+    f["summary"]["lines"] = [l0] + f["summary"]["lines"][1:]
     f["summary"]["grade"], f["summary"]["text"] = grade, gtxt
     out["bride_name"], out["groom_name"] = r.bride.name or "", r.groom.name or ""
     out["disclaimer"] = ("ಗುಣಮೇಲನ ಒಂದು ಸಾಂಪ್ರದಾಯಿಕ ಮಾರ್ಗದರ್ಶನ; ಅಂತಿಮ ತೀರ್ಮಾನವಲ್ಲ. ಅರ್ಹ ಜ್ಯೋತಿಷಿ/ಪುರೋಹಿತರೊಂದಿಗೆ ದೃಢಪಡಿಸಿಕೊಳ್ಳಿ."
