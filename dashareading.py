@@ -441,7 +441,9 @@ def periods(lons, lagna, lords_, lang="en", retro=None):
             pr = PR[md][ad]
             pair_out[md][ad] = {"marks": m, "fact": facts[ad] + rel, "verdict": verdict(m),
                                 "good": pr["good"], "bad": pr["bad"], "refs": pr["refs"]}
-    return {"names": names, "order": [a for a, _, _ in AREAS], "lords": lord_out, "pairs": pair_out}
+    i = 0 if kn else 1
+    events = {"good": [v[i] for k, v in TH_GOOD.items() if k != "comfort"], "bad": [v[i] for v in TH_BAD.values()]}
+    return {"names": names, "order": [a for a, _, _ in AREAS], "lords": lord_out, "pairs": pair_out, "events": events}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -519,6 +521,31 @@ def _tok_true(t, ad, md, lons, lagna, rel_md, retro):
     return False
 
 
+# A bundled outcome of a BPHS rule is kept for a period only when one of its two planets is linked to that
+# matter in this chart: it rules or occupies one of the houses, or is the natural significator.
+THEME_H = {"marriage": ({7}, {"Venus"}), "children": ({5}, {"Jupiter"}), "house": ({4}, {"Moon", "Mars", "Venus"}),
+           "land": ({4}, {"Mars"}), "vehicle": ({4}, {"Venus"}), "wealth": ({2, 11}, {"Jupiter", "Venus"}),
+           "position": ({10, 9, 1}, {"Sun"}), "victory": ({6, 3}, {"Mars"}), "dharma": ({9, 5}, {"Jupiter"}),
+           "health_ok": ({1, 6}, {"Sun"}), "comfort": (None, None),
+           "family_strain": ({7, 2, 5}, {"Venus"}), "wealth_loss": ({2, 11, 12}, set()), "kin_dispute": ({3, 11}, {"Mars"}),
+           "enemies_thieves": ({6, 8}, {"Mars", "Saturn"}), "health_care": ({1, 6, 8}, {"Saturn", "Sun"}),
+           "authority": ({10, 9}, {"Sun"}), "travel": ({3, 9, 12}, {"Rahu", "Ketu"}), "mind": ({4, 5, 1}, {"Moon", "Mercury"}),
+           "position_loss": ({10, 1}, set()), "mother": ({4}, {"Moon"})}
+
+
+def _linked(p, theme, lons, lagna):
+    hs, kar = THEME_H[theme]
+    if hs is None:
+        return True
+    if p in kar:
+        return True
+    sg = int(lons[p] // 30) % 12
+    occ = (sg - lagna) % 12 + 1
+    src = LORD[sg] if p in ("Rahu", "Ketu") else p
+    owned = {(x - lagna) % 12 + 1 for x in range(12) if LORD[x] == src}
+    return occ in hs or bool(owned & hs)
+
+
 def pair_results(lons, lagna, retro, lang="en"):
     kn = lang == "kn"
     out = {}
@@ -537,6 +564,8 @@ def pair_results(lons, lagna, retro, lang="en"):
                     else:
                         nb += 1
                     for th in r["themes"]:
+                        if th in THEME_H and not (_linked(ad, th, lons, lagna) or _linked(md, th, lons, lagna)):
+                            continue
                         if th in tab and tab[th][0 if kn else 1] not in tgt:
                             tgt.append(tab[th][0 if kn else 1])
                     ref = "%d.%s" % (r["ch"], r["verse"])
