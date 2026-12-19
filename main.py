@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import astro as A
-import ashtaka, bala, cal, chart, match, panchang, ref, report
+import ashtaka, bala, cal, chart, gunagrid, match, panchang, ref, report
 import names as N
 from cities import CITIES
 
@@ -181,7 +181,8 @@ def post_match(r: MatchReq):
     lang_of(r.lang)
     bm, bmang = person_moon(r.bride, _sys(r.system))
     gm, gmang = person_moon(r.groom, _sys(r.system))
-    out = {"ashtakoota": match.ashtakoota(bm, gm), "dashakoota": match.dashakoota(bm, gm)}
+    out = {"ashtakoota": match.ashtakoota(bm, gm), "dashakoota": match.dashakoota(bm, gm),
+           "book_guna": gunagrid.lookup(bm, gm, lang_of(r.lang))}
     if bmang is not None and gmang is not None:
         out["manglik"] = {
             "bride": bmang, "groom": gmang,

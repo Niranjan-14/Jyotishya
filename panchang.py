@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 import astro as A
 import ssmodel as SS
 import names as N
+import ref
 
 # weekday index 0=Sunday .. 6=Saturday ; value = 1-based eighth of daytime
 RAHU = [8, 2, 7, 5, 6, 4, 3]
@@ -60,6 +61,28 @@ def _choghadiya(start: datetime, end: datetime, seq: str):
     for i, name in enumerate(seq.split()):
         a, b = start + part * i, start + part * (i + 1)
         out.append({"name": name, "kind": CHOG_KIND[name], "start": _fmt(a), "end": _fmt(b),
+                    "start_iso": _iso(a), "end_iso": _iso(b)})
+    return out
+
+
+# Gowri Panchanga (Ontikoppal general-information page, printed p.95): day and night each split into 8 parts
+# (the book prints fixed 1.5 h slots from 6:00; here the parts follow actual sunrise/sunset).
+# Rows = the 8 parts, columns = weekday Sun..Sat. U=Udyoga A=Amrita R=Roga V=Visha L=Labha J=Jwara K=Kalaha D=Dhana S=Shubha X=Sukha
+_GW_DAY = ["UARVURV", "LVUAVJA", "VUJJJAJ", "AJLULKU", "SLARALS", "DAUSVSL", "ALVDKDD", "VDLAJLL"]
+_GW_NIGHT = ["SRJLXAV", "ALURRJU", "JUKVKKS", "RDLULLA", "KRRSUSK", "LALLJDR", "UVUDLAA", "RJDLUVL"]
+GOWRI_NAME = {"U": "Udyoga", "A": "Amrita", "R": "Roga", "V": "Visha", "L": "Labha", "J": "Jwara",
+              "K": "Kalaha", "D": "Dhana", "S": "Shubha", "X": "Sukha"}
+GOWRI_KIND = {"U": "good", "A": "good", "L": "good", "D": "good", "S": "good", "X": "good",
+              "R": "bad", "V": "bad", "J": "bad", "K": "bad"}
+
+
+def _gowri(start: datetime, end: datetime, table, wd: int):
+    part = (end - start) / 8
+    out = []
+    for i in range(8):
+        c = table[i][wd]
+        a, b = start + part * i, start + part * (i + 1)
+        out.append({"name": "gw_" + GOWRI_NAME[c], "kind": GOWRI_KIND[c], "start": _fmt(a), "end": _fmt(b),
                     "start_iso": _iso(a), "end_iso": _iso(b)})
     return out
 
@@ -155,6 +178,27 @@ def compute(day: date, lat: float, lon: float, tz_name: str = "Asia/Kolkata", la
     ayana = ("Uttarayana" if lang == "en" else "ಉತ್ತರಾಯಣ") if sun_rasi in (9, 10, 11, 0, 1, 2) \
         else ("Dakshinayana" if lang == "en" else "ದಕ್ಷಿಣಾಯನ")
 
+    # ---- moon rasi segments (for Chandra bala), Anandadi yoga, Panchaka, Yogini direction
+    moon_rasis = []
+    t = sr
+    for _ in range(3):
+        if t >= sr_next:
+            break
+        ri = int(f_moon(t) // 30)
+        ne = A.segment_end(f_moon, 30, t)
+        endd = A.from_jd(min(ne, sr_next), tz)
+        moon_rasis.append({"rasi_no": ri + 1, "name": N.pick(N.RASI_EN, N.RASI_KN, ri, lang),
+                           "end": _fmt(endd), "end_iso": _iso(endd), "ends_next_day": min(ne, sr_next) >= sr_next})
+        t = ne + 0.001
+    for x in naks:
+        x["anandadi"] = ref.anandadi(wd, x["number"] - 1, lang)
+    t0 = tithis[0]
+    t_no = t0["number"]
+    in_shukla = t_no <= 15
+    pk = ref.panchaka((t_no - 1) % 15 + 1, wd, naks[0]["number"] - 1, lang)
+    mk = ref.panchaka(t_no, wd, naks[0]["number"] - 1, lang)
+    yogini = ref.yogini_direction((t_no - 1) % 15 + 1, in_shukla, lang)
+
     moon_rasi = A.rasi_of(f_moon(sr))
     mr = A.moonrise_moonset(day, lat, lon, tz, alt)
 
@@ -217,6 +261,8 @@ def compute(day: date, lat: float, lon: float, tz_name: str = "Asia/Kolkata", la
         "brahma_muhurta": {"start": _fmt(bm_a), "end": _fmt(bm_b)},
         "choghadiya": {"day": _choghadiya(sr_dt, ss_dt, CHOG_DAY[wd]),
                        "night": _choghadiya(ss_dt, srn_dt, CHOG_NIGHT[wd])},
+        "moon_rasis": moon_rasis, "panchaka": {"paksha": pk, "masa": mk}, "yogini_direction": yogini,
+        "gowri": {"day": _gowri(sr_dt, ss_dt, _GW_DAY, wd), "night": _gowri(ss_dt, srn_dt, _GW_NIGHT, wd)},
         "system": system,
         "varjyam": varjyam,
         "amrita_kala": amrita,

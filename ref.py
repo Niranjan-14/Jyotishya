@@ -174,3 +174,93 @@ def gochara_table(lang="en"):
     kn = lang == "kn"
     return {p: {h: {"t": v[1] if kn else v[0], "n": v[2]} for h, v in GOCHARA[p].items()}
             for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus")}
+
+
+# ---- Anandadi yogas (book p.79): 28 yogas counted from a weekday-specific start nakshatra; Abhijit is the 22nd ----
+ANANDADI = [  # (en, kn, result_en, result_kn, kind)
+    ("Ananda", "ಆನಂದ", "Success in work", "ಕಾರ್ಯಸಿದ್ಧಿ", "good"), ("Kaladanda", "ಕಾಲದಂಡ", "Death", "ಮೃತ್ಯು", "bad"),
+    ("Dhumra", "ಧೂಮ್ರ", "Inauspicious", "ಅಶುಭ", "bad"), ("Prajapati", "ಪ್ರಜಾಪತಿ", "Good fortune", "ಸೌಭಾಗ್ಯ", "good"),
+    ("Saumya", "ಸೌಮ್ಯ", "Comfort", "ಸೌಖ್ಯ", "good"), ("Dhvanksha", "ಧ್ವಾಂಕ್ಷ", "Expense", "ಧನವ್ಯಯ", "bad"),
+    ("Dhvaja", "ಧ್ವಜ", "Auspicious", "ಶುಭ", "good"), ("Srivatsa", "ಶ್ರೀವತ್ಸ", "Prosperity", "ಸಂಪತ್ತಿ", "good"),
+    ("Vajra", "ವಜ್ರ", "Decay", "ಕ್ಷಯ", "bad"), ("Mudgara", "ಮುದ್ಗರ", "Loss of wealth", "ಸಂಪತ್ತಿನಾಶ", "bad"),
+    ("Chhatra", "ಛತ್ರ", "Royal honour", "ರಾಜಸನ್ಮಾನ", "good"), ("Mitra", "ಮಿತ್ರ", "Bodily health", "ದೇಹಪುಷ್ಟಿ", "good"),
+    ("Manasa", "ಮಾನಸ", "Mental satisfaction", "ಮಾನಸಸಂತುಷ್ಟಿ", "good"), ("Padma", "ಪದ್ಮ", "Gain of wealth", "ಧನಪ್ರಾಪ್ತಿ", "good"),
+    ("Lumba", "ಲಂಬಕ", "Loss of wealth", "ಧನಹಾನಿ", "bad"), ("Utpata", "ಉತ್ಪಾತ", "Loss of life", "ಪ್ರಾಣನಾಶ", "bad"),
+    ("Mrityu", "ಮೃತ್ಯು", "Death", "ಮರಣ", "bad"), ("Kana", "ಕಾಣ", "Distress", "ಕ್ಲೇಶ", "bad"),
+    ("Siddhi", "ಸಿದ್ಧಿ", "Success in work", "ಕಾರ್ಯಸಿದ್ಧಿ", "good"), ("Shubha", "ಶುಭ", "Welfare", "ಕಲ್ಯಾಣ", "good"),
+    ("Amrita", "ಅಮೃತ", "Gain", "ಲಾಭ", "good"), ("Musala", "ಮುಸಲ", "Loss of wealth", "ಧನಕ್ಷಯ", "bad"),
+    ("Gada", "ಗದಾ", "Fear", "ಭಯ", "bad"), ("Matanga", "ಮಾತಂಗ", "Growth of family", "ಕುಲವೃದ್ಧಿ", "good"),
+    ("Rakshasa", "ರಾಕ್ಷಸ", "Great calamity", "ಮಹಾರಿಷ್ಟ", "bad"), ("Chara", "ಚರ", "Failure of work", "ಕಾರ್ಯನಾಶ", "bad"),
+    ("Sthira", "ಸ್ಥಿರ", "Gain in work", "ಕಾರ್ಯಲಾಭ", "good"), ("Vardhamana", "ವರ್ಧಮಾನ", "Prosperity", "ಸಮೃದ್ಧಿ", "good"),
+]
+ANANDADI_START = [0, 4, 8, 12, 16, 20, 23]   # nakshatra (0-based) of the 1st yoga for Sun..Sat (Ashwini, Mrigashira, Ashlesha, Hasta, Anuradha, Uttarashadha, Shatabhisha)
+
+
+def anandadi(wd: int, nak: int, lang="en"):
+    pos = lambda n: n if n <= 20 else n + 1     # Abhijit occupies slot 21 of the 28
+    i = (pos(nak) - pos(ANANDADI_START[wd])) % 28
+    e, k, re, rk, kind = ANANDADI[i]
+    kn = lang == "kn"
+    return {"no": i + 1, "name": k if kn else e, "result": rk if kn else re, "kind": kind}
+
+
+# ---- Panchaka (book p.77-78) ----
+DHRUVA = {0: 5, 1: 7, 9: 2, 10: 4, 11: 6}
+PANCHAKA = {1: ("Mrityu", "ಮೃತ್ಯು"), 2: ("Agni", "ಅಗ್ನಿ"), 4: ("Raja", "ರಾಜ"), 6: ("Chora", "ಚೋರ"), 8: ("Roga", "ರೋಗ")}
+
+
+def panchaka(tithi_no: int, wd: int, nak: int, lang="en"):
+    """tithi_no 1..30 (or 1..15 for paksha-counted works), wd 0=Sun, nak 0-based. Returns per-lagna remainder."""
+    kn = lang == "kn"
+    out = []
+    for lg in range(12):
+        r = (tithi_no + wd + 1 + nak + 1 + lg + 1 + DHRUVA.get(lg, 0)) % 9
+        nm = PANCHAKA.get(r)
+        out.append({"rasi": N.pick(N.RASI_EN, N.RASI_KN, lg, lang), "rem": r, "ok": nm is None,
+                    "name": (nm[1] if kn else nm[0]) if nm else ("ನಿಷ್ಪಂಚಕ" if kn else "Nishpanchaka"),
+                    "when": ("ರಾತ್ರಿ ವರ್ಜ್ಯ" if kn else "avoid at night") if r in (6, 8) else
+                            ("ಹಗಲು ವರ್ಜ್ಯ" if kn else "avoid by day") if r in (2, 4) else
+                            ("ಸದಾ ವರ್ಜ್ಯ" if kn else "always avoid") if r == 1 else ""})
+    return out
+
+
+# ---- Tara bala / Chandra bala (book p.77) ----
+TARA = [("Paramamitra", "ಪರಮಮೈತ್ರ", True), ("Janma", "ಜನ್ಮ", False), ("Sampat", "ಸಂಪತ್", True), ("Vipat", "ವಿಪತ್", False),
+        ("Kshema", "ಕ್ಷೇಮ", True), ("Pratyak", "ಪ್ರತ್ಯಕ್", False), ("Sadhaka", "ಸಾಧಕ", True), ("Vadha", "ವಧ", False),
+        ("Mitra", "ಮೈತ್ರ", True)]
+CHANDRA = [None, ("Bodily comfort", "ದೇಹಸೌಖ್ಯ", True), ("Quarrel", "ಕಲಹ", False), ("Gain of wealth", "ದ್ರವ್ಯಲಾಭ", True),
+           ("Fear of disease", "ರೋಗಭಯ", False), ("Changes in work", "ಕಾರ್ಯವಿಕಲ್ಪ", False), ("Destruction of enemies", "ಶತ್ರುನಾಶ", True),
+           ("Growth of comfort", "ಸೌಖ್ಯವೃದ್ಧಿ", True), ("Increase of illness", "ರೋಗವೃದ್ಧಿ", False), ("Delay in work", "ಕಾರ್ಯತಾಮಸ", False),
+           ("Growth in career", "ಉದ್ಯೋಗವೃದ್ಧಿ", True), ("Fulfilment of wishes", "ಇಷ್ಟಾರ್ಥಸಿದ್ಧಿ", True), ("Expense", "ಧನವ್ಯಯ", False)]
+
+
+def tara_bala(janma_nak: int, day_nak: int, lang="en"):
+    n = (day_nak - janma_nak) % 27 + 1
+    e, k, ok = TARA[n % 9]
+    return {"count": n, "name": k if lang == "kn" else e, "ok": ok}
+
+
+def chandra_bala(janma_rasi: int, day_rasi: int, lang="en"):
+    h = (day_rasi - janma_rasi) % 12 + 1
+    e, k, ok = CHANDRA[h]
+    return {"house": h, "name": k if lang == "kn" else e, "ok": ok}
+
+
+# ---- Directions (book p.77, p.79) ----
+_DIRS = ["East", "Agneya (SE)", "South", "Nairutya (SW)", "West", "Vayavya (NW)", "North", "Ishanya (NE)", "Sky", "Earth"]
+_DIRS_KN = ["ಪೂರ್ವ", "ಆಗ್ನೇಯ", "ದಕ್ಷಿಣ", "ನೈಋತ್ಯ", "ಪಶ್ಚಿಮ", "ವಾಯವ್ಯ", "ಉತ್ತರ", "ಈಶಾನ್ಯ", "ಆಕಾಶ", "ಭೂಮಿ"]
+_YOG_KR = [[6], [8], [10], [9], [1, 11], [2, 12], [7], [3, 13], [4, 14], [5, 15]]     # Krishna tithis per direction
+_YOG_SH = [[1, 11], [3, 13], [5, 15], [4, 14], [6], [7], [2, 12], [8], [9], [10]]    # Shukla tithis per direction
+
+
+def yogini_direction(paksha_tithi: int, shukla: bool, lang="en"):
+    tbl = _YOG_SH if shukla else _YOG_KR
+    for i, ts in enumerate(tbl):
+        if paksha_tithi in ts:
+            return (_DIRS_KN if lang == "kn" else _DIRS)[i]
+
+
+VAKRA_DAY = ["South-West", "Ishanya-Agneya", "West-North", "Agneya-Nairutya", "North-East", "Nairutya-Vayavya",
+             "East-South", "Vayavya-Ishanya", "South-West", "Ishanya-Agneya", "North-West", "Agneya-Nairutya"]
+VAKRA_NIGHT = ["North-East", "Nairutya-Vayavya", "East-South", "Vayavya-Ishanya", "South-West", "Ishanya-Agneya",
+               "North-West", "Agneya-Nairutya", "North-East", "Nairutya-Vayavya", "East-South", "Vayavya-Ishanya"]
