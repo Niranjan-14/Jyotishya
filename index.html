@@ -27,7 +27,8 @@ main{padding:12px;max-width:760px;margin:auto}
 .hero .big{font-size:22px;font-weight:700}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .kv:last-child{border:0}
-.kv>span{flex:0 1 auto;max-width:62%}.kv b{text-align:right;white-space:normal;overflow-wrap:anywhere;min-width:0}
+.kv>span{flex:0 0 auto;max-width:55%}
+#iwres .kv,#ip-rasi .kv{flex-direction:column;gap:3px;padding:10px 0}#iwres .kv>span,#ip-rasi .kv>span{max-width:none;color:var(--mute);font-size:14px}#iwres .kv b,#ip-rasi .kv b{text-align:left;font-size:18px;line-height:1.55;font-weight:600}.kv b{text-align:right;white-space:normal;overflow-wrap:anywhere;min-width:0}
 html,body{overflow-x:hidden;max-width:100%}.card{max-width:100%;overflow-wrap:anywhere}
 .mute{color:var(--mute);font-size:13px}
 .hero .mute{color:#ddd8f5}
@@ -195,17 +196,17 @@ const T={
   vashya:"ವಶ್ಯ",rajju:"ರಜ್ಜು",ll:"ಲಗ್ನಾಧಿಪತಿ",planet:"ಗ್ರಹ",rasi:"ರಾಶಿ",deg:"ಅಂಶ",nk:"ನಕ್ಷತ್ರ-ಪಾದ",nkl:"ನಕ್ಷ. ಅಧಿಪತಿ",
   rl:"ರಾಶ್ಯಾಧಿಪತಿ",nv:"ನವಾಂಶ",st:"ಸ್ಥಿತಿ",bh:"ಭಾವ",lord:"ಅಧಿಪತಿ",lordin:"ಅಧಿಪತಿ ಇರುವ ಭಾವ",pls:"ಗ್ರಹಗಳು",md:"ಮಹಾದಶಾ",ad:"ಅಂತರ್ದಶಾ",
   best:"ಶುಭ ಮತ್ತು ಅಶುಭ ಸಮಯ",bestT:"ಶುಭ ಸಮಯ",avoidT:"ವರ್ಜ್ಯ ಸಮಯ",chog:"ಚೌಘಡಿಯ",dayT:"ಹಗಲು",nightT:"ರಾತ್ರಿ",Amrit:"ಅಮೃತ",Shubh:"ಶುಭ",Labh:"ಲಾಭ",Char:"ಚರ",Udveg:"ಉದ್ವೇಗ",Rog:"ರೋಗ",Kaal:"ಕಾಲ",
-  goodT:"ಶುಭ ಸಮಯ",badT:"ಅಶುಭ ಸಮಯ – ಬಿಡಿ",avgT:"ಮಧ್ಯಮ",bestH:"ಶುಭ ಸಮಯಗಳು",avoidH:"ಅಶುಭ ಸಮಯಗಳು – ಇವುಗಳನ್ನು ಬಿಡಿ",
-  d_brahma:"ಪೂಜೆ, ಅಧ್ಯಯನ, ಧ್ಯಾನಕ್ಕೆ ಉತ್ತಮ",d_abhijit:"ಯಾವುದೇ ಮುಖ್ಯ ಕೆಲಸಕ್ಕೆ ಬಹಳ ಶುಭ",
-  d_rahu:"ಹೊಸ ಅಥವಾ ಮುಖ್ಯ ಕೆಲಸ ಆರಂಭಿಸಬೇಡಿ",d_yama:"ಶುಭ ಅಥವಾ ಹೊಸ ಕೆಲಸ ಬೇಡ",d_gulika:"ಹೊಸ ಆರಂಭ ಬೇಡ",d_varjyam:"ಶುಭ ಕೆಲಸ ಬೇಡ",
-  d_Amrit:"ಅತ್ಯುತ್ತಮ – ಎಲ್ಲ ಕೆಲಸಕ್ಕೂ ಶುಭ",d_Shubh:"ಶುಭ – ಶುಭ ಕೆಲಸಕ್ಕೆ ಅನುಕೂಲ",d_Labh:"ಶುಭ – ಲಾಭ, ವ್ಯಾಪಾರಕ್ಕೆ",d_Char:"ಮಧ್ಯಮ – ಪ್ರಯಾಣಕ್ಕೆ ಸರಿ",
-  d_Udveg:"ಅಶುಭ – ಮುಖ್ಯ ಕೆಲಸ ಬೇಡ",d_Rog:"ಅಶುಭ – ಮುಖ್ಯ ಕೆಲಸ ಬೇಡ",d_Kaal:"ಅಶುಭ – ಮುಖ್ಯ ಕೆಲಸ ಬೇಡ",
+  goodT:"ಶುಭ ಸಮಯ",badT:"ಅಶುಭ ಸಮಯ – ವರ್ಜ್ಯ",avgT:"ಮಧ್ಯಮ",bestH:"ಶುಭ ಸಮಯಗಳು",avoidH:"ಅಶುಭ ಸಮಯಗಳು – ವರ್ಜ್ಯ",
+  d_brahma:"ಪೂಜೆ, ಅಧ್ಯಯನ, ಧ್ಯಾನಕ್ಕೆ ಉತ್ತಮ",d_abhijit:"ಎಲ್ಲ ಮುಖ್ಯ ಕಾರ್ಯಗಳಿಗೆ ಅತ್ಯಂತ ಶುಭ",
+  d_rahu:"ನೂತನ ಅಥವಾ ಮುಖ್ಯ ಕಾರ್ಯಾರಂಭ ವರ್ಜ್ಯ",d_yama:"ಶುಭ ಅಥವಾ ನೂತನ ಕಾರ್ಯ ವರ್ಜ್ಯ",d_gulika:"ನೂತನ ಆರಂಭ ವರ್ಜ್ಯ",d_varjyam:"ಶುಭ ಕಾರ್ಯ ವರ್ಜ್ಯ",
+  d_Amrit:"ಅತ್ಯುತ್ತಮ – ಎಲ್ಲ ಕಾರ್ಯಗಳಿಗೂ ಶುಭ",d_Shubh:"ಶುಭ – ಮಂಗಳ ಕಾರ್ಯಕ್ಕೆ ಅನುಕೂಲ",d_Labh:"ಶುಭ – ಲಾಭ, ವ್ಯಾಪಾರಕ್ಕೆ ಉತ್ತಮ",d_Char:"ಮಧ್ಯಮ – ಪ್ರಯಾಣಕ್ಕೆ ಯೋಗ್ಯ",
+  d_Udveg:"ಅಶುಭ – ಮುಖ್ಯ ಕಾರ್ಯ ವರ್ಜ್ಯ",d_Rog:"ಅಶುಭ – ಮುಖ್ಯ ಕಾರ್ಯ ವರ್ಜ್ಯ",d_Kaal:"ಅಶುಭ – ಮುಖ್ಯ ಕಾರ್ಯ ವರ್ಜ್ಯ",
   chartKey:"ಗ್ರಹ ಸಂಕೇತ",asc:"ಲ",
   place:"ಜನ್ಮ ಸ್ಥಳ (ಭಾರತದ ಯಾವುದೇ ಸ್ಥಳ)",placePh:"ಹಳ್ಳಿ, ಊರು ಅಥವಾ ನಗರ ಟೈಪ್ ಮಾಡಿ…",pickPlace:"ಪಟ್ಟಿಯಿಂದ ಜನ್ಮ ಸ್ಥಳ ಆರಿಸಿ",
   noPlace:"ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ – ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅಕ್ಷಾಂಶ,ರೇಖಾಂಶ ನೀಡಿ",searching:"ಹುಡುಕುತ್ತಿದೆ…",pd:"ಪ್ರತ್ಯಂತರ ದಶಾ",now:"ಈಗ ನಡೆಯುತ್ತಿದೆ",
   chOntNote:"ಲೆಕ್ಕ: ಒಂಟಿಕೊಪ್ಪಲ್ (ಸೂರ್ಯಸಿದ್ಧಾಂತ). ತಿಥಿ, ಚಂದ್ರ ನಕ್ಷತ್ರ, ಪಾದ ಮತ್ತು ದಶೆಗಳು ಇದರಂತೆ. ಇತರ ಗ್ರಹ ಮತ್ತು ಲಗ್ನ ಆಧುನಿಕ ಲೆಕ್ಕ. ಮೇಲಿನ ಒಂಟಿ/ದೃಕ್ ಬಟನ್‌ನಿಂದ ಬದಲಿಸಿ.",
   chModNote:"ಲೆಕ್ಕ: ಆಧುನಿಕ (ದೃಕ್). ಮೇಲಿನ ಒಂಟಿ/ದೃಕ್ ಬಟನ್‌ನಿಂದ ಒಂಟಿಕೊಪ್ಪಲ್‌ಗೆ ಬದಲಿಸಿ.",
-  amrita:"ಅಮೃತ ಕಾಲ",d_amrita:"ದಿನದ ಅತ್ಯಂತ ಶುಭ ಸಮಯ, ಹೊಸ ಕೆಲಸ ಆರಂಭಿಸಲು ಶುಭ",
+  amrita:"ಅಮೃತ ಕಾಲ",d_amrita:"ದಿನದ ಅತ್ಯಂತ ಶುಭ ಕಾಲ, ನೂತನ ಕಾರ್ಯಾರಂಭಕ್ಕೆ ಶುಭ",
   sysOnt:"ಒಂಟಿಕೊಪ್ಪಲ್ (ಸಾಂಪ್ರದಾಯಿಕ)",sysMod:"ಆಧುನಿಕ (ದೃಕ್)",
   sysOntNote:"ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ, ವರ್ಜ್ಯ ಒಂಟಿಕೊಪ್ಪಲ್ ಬಳಸುವ ಸೂರ್ಯಸಿದ್ಧಾಂತ ಪದ್ಧತಿಯಲ್ಲಿವೆ. 2025-26 ಪಂಚಾಂಗಕ್ಕೆ ಹೊಂದಿಸಲಾಗಿದೆ, ಸಾಮಾನ್ಯವಾಗಿ 5 ನಿಮಿಷದೊಳಗೆ.",
   sysModNote:"ಆಧುನಿಕ ಖಗೋಳ ಲೆಕ್ಕ (ದೃಕ್ ಪಂಚಾಂಗದಂತೆ). ಮುದ್ರಿತ ಒಂಟಿಕೊಪ್ಪಲ್‌ಗಿಂತ 1–5 ಗಂಟೆ ವ್ಯತ್ಯಾಸ ಇರಬಹುದು.",
