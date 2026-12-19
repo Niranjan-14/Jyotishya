@@ -508,7 +508,7 @@ function lordsCard(j){
   const P=j.dasha_phala;if(!P)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const order=Object.keys(P.lords).sort((a,b)=>P.lords[b].score-P.lords[a].score);
   return `<div class="card"><h2>${L('ದಶಾನಾಥರ ಬಲ','Strength of the dasha lords')}</h2>
-   <div class="note">${L('ಪ್ರತಿ ಗ್ರಹದ ದಶೆ ಹೇಗಿರುತ್ತದೆ ಎಂಬುದರ ಸಾಮಾನ್ಯ ಸೂಚನೆ: ರಾಶಿ ಬಲ, ಭಾವ, ಭಾವಾಧಿಪತ್ಯ, ದೃಷ್ಟಿ, ಷಡ್ಬಲ ನೋಡಿ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ. ಇದು ಪ್ರವೃತ್ತಿಯ ಸೂಚನೆ; ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ.','A general guide to how each planet\'s period tends to run, from sign strength, house, lordship, aspects and Shadbala. It shows tendencies, not specific events.')}</div>
+   <div class="note">${L('ಪ್ರತಿ ಗ್ರಹದ ದಶೆ ಹೇಗಿರುತ್ತದೆ ಎಂಬುದರ ಸಾಮಾನ್ಯ ಸೂಚನೆ: ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ಅಧ್ಯಾಯ 47ರ ನಿಯಮದಂತೆ (ರಾಶಿ ಬಲ, ಭಾವ, ಸಂಯೋಗ) ನಿರ್ಣಯಿಸಲಾಗಿದೆ. ಇದು ಪ್ರವೃತ್ತಿಯ ಸೂಚನೆ; ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ.','A general guide to how each planet\'s period tends to run, by the rules of BPHS chapter 47 (sign strength, house, association). It shows tendencies, not specific events.')}</div>
    ${order.map(p=>{const v=P.lords[p];return `<details class="dn l1"><summary><span>${P.names[p]} <span class="dchip ${v.rating}">${v.label}</span></span><b>${v.score>0?'+':''}${v.score}</b></summary>
      ${v.reasons.map(r=>`<div class="kv"><span class="pill ${r.s==='+'?'f':r.s==='-'?'e':''}">${r.s==='+'?'＋':r.s==='-'?'－':'•'}</span><b style="text-align:left;font-weight:500">${r.t}</b></div>`).join('')}</details>`}).join('')}
    <div class="note">${L('ಸೂಚನೆ: ದಶೆ ಮತ್ತು ಭುಕ್ತಿ ಸಾಲುಗಳ ಪಕ್ಕದ ಚಿಹ್ನೆ ಈ ಬಲ ಮತ್ತು ಇಬ್ಬರು ನಾಥರ ಪರಸ್ಪರ ಸ್ಥಿತಿಯನ್ನು ಸೇರಿಸಿ ಕೊಡಲಾಗಿದೆ.','The marker beside each mahadasha and antardasha combines these strengths with how the two lords stand to each other.')}</div></div>`;

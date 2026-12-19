@@ -295,3 +295,30 @@ def pairs(lons, lagna, lang="en"):
             out[md][ad] = {"score": net, "rating": k, "label": lab, "note": " | ".join(note),
                            "good": g, "bad": b, "care": care}
     return out
+
+
+def lords(lons, lagna, lang="en"):
+    """Mahadasha-lord rating by BPHS ch.47 (same condition set as the antardasha rule, plus the planet-wise
+    houses of verses 7-89). Returns the same shape as dashaphala.compute()['lords']."""
+    kn = lang == "kn"
+    T = (lambda a, e: a if kn else e)
+    out = {}
+    for p in PLANETS:
+        g, b, care = _ad_flags(p, p, lons, lagna, kn)
+        house = (int(lons[p] // 30) % 12 - lagna) % 12 + 1
+        std_good = (1, 4, 7, 10, 5, 9, 11)
+        bad_h = BAD_H.get(p, (6, 8, 12))
+        if house in GOOD_H[p] and house not in std_good:
+            g.append(T("ಲಗ್ನದಿಂದ %dನೇ ಭಾವ (ಈ ಗ್ರಹಕ್ಕೆ ಶುಭ)" % house, "house %d from lagna (good for this planet)" % house))
+        if p == "Ketu" and house in (6, 8, 12) and house not in bad_h:   # Ketu: 6th is good in BPHS 47.72-77
+            b = [x for x in b if "6" not in x]
+        net = _w(g, kn) - _w(b, kn)
+        k = "great" if net >= 3.5 else "good" if net >= 1.5 else "mixed" if net > -1.0 else "hard"
+        lab = {"great": ("ಅತಿಶುಭ", "Very favourable"), "good": ("ಶುಭ", "Favourable"),
+               "mixed": ("ಮಿಶ್ರ", "Mixed"), "hard": ("ಅಶುಭ", "Challenging")}[k][0 if kn else 1]
+        reasons = [{"s": "+", "t": x} for x in g] + [{"s": "-", "t": x} for x in b]
+        if care:
+            reasons.append({"s": "=", "t": T("ದಶಾನಾಥ ಧನ/ಕಳತ್ರ ಭಾವಾಧಿಪ: ಆರೋಗ್ಯದ ಬಗ್ಗೆ ಎಚ್ಚರ ವಹಿಸಿ", "Dasha lord rules the 2nd or 7th house: take care of health")})
+        reasons.append({"s": "=", "t": T("ಆಧಾರ: ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ಅ.47", "Source: BPHS ch.47")})
+        out[p] = {"score": net, "rating": k, "label": lab, "house": house, "reasons": reasons}
+    return out
