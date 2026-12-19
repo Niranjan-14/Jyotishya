@@ -520,8 +520,10 @@ function matchView(j){
      <div class="big">${bn} <span style="opacity:.7">&amp;</span> ${gn}</div>
      <div class="mf"><div><small>${L('ವಧು','Bride')}</small><br>${f.bride_head}</div><div><small>${L('ವರ','Groom')}</small><br>${f.groom_head}</div></div></div>
    <div class="card" style="border-left:6px solid var(--${gcol})"><h2>${L('ಒಟ್ಟು ಫಲಿತಾಂಶ','Overall result')}</h2>
-     <div class="two" style="text-align:center"><div><div class="score">${f.total}<small> / 36</small></div><div class="mute">${L('ಅಷ್ಟಕೂಟ','Ashtakoota')}</div></div>
+     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center"><div><div class="score" style="color:var(--${bg.ok?'ok':'bad'})">${bg.score}<small> / 36</small></div><div class="mute">${L('ಪಂಚಾಂಗ ಗುಣ (ಒಂಟಿಕೊಪ್ಪಲ್ ಕೋಷ್ಟಕ)','Panchanga table (book)')}</div></div>
+       <div><div class="score">${f.total}<small> / 36</small></div><div class="mute">${L('ಅಷ್ಟಕೂಟ (ಲೆಕ್ಕ)','Ashtakoota (calculated)')}</div></div>
        <div><div class="score">${f.matched}<small> / 10</small></div><div class="mute">${L('ದಶಕೂಟ','Dashakoota')}</div></div></div>
+     <div class="note" style="margin-top:8px">${L('ಪಂಚಾಂಗದ ಗುಣ ಕೋಷ್ಟಕ ನಕ್ಷತ್ರ–ರಾಶಿ ಜೋಡಿಗೆ ಪುಸ್ತಕದಲ್ಲಿರುವ ಸಂಖ್ಯೆ; ಅಷ್ಟಕೂಟ ಎಂಟು ಕೂಟಗಳನ್ನು ಬೇರೆಬೇರೆ ಲೆಕ್ಕಹಾಕಿ ಕೂಡಿದ್ದು. ಎರಡೂ ಬೇರೆ ವಿಧಾನ, ಆದ್ದರಿಂದ ಸಂಖ್ಯೆ ಬೇರೆ ಬರುತ್ತದೆ. ಪಂಚಾಂಗ ನೋಡುವವರು ಮೊದಲನೆಯದನ್ನು ಬಳಸಿ.','The book table gives the printed number for this star pair; ashtakoota adds eight kootas calculated separately. They are different methods, so the numbers differ. Use the first if you follow the panchanga.')}</div>
      <p style="font-size:17px;font-weight:700;margin:10px 0 6px;color:var(--${gcol})">${f.summary.text}</p>
      ${f.summary.lines.map(x=>`<div class="pt">• ${x}</div>`).join('')}</div>`;
   const prof=`<div class="card"><h2>${L('ವಧು–ವರರ ವಿವರ','Bride and groom details')}</h2><table class="tbl"><tr><th></th><th>${bn}</th><th>${gn}</th></tr>
