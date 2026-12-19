@@ -237,9 +237,9 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None):
                   f"Ashtakoota: {total:g} / 36 ({a['verdict']}). A minimum of 18 is needed."))
     lines.append((f"ದಶಕೂಟ: 10 ರಲ್ಲಿ {good} ಹೊಂದಾಣಿಕೆ." if kn else f"Dashakoota: {good} of 10 poruthams match."))
     if strong:
-        lines.append(("ಪೂರ್ಣ ಗುಣ ಪಡೆದ ಕೂಟಗಳು: " if kn else "Kootas with full points: ") + ", ".join(strong))
+        lines.append(("ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟದಲ್ಲಿ ಪೂರ್ಣ ಗುಣ ಪಡೆದ ಕೂಟಗಳು: " if kn else "Kootas with full points (standard Ashtakoota): ") + ", ".join(strong))
     if weak:
-        lines.append(("ಗುಣ ಸಿಗದ ಕೂಟಗಳು: " if kn else "Kootas with zero points: ") + ", ".join(weak))
+        lines.append(("ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟದಲ್ಲಿ ಗುಣ ಸಿಗದ ಕೂಟಗಳು: " if kn else "Kootas with zero points (standard Ashtakoota): ") + ", ".join(weak))
     lines.append(("ಪರಿಹಾರವಾಗದ ಮಹಾದೋಷಗಳು: " + (", ".join(unresolved) if unresolved else "ಇಲ್ಲ") if kn else
                   "Uncancelled major doshas: " + (", ".join(unresolved) if unresolved else "none")))
     if crit:

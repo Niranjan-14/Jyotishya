@@ -526,10 +526,9 @@ function matchView(j){
    <div class="card" style="border-left:6px solid var(--${j.verdict.consult?'bad':'ok'})"><h2>${L('ಅಂತಿಮ ಅಭಿಪ್ರಾಯ','Final opinion')}</h2>
      <p style="font-size:18px;font-weight:700;margin:4px 0 6px;color:var(--${j.verdict.consult?'bad':'ok'})">${j.verdict.head}</p><div class="pt">${j.verdict.text}</div></div>
    <div class="card" style="border-left:6px solid var(--${gcol})"><h2>${L('ಒಟ್ಟು ಫಲಿತಾಂಶ','Overall result')}</h2>
-     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center"><div><div class="score" style="color:var(--${bg.ok?'ok':'bad'})">${bg.score}<small> / 36</small></div><div class="mute">${L('ಪಂಚಾಂಗ ಗುಣ (ಒಂಟಿಕೊಪ್ಪಲ್ ಕೋಷ್ಟಕ)','Panchanga table (book)')}</div></div>
-       <div><div class="score">${f.total}<small> / 36</small></div><div class="mute">${L('ಅಷ್ಟಕೂಟ (ಲೆಕ್ಕ)','Ashtakoota (calculated)')}</div></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center"><div><div class="score" style="color:var(--${bg.ok?'ok':'bad'})">${bg.score}<small> / 36</small></div><div class="mute">${L('ಪಂಚಾಂಗ ಗುಣ (ಒಂಟಿಕೊಪ್ಪಲ್ ಕೋಷ್ಟಕ)','Panchanga guna (book table)')}</div><b style="font-size:14px">${bg.verdict}</b></div>
        <div><div class="score">${f.matched}<small> / 10</small></div><div class="mute">${L('ದಶಕೂಟ','Dashakoota')}</div></div></div>
-     <div class="note" style="margin-top:8px">${L('ಪಂಚಾಂಗದ ಗುಣ ಕೋಷ್ಟಕ ನಕ್ಷತ್ರ–ರಾಶಿ ಜೋಡಿಗೆ ಪುಸ್ತಕದಲ್ಲಿರುವ ಸಂಖ್ಯೆ; ಅಷ್ಟಕೂಟ ಎಂಟು ಕೂಟಗಳನ್ನು ಬೇರೆಬೇರೆ ಲೆಕ್ಕಹಾಕಿ ಕೂಡಿದ್ದು. ಎರಡೂ ಬೇರೆ ವಿಧಾನ, ಆದ್ದರಿಂದ ಸಂಖ್ಯೆ ಬೇರೆ ಬರುತ್ತದೆ. ಪಂಚಾಂಗ ನೋಡುವವರು ಮೊದಲನೆಯದನ್ನು ಬಳಸಿ.','The book table gives the printed number for this star pair; ashtakoota adds eight kootas calculated separately. They are different methods, so the numbers differ. Use the first if you follow the panchanga.')}</div>
+     <div class="note" style="margin-top:8px">${L('ಹೋಲಿಕೆಗೆ ಮಾತ್ರ: ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟ ಲೆಕ್ಕ','For comparison only: standard Ashtakoota')} <b>${f.total} / 36</b> — ${L('ಇದು ಇತರ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಕಾಣುವ ಬೇರೆ ವಿಧಾನ; ಪಂಚಾಂಗದ ಸಂಖ್ಯೆಗೆ ಸಮನಲ್ಲ, ಆದ್ದರಿಂದ ಬೇರೆ ಬರುತ್ತದೆ.','a different method used by other apps; it is not equal to the panchanga number, so the two differ.')}</div>
      <p style="font-size:17px;font-weight:700;margin:10px 0 6px;color:var(--${gcol})">${f.summary.text}</p>
      ${f.summary.lines.map(x=>`<div class="pt">• ${x}</div>`).join('')}</div>`;
   const bi=j.births||{},B=bi.bride,G=bi.groom,mth=x=>x?(x.method==='ontikoppal'?L('ಒಂಟಿಕೊಪ್ಪಲ್','Ontikoppal'):L('ದೃಕ್ (ನಿಖರ)','Drik (exact)')):'—';
@@ -537,7 +536,7 @@ function matchView(j){
   const birthRows=(B||G)?brow(L('ಜನ್ಮ ದಿನಾಂಕ','Birth date'),x=>x.date)+brow(L('ಜನ್ಮ ಸಮಯ','Birth time'),x=>x.time)+brow(L('ಜನ್ಮ ಸ್ಥಳ','Birth place'),x=>x.place)+brow(L('ಲಗ್ನ','Lagna'),x=>x.lagna)+brow(L('ಲೆಕ್ಕ ವಿಧಾನ','Method'),mth):'';
   const prof=`<div class="card"><h2>${L('ವಧು–ವರರ ವಿವರ','Bride and groom details')}</h2><table class="tbl"><tr><th></th><th>${bn}</th><th>${gn}</th></tr>${birthRows}
     ${f.profile.map(r=>`<tr><td><b>${r.label}</b></td><td>${r.bride}</td><td>${r.groom}</td></tr>`).join('')}</table></div>`;
-  const ash=`<div class="card"><h2>${L('ಅಷ್ಟಕೂಟ ವಿವರ (36 ಗುಣ)','Ashtakoota in detail (36 points)')}</h2><div class="note">${L('ಪ್ರತಿ ಕೂಟ ಏನನ್ನು ಸೂಚಿಸುತ್ತದೆ, ಇಬ್ಬರ ವಿವರ, ಗುಣ ಮತ್ತು ಫಲ.','What each koota stands for, both partners\' values, points and result.')}</div>`+
+  const ash=`<div class="card"><h2>${L('ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟ ವಿವರ (ಹೋಲಿಕೆಗೆ)','Standard Ashtakoota in detail (for comparison)')}</h2><div class="note">${L('ಪ್ರತಿ ಕೂಟ ಏನನ್ನು ಸೂಚಿಸುತ್ತದೆ, ಇಬ್ಬರ ವಿವರ, ಗುಣ ಮತ್ತು ಫಲ.','What each koota stands for, both partners\' values, points and result.')}</div>`+
     f.ashtakoota.map((k,i)=>`<div class="koota ${k.band}"><div class="kh"><span class="nm">${i+1}. ${k.name}</span><span class="sc2"><b>${k.score}</b> / ${k.max}</span></div>
       <div class="bar"><i style="width:${k.score/k.max*100}%;background:var(--${k.band==='zero'?'bad':k.band==='part'?'accent':'ok'})"></i></div>
       <div class="mean">${k.meaning}</div>
@@ -557,7 +556,7 @@ function matchView(j){
   else if(j.manglik_note)mg=`<div class="card"><h2>${t('manglik')}</h2><div class="note">${j.manglik_note}</div></div>`;
   const method=`<div class="note">${L('ಲೆಕ್ಕ ವಿಧಾನ: ಒಂಟಿಕೊಪ್ಪಲ್ ಅಂದರೆ ಪಂಚಾಂಗದ ಸೂರ್ಯಸಿದ್ಧಾಂತ ಲೆಕ್ಕ (2025–26ಕ್ಕೆ ಮಾತ್ರ ಹೊಂದಿಸಿದ್ದು); ಉಳಿದ ದಿನಾಂಕಗಳಿಗೆ ದೃಕ್ (ನಿಖರ ಖಗೋಳ) ಸ್ಥಾನಗಳನ್ನು ಬಳಸಲಾಗಿದೆ. ಪಂಚಾಂಗ ಗುಣ ಕೋಷ್ಟಕದ ಸಂಖ್ಯೆಗಳನ್ನು ಪುಸ್ತಕದ ಸ್ಕ್ಯಾನ್‌ನಿಂದ ಓದಿ ಸೇರಿಸಲಾಗಿದೆ; ಮುದ್ರಿತ ಪುಸ್ತಕದೊಂದಿಗೆ ಹೋಲಿಸಿ ನೋಡಿ.','Method: "Ontikoppal" is the panchanga Surya Siddhanta calculation (fitted to 2025–26 only); other dates use exact astronomical (Drik) positions. The panchanga guna table values were read from a scan of the book, so compare with the printed book.')}</div>`;
   const sign=`<div class="card sign"><div class="two"><div>${L('ಪರಿಶೀಲಿಸಿದವರು (ಪುರೋಹಿತರು)','Reviewed by (purohit)')}<div class="sl"></div></div><div>${L('ದಿನಾಂಕ','Date')}<div class="sl"></div></div></div></div>`;
-  return `<table class="rep"><thead><tr><td>${ph}</td></tr></thead><tbody><tr><td>`+head+prof+ash+dos+dash+book+same+mg+method+(j.fallback?`<div class="note">${t('sysFall')}</div>`:'')+`<div class="note">${j.disclaimer}</div>`+sign+`</td></tr></tbody></table>
+  return `<table class="rep"><thead><tr><td>${ph}</td></tr></thead><tbody><tr><td>`+head+prof+book+dos+dash+ash+same+mg+method+(j.fallback?`<div class="note">${t('sysFall')}</div>`:'')+`<div class="note">${j.disclaimer}</div>`+sign+`</td></tr></tbody></table>
     <button class="btn noprint" id="pdfBtn">${L('PDF ಆಗಿ ಉಳಿಸಿ / ಹಂಚಿ','Save / share as PDF')}</button><div class="note noprint">${L('ತೆರೆಯುವ ಮುದ್ರಣ ಪರದೆಯಲ್ಲಿ “PDF ಆಗಿ ಉಳಿಸಿ” ಆರಿಸಿ.','On the print screen that opens, choose “Save as PDF”.')}</div>`;
 }
 

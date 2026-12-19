@@ -251,6 +251,24 @@ def post_match(r: MatchReq):
         t += "Rajju, Vedha, Nadi and Kuja matter more than the total."
         head = "Consult a purohit" if consult else "An acceptable match"
     out["verdict"] = {"head": head, "text": t, "consult": consult}
+    # make the book (panchanga table) score the headline of the overall summary
+    hard = bool(f["crit"] or f["unresolved"] or bgk["flag"] == "b" or (bgk["score"] < 18 and bgk["flag"] != "h"))
+    if hard:
+        grade = "bad"
+    elif consult:
+        grade = "mid"
+    else:
+        grade = "good" if bgk["score"] >= 25 else "mid"
+    if kn:
+        gtxt = {"bad": "ಈ ಜೋಡಿಗೆ ಶಿಫಾರಸು ಇಲ್ಲ; ಪುರೋಹಿತರ ಸಲಹೆ ಅಗತ್ಯ.", "mid": "ಮಧ್ಯಮ ಹೊಂದಾಣಿಕೆ: ಕೆಳಗಿನ ಸೂಚನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.", "good": "ಹೊಂದಾಣಿಕೆ ಶುಭ."}[grade]
+        l0 = f"ಪಂಚಾಂಗ ಗುಣ ಕೋಷ್ಟಕ: {bgk['score']} / 36 ({bk}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು."
+        l1 = f"ಹೋಲಿಕೆಗೆ: ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟ ಲೆಕ್ಕ {tot:g} / 36 (ಇತರ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಕಾಣುವುದು; ಬೇರೆ ವಿಧಾನ, ಪಂಚಾಂಗದ ಸಂಖ್ಯೆಗೆ ಸಮನಲ್ಲ)."
+    else:
+        gtxt = {"bad": "Not recommended as it stands; consult a purohit.", "mid": "A moderate match: review the points below.", "good": "A favourable match."}[grade]
+        l0 = f"Panchanga guna table: {bgk['score']} / 36 ({bk}). A minimum of 18 is needed."
+        l1 = f"For comparison: standard Ashtakoota {tot:g} / 36 (what other apps show; a different method, not equal to the panchanga number)."
+    f["summary"]["lines"] = [l0, l1] + f["summary"]["lines"][1:]
+    f["summary"]["grade"], f["summary"]["text"] = grade, gtxt
     out["bride_name"], out["groom_name"] = r.bride.name or "", r.groom.name or ""
     out["disclaimer"] = ("ಗುಣಮೇಲನ ಒಂದು ಸಾಂಪ್ರದಾಯಿಕ ಮಾರ್ಗದರ್ಶನ; ಅಂತಿಮ ತೀರ್ಮಾನವಲ್ಲ. ಅರ್ಹ ಜ್ಯೋತಿಷಿ/ಪುರೋಹಿತರೊಂದಿಗೆ ದೃಢಪಡಿಸಿಕೊಳ್ಳಿ."
                          if kn else "Matching is a traditional aid, not a verdict on a relationship. Confirm with a qualified astrologer/purohit.")
