@@ -51,6 +51,21 @@ def cities():
     return [{"name": k, "lat": v[0], "lon": v[1], "tz": v[2]} for k, v in CITIES.items()]
 
 
+@app.get("/api/geocode")
+def geocode(q: str = Query(..., min_length=2, max_length=80), lang: str = "en"):
+    """Server-side place search (India) so the app works even if the browser blocks the direct call."""
+    import json
+    import urllib.parse
+    import urllib.request
+    url = ("https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&countryCode=IN&language="
+           + ("kn" if lang == "kn" else "en") + "&name=" + urllib.parse.quote(q))
+    try:
+        with urllib.request.urlopen(url, timeout=8) as f:
+            return json.load(f)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"geocoder unavailable: {e}")
+
+
 @app.get("/api/panchang")
 def get_panchang(date_: Optional[date] = Query(None, alias="date"), city: Optional[str] = None,
                  lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,

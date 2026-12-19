@@ -68,6 +68,21 @@ label+*{width:100%}
 .sc small{color:var(--brand);font-weight:700;display:block}
 .note{font-size:12px;color:var(--mute);margin:8px 2px}
 .err{background:var(--badbg);color:var(--bad);padding:10px;border-radius:10px}
+.plist{border:1px solid var(--line);border-radius:10px;background:var(--surf);margin-top:4px;max-height:220px;overflow:auto}
+.plist:empty{display:none}
+.pi{padding:9px 11px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.pi:last-child{border:0}.pi:active{background:var(--soft)}
+details.md{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:2px 10px;background:var(--surf)}
+details.md.now{border-color:var(--accent);background:var(--hl)}
+details>summary{display:flex;justify-content:space-between;gap:8px;padding:9px 0;cursor:pointer;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸';margin-right:6px;color:var(--brand2)}
+details[open]>summary::before{content:'▾'}
+details>summary>span{flex:1}
+details>summary b{font-weight:600;font-size:12.5px;color:var(--mute);white-space:nowrap}
+details.ad{margin:2px 0 4px 6px;padding:0 6px;border-left:3px solid var(--line)}
+details.ad.now{border-left-color:var(--accent)}
+details.ad>summary{font-weight:500;padding:6px 0}
+.pdr{font-size:13px;padding:4px 0 4px 8px}.pdr.now{font-weight:700;color:var(--brand)}
 .sec{display:none}.sec.on{display:block}
 .loading{text-align:center;padding:30px;color:var(--mute)}
 </style>
@@ -123,6 +138,9 @@ const T={
   d_Amrit:"Excellent – good for all work",d_Shubh:"Good – favourable for auspicious work",d_Labh:"Good – gains, business, trade",d_Char:"Average – fine for travel",
   d_Udveg:"Bad – avoid important work",d_Rog:"Bad – avoid important work",d_Kaal:"Bad – avoid important work",
   chartKey:"Chart key",asc:"Asc",
+  place:"Birth place (any place in India)",placePh:"Type village, town or city…",pickPlace:"Please pick your birth place from the list",
+  noPlace:"No place found – try another spelling, or enter latitude,longitude",searching:"Searching…",pd:"Pratyantardasha",now:"Running now",
+  dashaFull:"Vimshottari Dasha – tap to see Antardasha",
   nvl:"Navamsa lagna",satin:"Saturn now in",frm:"House from Moon",
   exalted:"Exalted",debilitated:"Debilitated",own:"Own sign",retro:"Retrograde",combust:"Combust",
   ss12:"Sade Sati – rising phase",ss1:"Sade Sati – peak phase",ss2:"Sade Sati – setting phase",ss8:"Ashtama Shani",ss4:"Ardhashtama Shani",ssn:"None at present",
@@ -154,6 +172,9 @@ const T={
   d_Amrit:"ಅತ್ಯುತ್ತಮ – ಎಲ್ಲ ಕೆಲಸಕ್ಕೂ ಒಳ್ಳೆಯದು",d_Shubh:"ಒಳ್ಳೆಯದು – ಶುಭ ಕೆಲಸಕ್ಕೆ ಅನುಕೂಲ",d_Labh:"ಒಳ್ಳೆಯದು – ಲಾಭ, ವ್ಯಾಪಾರಕ್ಕೆ",d_Char:"ಮಧ್ಯಮ – ಪ್ರಯಾಣಕ್ಕೆ ಸರಿ",
   d_Udveg:"ಕೆಟ್ಟದು – ಮುಖ್ಯ ಕೆಲಸ ಬೇಡ",d_Rog:"ಕೆಟ್ಟದು – ಮುಖ್ಯ ಕೆಲಸ ಬೇಡ",d_Kaal:"ಕೆಟ್ಟದು – ಮುಖ್ಯ ಕೆಲಸ ಬೇಡ",
   chartKey:"ಗ್ರಹ ಸಂಕೇತ",asc:"ಲ",
+  place:"ಜನ್ಮ ಸ್ಥಳ (ಭಾರತದ ಯಾವುದೇ ಸ್ಥಳ)",placePh:"ಹಳ್ಳಿ, ಊರು ಅಥವಾ ನಗರ ಟೈಪ್ ಮಾಡಿ…",pickPlace:"ಪಟ್ಟಿಯಿಂದ ಜನ್ಮ ಸ್ಥಳ ಆರಿಸಿ",
+  noPlace:"ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ – ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅಕ್ಷಾಂಶ,ರೇಖಾಂಶ ನೀಡಿ",searching:"ಹುಡುಕುತ್ತಿದೆ…",pd:"ಪ್ರತ್ಯಂತರ ದಶಾ",now:"ಈಗ ನಡೆಯುತ್ತಿದೆ",
+  dashaFull:"ವಿಂಶೋತ್ತರಿ ದಶಾ – ಅಂತರ್ದಶಾ ನೋಡಲು ಒತ್ತಿ",
   nvl:"ನವಾಂಶ ಲಗ್ನ",satin:"ಶನಿ ಈಗ",frm:"ಚಂದ್ರನಿಂದ ಭಾವ",
   exalted:"ಉಚ್ಚ",debilitated:"ನೀಚ",own:"ಸ್ವಕ್ಷೇತ್ರ",retro:"ವಕ್ರಿ",combust:"ಅಸ್ತ",
   ss12:"ಸಾಡೇಸಾತಿ – ಆರಂಭ ಹಂತ",ss1:"ಸಾಡೇಸಾತಿ – ಮಧ್ಯ ಹಂತ",ss2:"ಸಾಡೇಸಾತಿ – ಕೊನೆಯ ಹಂತ",ss8:"ಅಷ್ಟಮ ಶನಿ",ss4:"ಅರ್ಧಾಷ್ಟಮ ಶನಿ",ssn:"ಸದ್ಯ ಇಲ್ಲ",
@@ -261,6 +282,64 @@ async function rCal(){
   }catch(e){el.innerHTML=err(e)}
 }
 
+
+/* ---------------- Place search (all India) ---------------- */
+const picked={};
+function placeField(id){
+  return `<label>📍 ${t('place')}</label><input type="text" id="${id}-pq" autocomplete="off" placeholder="${t('placePh')}" value="${city}">
+  <div class="plist" id="${id}-pl"></div><div class="mute" id="${id}-pn" style="margin-top:3px"></div>`;
+}
+const fmtPlace=r=>[r.name,r.admin3&&r.admin3!==r.name?r.admin3:'',r.admin2&&r.admin2!==r.name?r.admin2:'',r.admin1].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
+async function geoSearch(q){
+  const url='https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&countryCode=IN&language='+(lang==='kn'?'kn':'en')+'&name='+encodeURIComponent(q);
+  let j;
+  try{const r=await fetch(url);if(!r.ok)throw 0;j=await r.json()}
+  catch(e){j=await get('/api/geocode',{q,lang})}
+  return (j.results||[]).map(r=>({label:fmtPlace(r),lat:r.latitude,lon:r.longitude,tz:r.timezone||'Asia/Kolkata'}));
+}
+function wirePlace(id){
+  const q=$('#'+id+'-pq'),pl=$('#'+id+'-pl'),pn=$('#'+id+'-pn');let timer,seq=0;
+  picked[id]={city:city,label:city};
+  const choose=(p)=>{picked[id]=p;q.value=p.label.split(',')[0];pl.innerHTML='';pn.textContent='✔ '+p.label+(p.lat!==undefined?` (${(+p.lat).toFixed(3)}, ${(+p.lon).toFixed(3)})`:'')};
+  const show=items=>{pl.innerHTML=items.map((p,i)=>`<div class="pi" data-i="${i}">${p.label}</div>`).join('');pl.querySelectorAll('.pi').forEach(e=>e.onclick=()=>choose(items[+e.dataset.i]))};
+  q.oninput=()=>{
+    clearTimeout(timer);picked[id]=null;pn.textContent='';
+    const v=q.value.trim();
+    const m=v.match(/^(-?\d+(\.\d+)?)\s*[, ]\s*(-?\d+(\.\d+)?)$/);
+    if(m){choose({lat:+m[1],lon:+m[3],tz:'Asia/Kolkata',label:v});return}
+    if(v.length<2){pl.innerHTML='';return}
+    const local=cities.filter(c=>c.name.toLowerCase().startsWith(v.toLowerCase())).map(c=>({label:c.name+', India',city:c.name}));
+    show(local);pn.textContent=t('searching');
+    const my=++seq;
+    timer=setTimeout(async()=>{
+      try{const r=await geoSearch(v);if(my!==seq)return;
+        const seen=new Set(local.map(x=>x.label.toLowerCase()));
+        show([...local,...r.filter(x=>!seen.has(x.label.toLowerCase()))]);
+        pn.textContent=(local.length+r.length)?'':t('noPlace')}
+      catch(e){if(my===seq)pn.textContent=local.length?'':t('noPlace')}
+    },350);
+  };
+}
+function readPlace(id){
+  const p=picked[id];if(!p)throw new Error(t('pickPlace'));
+  return p.city?{city:p.city}:{lat:p.lat,lon:p.lon,tz:p.tz||'Asia/Kolkata'};
+}
+/* ---------------- Dasha tree ---------------- */
+const fd=s=>s.split('-').reverse().join('-');
+function dashaTree(dasha){
+  const now=new Date().toISOString().slice(0,10);
+  const cur=(a)=>a.start<=now&&now<a.end;
+  return dasha.mahadasha.map((m,i)=>{
+    const mc=cur(m);
+    const ads=m.antardasha.map(a=>{
+      const ac=cur(a);
+      const pds=a.pratyantar.map(p=>`<div class="kv pdr${cur(p)?' now':''}"><span>${p.lord}${cur(p)?' ⭐':''}</span><b>${fd(p.start)} → ${fd(p.end)}</b></div>`).join('');
+      return `<details class="ad${ac?' now':''}" ${ac?'open':''}><summary><span>${a.lord}${ac?' ⭐':''}</span><b>${fd(a.start)} → ${fd(a.end)}</b></summary>
+        <div class="mute" style="margin:4px 0 2px 8px">${t('pd')}</div>${pds}</details>`}).join('');
+    return `<details class="md${mc?' now':''}" ${mc?'open':''}><summary><span>${m.lord} (${m.years} ${t('yrs')})${mc?' ⭐':''}</span><b>${fd(m.start)} → ${fd(m.end)}</b></summary>${ads}</details>`;
+  }).join('');
+}
+
 /* ---------------- Person form ---------------- */
 function personForm(id,title){
   const opts=(lang==='kn'?NAKS_KN:NAKS_EN).map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('');
@@ -271,14 +350,15 @@ function personForm(id,title){
      <div><label>${t('pada')}</label><select id="${id}-pada"><option>1</option><option>2</option><option>3</option><option>4</option></select></div></div>
    <div id="${id}-birth" style="display:none"><div class="two"><div><label>${t('date')}</label><input type="date" id="${id}-d" value="1995-01-01"></div>
      <div><label>${t('time')}</label><input type="time" id="${id}-t" value="06:00"></div></div>
-     <label>📍</label><select id="${id}-city">${cityOpts}</select></div></div>`;
+     ${placeField(id)}</div></div>`;
 }
 function readPerson(id){
   const mode=document.querySelector(`[data-p="${id}"].on`).dataset.m;
   if(mode==='star')return{nakshatra:+$('#'+id+'-nak').value,pada:+$('#'+id+'-pada').value};
-  return{birth:{date:$('#'+id+'-d').value,time:$('#'+id+'-t').value,city:$('#'+id+'-city').value}};
+  return{birth:{date:$('#'+id+'-d').value,time:$('#'+id+'-t').value,...readPlace(id)}};
 }
 function wirePerson(id){
+  wirePlace(id);
   document.querySelectorAll(`[data-p="${id}"]`).forEach(b=>b.onclick=()=>{
     document.querySelectorAll(`[data-p="${id}"]`).forEach(x=>x.classList.toggle('on',x===b));
     $('#'+id+'-star').style.display=b.dataset.m==='star'?'grid':'none';
@@ -333,7 +413,7 @@ function report(j){
   const hs=r.houses.map(h=>`<tr><td>${h.house}</td><td>${h.rasi}</td><td>${h.lord} (${h.lord_in})</td><td>${h.planets.join(' ')||'–'}</td></tr>`).join('');
   const nv=r.navamsa_chart.map(x=>`<tr><td>${x.rasi}</td><td>${x.planets.join(' ')}</td></tr>`).join('');
   const c=r.current_dasha;
-  const cd=c?kv('md',`${c.mahadasha}<br><small>${c.md_start} → ${c.md_end}</small>`)+(c.antardasha?kv('ad',`${c.antardasha}<br><small>${c.ad_start} → ${c.ad_end}</small>`):''):'';
+  const cd=c?kv('md',`${c.mahadasha}<br><small>${c.md_start} → ${c.md_end}</small>`)+(c.antardasha?kv('ad',`${c.antardasha}<br><small>${c.ad_start} → ${c.ad_end}</small>`):'')+(c.pratyantar?kv('pd',`${c.pratyantar}<br><small>${c.pd_start} → ${c.pd_end}</small>`):''):'';
   const s=r.sade_sati,ssk={12:'ss12',1:'ss1',2:'ss2',8:'ss8',4:'ss4'}[s.from_moon]||'ssn';
   return `<div class="card"><h2>${t('rep_birth')}</h2>${birth}</div>
   <div class="card"><h2>${t('rep_janma')}</h2>${jan}</div>
@@ -348,12 +428,13 @@ function rChart(){
   const el=$('#s-chart');
   const cityOpts=cities.map(c=>`<option ${c.name===city?'selected':''}>${c.name}</option>`).join('');
   el.innerHTML=`<div class="card"><div class="two"><div><label>${t('date')}</label><input type="date" id="cd" value="1995-01-01"></div>
-    <div><label>${t('time')}</label><input type="time" id="ct" value="06:00"></div></div><label>📍</label><select id="cc">${cityOpts}</select>
+    <div><label>${t('time')}</label><input type="time" id="ct" value="06:00"></div></div>${placeField('cc')}
     <button class="btn" id="cg">${t('calc')}</button></div><div id="cres"></div>`;
+  wirePlace('cc');
   $('#cg').onclick=async()=>{
     const res=$('#cres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
     try{
-      const j=await post('/api/chart',{date:$('#cd').value,time:$('#ct').value,city:$('#cc').value,lang});
+      const j=await post('/api/chart',{date:$('#cd').value,time:$('#ct').value,...readPlace('cc'),lang});
       // South Indian layout: rasi numbers by grid cell
       const pos={0:12,1:1,2:2,3:3,4:11,7:4,8:10,11:5,12:9,13:8,14:7,15:6};
       const by={};j.planets.forEach(p=>{(by[p.rasi_no]=by[p.rasi_no]||[]).push(ABB[p.key][lang==='kn'?1:0]+(p.retrograde&&p.key!=='Rahu'&&p.key!=='Ketu'?'℞':''))});
@@ -363,11 +444,11 @@ function rChart(){
         const r=pos[i];const isL=r===j.lagna.rasi_no;const lt=isL?`<b class="pa">${t('asc')}</b> `:'';
         g+=`<div class="${isL?'lg':''}"><small>${r}${isL?' ⟡':''}</small>${lt}${(by[r]||[]).map(x=>`<b class="pa">${x}</b>`).join(' ')}</div>`}
       const rows=j.planets.map(p=>`<tr><td>${p.planet}${p.retrograde?' ℞':''}</td><td>${p.rasi} ${p.degree_in_sign.toFixed(2)}°</td><td>${p.nakshatra}-${p.pada}</td><td>${p.house}</td></tr>`).join('');
-      const md=j.dasha.mahadasha.slice(0,9).map(m=>`<div class="kv"><span>${m.lord}</span><b>${m.start} → ${m.end}</b></div>`).join('');
+      const md=dashaTree(j.dasha);
       res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div>
       <div class="mute" style="margin-top:8px"><b>${t('chartKey')}:</b> ${j.planets.map(p=>`<b>${ABB[p.key][lang==='kn'?1:0]}</b> = ${p.planet}`).join(' · ')}</div></div>
       ${report(j)}
-      <div class="card"><h2>${t('dashaT')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${md}</div>
+      <div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${md}</div>
       <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
       res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';
     }catch(e){res.innerHTML=err(e)}

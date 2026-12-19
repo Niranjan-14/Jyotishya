@@ -139,9 +139,12 @@ def build(dt: datetime, c: dict, lang: str, now: datetime | None = None):
     for m in c["dasha"]["mahadasha"]:
         if m["start"] <= nd < m["end"]:
             ad = next((a for a in m["antardasha"] if a["start"] <= nd < a["end"]), None)
+            pd_ = next((x for x in ad["pratyantar"] if x["start"] <= nd < x["end"]), None) if ad else None
             cur = {"mahadasha": m["lord"], "md_start": m["start"], "md_end": m["end"],
                    "antardasha": ad["lord"] if ad else None,
-                   "ad_start": ad["start"] if ad else None, "ad_end": ad["end"] if ad else None}
+                   "ad_start": ad["start"] if ad else None, "ad_end": ad["end"] if ad else None,
+                   "pratyantar": pd_["lord"] if pd_ else None,
+                   "pd_start": pd_["start"] if pd_ else None, "pd_end": pd_["end"] if pd_ else None}
             break
 
     # ---- Sade Sati / Ashtama Shani (Saturn from natal Moon, as of now)

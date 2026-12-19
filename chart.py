@@ -44,8 +44,15 @@ def vimshottari(moon_lon: float, birth: datetime, lang="en", years=120):
             an, ay = DASHA_ORDER[((lord_i + k) % 9 + j) % 9]
             a_len = yrs * ay / 120
             a_end = a_start + timedelta(days=a_len * YEAR_DAYS)
+            pds, p_start = [], a_start
+            for q in range(9):
+                pn, py = DASHA_ORDER[(((lord_i + k) % 9 + j) % 9 + q) % 9]
+                p_end = p_start + timedelta(days=a_len * py / 120 * YEAR_DAYS)
+                pds.append({"lord": dasha_label(pn, lang), "start": p_start.date().isoformat(),
+                            "end": p_end.date().isoformat()})
+                p_start = p_end
             ads.append({"lord": dasha_label(an, lang), "start": a_start.date().isoformat(),
-                        "end": a_end.date().isoformat()})
+                        "end": a_end.date().isoformat(), "pratyantar": pds})
             a_start = a_end
         out.append({"lord": dasha_label(name, lang), "years": yrs, "start": start.date().isoformat(),
                     "end": end.date().isoformat(), "antardasha": ads})
