@@ -1,0 +1,166 @@
+"""Life-area readings for each planet's dasha, built from the rules of Phaladeepika (Mantreswara).
+
+Source: Phaladeepika, V. Subrahmanya Sastri translation (1950).
+  ch.19  results of each planet's dasha (sl. 5-26)
+  ch.20  results of the dasha of the lord of each house 1..12, when strong (sl. 2-13) and
+         when weak (sl. 15-20); sl. 14 says which placements count as strong or weak.
+The wording is our own paraphrase.  Statements about death, which the book makes in a few weak-lord
+verses, are deliberately softened to "worry / difficulty": the app shows tendencies, not events.
+Every line carries its verse number so a purohit can check it against the book.
+"""
+from dashaphala import PLANETS, KN, LORD, _dignity, COMBUST
+
+NAME = "ಫಲದೀಪಿಕಾ" , "Phaladeepika"
+
+AREA = {  # house -> (kn, en)
+    1: ("ವ್ಯಕ್ತಿತ್ವ ಮತ್ತು ದೇಹಬಲ", "Self and vitality"), 2: ("ಕುಟುಂಬ ಮತ್ತು ಧನ", "Family and wealth"),
+    3: ("ಸಹೋದರ ಮತ್ತು ಪ್ರಯತ್ನ", "Siblings and effort"), 4: ("ಮನೆ, ತಾಯಿ, ವಾಹನ", "Home, mother, vehicles"),
+    5: ("ಸಂತಾನ ಮತ್ತು ವಿದ್ಯೆ", "Children and learning"), 6: ("ಶತ್ರು, ಸೇವೆ, ಸಾಲ", "Rivals, service, debts"),
+    7: ("ದಾಂಪತ್ಯ ಮತ್ತು ಸಂಗಾತಿ", "Marriage and partnership"), 8: ("ಅಡೆತಡೆ ಮತ್ತು ಪರಿವರ್ತನೆ", "Obstacles and upheaval"),
+    9: ("ಭಾಗ್ಯ ಮತ್ತು ಧರ್ಮ", "Fortune and dharma"), 10: ("ವೃತ್ತಿ ಮತ್ತು ಕೀರ್ತಿ", "Career and standing"),
+    11: ("ಲಾಭ ಮತ್ತು ಬಂಧುಗಳು", "Gains and relatives"), 12: ("ವ್ಯಯ ಮತ್ತು ಪರದೇಶ", "Expenses and foreign lands"),
+}
+# house -> (strong text kn/en, verse), (weak text kn/en, verse)
+STRONG = {
+    1: ("ಸ್ಥಾನಮಾನದ ಏರಿಕೆ, ಸುಖ, ದೇಹಬಲ, ಬೆಳೆಯುವ ಸಮೃದ್ಧಿ", "Rise in standing, comfort, bodily vigour, growing prosperity", 2),
+    2: ("ಕುಟುಂಬಕ್ಕೆ ಲಾಭ, ಉತ್ತಮ ಭೋಜನ, ಮಾತು ಅಥವಾ ಬೋಧನೆಯಿಂದ ಆದಾಯ, ಸಭೆಯಲ್ಲಿ ಮನ್ನಣೆ",
+        "Gain for the family, good food, income through speech or teaching, respect in gatherings", 3),
+    3: ("ಸಹೋದರರ ಮತ್ತು ಇತರರ ಸಹಾಯ, ಧೈರ್ಯ ತೋರುವ ಅವಕಾಶ, ಗುಣಗಳಿಗೆ ಪ್ರಶಂಸೆ",
+        "Help from siblings and others, chances to show courage, praise for one's qualities", 4),
+    4: ("ಬಂಧುಗಳ ಸಹಾಯ, ಕೃಷಿಯಲ್ಲಿ ಯಶಸ್ಸು, ವಾಹನ, ಹೊಸ ಭೂಮಿ ಅಥವಾ ಮನೆ, ಧನ, ಪದೋನ್ನತಿ",
+        "Help of relatives, success in farming, vehicles, new land or house, wealth, promotion", 5),
+    5: ("ಸಂತಾನ ಪ್ರಾಪ್ತಿ, ಬಂಧುಗಳಲ್ಲಿ ಸಂತೋಷ, ಸಲಹೆ ಅಥವಾ ಅಧಿಕಾರದ ಸ್ಥಾನ, ಪುಣ್ಯಕಾರ್ಯ",
+        "Child-related blessings, cheer among relatives, a position of counsel or authority, meritorious deeds", 6),
+    6: ("ಶತ್ರುಗಳ ಮೇಲೆ ಜಯ, ಆರೋಗ್ಯ, ಉದಾರತೆ, ನಿರ್ಭಯ, ಸಮೃದ್ಧಿ",
+        "Victory over rivals, good health, generosity, fearlessness, prosperity", 7),
+    7: ("ಹೊಸ ವಸ್ತ್ರ ಮತ್ತು ಆಭರಣ, ದಾಂಪತ್ಯ ಸುಖ, ಶುಭಕಾರ್ಯ, ಸಂತೋಷದ ಪ್ರಯಾಣ",
+        "New clothes and ornaments, marital contentment, auspicious functions, pleasant trips", 8),
+    8: ("ಸಾಲ ನಿವಾರಣೆ, ಸ್ಥಾನ ಏರಿಕೆ, ಕಲಹ ಶಾಂತಿ, ಪಶು ಮತ್ತು ಸೇವಕರ ಲಾಭ (ಬಲವಿದ್ದಾಗ ಮಾತ್ರ)",
+        "Debts cleared, rise in status, quarrels end, gain of cattle and helpers (only when strong)", 9),
+    9: ("ಕುಟುಂಬದೊಂದಿಗೆ ಸ್ಥಿರ ಸಮೃದ್ಧಿ, ಸತ್ಕಾರ್ಯ, ಅಧಿಕಾರಿಗಳ ಅನುಗ್ರಹ, ದೇವ-ಬ್ರಾಹ್ಮಣ ಸೇವೆಯ ಅವಕಾಶ",
+        "Steady prosperity with family, good deeds, favour of authority, chances to honour elders and deities", 10),
+    10: ("ಆರಂಭಿಸಿದ ಕಾರ್ಯ ಪೂರ್ಣ, ಯಶಸ್ಸು, ಕೀರ್ತಿ, ಸಾಮಾಜಿಕ ಸ್ಥಾನ ಏರಿಕೆ",
+         "Ventures reach completion, success, fame, rise in social standing", 11),
+    11: ("ಸ್ಥಿರ ಲಾಭ, ಬಂಧುಗಳ ಸಮಾಗಮ, ಗೃಹ ಸುಖ", "Steady gains, reunion with relatives, domestic happiness", 12),
+    12: ("ಸತ್ಕಾರ್ಯಕ್ಕೆ ವ್ಯಯ, ಪುಣ್ಯದಿಂದ ದೋಷ ಪರಿಹಾರ, ಗೌರವ", "Spending on good causes, merit that offsets past faults, honours", 13),
+}
+WEAK = {
+    1: ("ಸೀಮಿತತೆ ಅಥವಾ ಒಂಟಿತನ, ಭಯ, ಆತಂಕ, ಸ್ಥಾನ ಅಥವಾ ಕೆಲಸದಲ್ಲಿ ಹಿನ್ನಡೆ",
+        "Restriction or withdrawal, fear, anxiety, setback in position or work", 15),
+    2: ("ಆತುರದ ಮಾತು, ಕೊಟ್ಟ ಮಾತು ತಪ್ಪುವುದು, ಅತಿ ವೆಚ್ಚ, ಕಠಿಣ ಮಾತು, ಅಧಿಕಾರಿಗಳ ಭಯ",
+        "Hasty speech, promises not kept, overspending, harsh words, fear of authority", 15),
+    3: ("ತಪ್ಪು ಸಲಹೆ, ಗುಪ್ತ ವಿರೋಧ, ಪ್ರಯತ್ನಗಳಲ್ಲಿ ಹಿನ್ನಡೆ, ಸಹೋದರರೊಂದಿಗೆ ಒತ್ತಡ",
+        "Bad advice, hidden opposition, setbacks in efforts, strain with siblings", 16),
+    4: ("ತಾಯಿ ಮತ್ತು ಆಪ್ತರ ಬಗ್ಗೆ ಚಿಂತೆ, ಭೂಮಿ ಅಥವಾ ಮನೆಗೆ ಅಪಾಯ, ಜಲದ ಬಳಿ ಎಚ್ಚರ",
+        "Worry for mother and close friends, risk to land or house, caution near water", 16),
+    5: ("ಮಕ್ಕಳ ಬಗ್ಗೆ ಚಿಂತೆ, ಗೊಂದಲ, ಮೋಸ, ಅಲೆದಾಟ, ಅಧಿಕಾರಿಗಳ ಅಸಮಾಧಾನ",
+        "Worry about children, confusion, deception, restless wandering, displeasure of authority", 17),
+    6: ("ಹಿನ್ನಡೆ, ಕಳ್ಳತನ, ವಿವಾದ, ಅಪಕೀರ್ತಿ, ಕೆಳದರ್ಜೆಯ ಕೆಲಸ, ಗಾಯ",
+        "Setbacks, theft, disputes, scandal, menial work, injuries", 17),
+    7: ("ಸಂಗಾತಿಯೊಂದಿಗೆ ಅಗಲಿಕೆ ಅಥವಾ ಒತ್ತಡ, ಸಂಗದೋಷದಿಂದ ತೊಂದರೆ, ಅಲೆದಾಟ",
+        "Separation or strain with spouse, trouble through wrong company, wandering", 18),
+    8: ("ದುಃಖ, ತಪ್ಪು ನಿರ್ಣಯ, ಅಸೂಯೆ, ಧನಕೊರತೆ, ವ್ಯರ್ಥ ಪ್ರಯಾಣ, ನಿಂದೆ, ಅವಮಾನ",
+        "Sorrow, poor judgement, jealousy, shortage of money, pointless travel, slander, humiliation", 18),
+    9: ("ಇಷ್ಟದೇವತೆಯ ಅಸಂತೋಷ, ಕುಟುಂಬದಲ್ಲಿ ಒತ್ತಡ, ಧನಕೊರತೆ, ತಂದೆ ಮತ್ತು ಹಿರಿಯರ ಬಗ್ಗೆ ಚಿಂತೆ",
+        "Displeasure of one's deity, strain in the family, shortage of money, worry for father and elders", 19),
+    10: ("ಪ್ರಯತ್ನ ನಿಷ್ಫಲ, ಗೌರವ ಹಾನಿ, ಪರದೇಶ ವಾಸ, ದುರದೃಷ್ಟ",
+         "Fruitless efforts, loss of honour, stay in far places, misfortune", 19),
+    11: ("ಅಶುಭ ವಾರ್ತೆ, ಸಹೋದರರೊಂದಿಗೆ ಒತ್ತಡ, ಮಕ್ಕಳ ಬಗ್ಗೆ ಚಿಂತೆ, ಮೋಸ", "Bad news, strain with siblings, worry for children, deception", 20),
+    12: ("ಧನ ನಷ್ಟ, ಅಗೌರವ, ಬಂಧನ, ನಾನಾ ಅನಾರೋಗ್ಯ", "Loss of wealth, dishonour, restraint, assorted ailments", 20),
+}
+# Areas needing care (health), from the weak-lord and weak-planet verses; wording is a pointer, not a diagnosis.
+CARE_H = {
+    1: ("ಒಟ್ಟಾರೆ ದೇಹಬಲ", "General vitality"), 2: ("ಕಣ್ಣು", "Eyes"), 5: ("ಹೊಟ್ಟೆ", "Stomach"),
+    6: ("ನಾನಾ ಸಣ್ಣ ತೊಂದರೆಗಳು, ಗಾಯ", "Minor ailments, injuries"), 7: ("ಮೂತ್ರ-ಜನನಾಂಗ ಭಾಗ", "Urinary and reproductive areas"),
+    8: ("ಮೂರ್ಛೆ ಮತ್ತು ಒಟ್ಟಾರೆ ಆರೋಗ್ಯ", "General health, faintness"), 11: ("ಕಿವಿ", "Ears"), 12: ("ನಾನಾ ಅನಾರೋಗ್ಯ", "General health"),
+}
+# Planet-wise results (ch.19): strong (kn, en, verse), weak (kn, en, verse), care areas
+PL = {
+    "Sun": (("ಧೈರ್ಯದ ಕಾರ್ಯಗಳಿಂದ ಲಾಭ, ಪ್ರಯಾಣ, ಅಧಿಕಾರಿಗಳ ಅನುಗ್ರಹ, ವ್ಯವಹಾರದಲ್ಲಿ ಜಯ", "Gain through bold action, travel, favour of authority, success in business", 6),
+            ("ಕಲಹ, ಅಧಿಕಾರಿಗಳ ಅಸಮಾಧಾನ, ಚಂಚಲ ಮನಸ್ಸು, ಸ್ವತ್ತಿಗೆ ಅಗ್ನಿ ಭಯ", "Quarrels, displeasure of authority, restless mind, fire risk to belongings", 5),
+            ("ಕಣ್ಣು, ಹೊಟ್ಟೆ, ಹಲ್ಲು", "Eyes, stomach, teeth")),
+    "Moon": (("ಮನಃಶಾಂತಿ, ಯಶಸ್ಸು, ಉತ್ತಮ ಭೋಜನ, ಸಂಗಾತಿ-ಸಂತಾನ ಸುಖ, ಭೂಮಿ-ಪಶು ಲಾಭ", "Calm mind, success, good food, joy in spouse and children, gain of land and cattle", 7),
+             ("ದುಷ್ಟರ ಸಂಗದಿಂದ ನಷ್ಟ", "Loss through wicked company", 19), ("ವಾತ ಸಂಬಂಧಿ ಸಮಸ್ಯೆ", "Wind (vata) disorders")),
+    "Mars": (("ಭೂಮಿ-ಪಶು ಲಾಭ, ಧೈರ್ಯ, ಬೆಂಕಿ, ಆಯುಧ ಅಥವಾ ವೈದ್ಯ ಸಂಬಂಧಿ ಕೆಲಸದಿಂದ ಧನ", "Gain of land and cattle, courage, income from fire, arms or medicine related work", 9),
+             ("ಸಹೋದರರೊಂದಿಗೆ ಕಲಹ, ಧನ ನಷ್ಟ, ಕೆಟ್ಟ ಸಹವಾಸ", "Quarrels with siblings, loss of wealth, poor company", 20),
+             ("ಪಿತ್ತ, ರಕ್ತ, ಜ್ವರ", "Bile, blood, fever")),
+    "Mercury": (("ಮಿತ್ರರು, ಸುಖ, ವಿದ್ವಾಂಸರಲ್ಲಿ ಕೀರ್ತಿ, ಹಿರಿಯರ ಅನುಗ್ರಹ, ವಾಕ್ಚಾತುರ್ಯ, ಸ್ಥಾನ ಏರಿಕೆ", "Friends, comfort, fame among scholars, elders' favour, eloquence, rising status", 10),
+                ("ಅತಿ ಚಿಂತನೆ ಮತ್ತು ಚಂಚಲತೆ", "Over-thinking and restlessness", 24), ("ಪಿತ್ತ, ವಾತ, ಕಫ", "Heat, wind and phlegm")),
+    "Jupiter": (("ಪುಣ್ಯಕಾರ್ಯ, ಸಂತಾನ, ರಾಜ ಗೌರವ, ವಾಹನ, ಬಂಧು-ಮಿತ್ರರ ಸಮಾಗಮ, ಇಷ್ಟಾರ್ಥ ಸಿದ್ಧಿ", "Meritorious acts, children, honour, vehicles, reunion with relatives and friends, wishes fulfilled", 11),
+                ("ಹಿರಿಯರಿಂದ ಅಗಲಿಕೆ", "Distance from elders", 22), ("ಕಿವಿ, ಕಫ", "Ears, phlegm")),
+    "Venus": (("ಭೋಗ-ಸುಖ, ವಾಹನ, ಆಭರಣ, ಧನ, ಶುಭಕಾರ್ಯ, ಪ್ರಯಾಣ, ಅಧಿಕಾರಿಗಳ ಉಡುಗೊರೆ", "Comforts, vehicles, ornaments, wealth, auspicious acts, journeys, gifts from authority", 12),
+              ("ಹಿರಿಯರ ಬಗ್ಗೆ ಆತಂಕ", "Anxiety about elders", 26), ("", "")),
+    "Saturn": (("ಸೇವಕರು, ಪಶು, ಜನಸಮೂಹದಿಂದ ಲಾಭ", "Gain through workers, cattle, public movement", 23),
+               ("ಸಂಗಾತಿ-ಮಕ್ಕಳಿಗೆ ತೊಂದರೆ, ಕೃಷಿ ನಷ್ಟ, ಕೆಟ್ಟ ಸಹವಾಸ, ಸೇವಕರ ಅಗಲಿಕೆ, ಹಠಾತ್ ನಷ್ಟ", "Strain on spouse and children, farm loss, bad company, helpers leaving, sudden loss", 13),
+               ("ವಾತ, ಕಫ", "Wind and phlegm")),
+    "Rahu": (("ಸಮೃದ್ಧಿ, ಕೀರ್ತಿ, ಇಷ್ಟಾರ್ಥ ಸಿದ್ಧಿ (ಶುಭ ಗ್ರಹ ಸಂಬಂಧ ಮತ್ತು 6-8-12ರ ಹೊರಗೆ)", "Prosperity, fame, wishes fulfilled (with benefic link, outside 6-8-12)", 15),
+             ("ಅಧಿಕಾರಿ-ಕಳ್ಳರಿಂದ ತೊಂದರೆ, ಅವಮಾನ, ಅಪವಾದ, ಸ್ಥಾನ ನಷ್ಟ, ವಿಫಲ ಪ್ರಯತ್ನ", "Trouble from authority or thieves, insult, scandal, loss of office, failed ventures", 14),
+             ("ತಲೆ, ಕಣ್ಣು", "Head, eyes")),
+    "Ketu": (("", "", 17), ("ವಿರೋಧಿಗಳು, ಗಾಯ, ಸುಳ್ಳು ಆರೋಪ, ಬೆಂಕಿ ಭಯ, ಸ್ಥಳಾಂತರ", "Opponents, wounds, false blame, fire risk, displacement", 17),
+             ("ಹಲ್ಲು, ಕಾಲು, ಕಫ", "Teeth, legs, phlegm")),
+}
+
+
+def _state(p, lons, lagna, rating):
+    """strong / weak / mixed, by Phaladeepika 20.14: own, exalted, friendly or good placement is strong;
+    enemy or debilitated sign, combustion or houses 6, 8, 12 is weak."""
+    sign = int(lons[p] // 30) % 12
+    house = (sign - lagna) % 12 + 1
+    if p in ("Rahu", "Ketu"):   # no dignity table for the nodes: use the overall strength rating and house
+        if house in (6, 8, 12):
+            return "weak"
+        return {"great": "strong", "good": "strong", "hard": "weak"}.get(rating, "mixed")
+    dig, _ = _dignity(p, sign, lons[p] % 30)
+    strong = dig in ("exalted", "own", "moolatrikona", "friend") or house in (1, 4, 5, 7, 9, 10, 11)
+    weak = dig in ("debilitated", "enemy") or house in (6, 8, 12)
+    if p in COMBUST and p != "Moon":
+        if abs((lons[p] - lons["Sun"] + 180) % 360 - 180) < COMBUST[p]:
+            weak = True
+    if strong and weak:
+        return "mixed"
+    if strong:
+        return "strong"
+    if weak:
+        return "weak"
+    return {"great": "strong", "good": "strong", "hard": "weak"}.get(rating, "mixed")
+
+
+def _one(p, lons, lagna, rating, kn):
+    i = 0 if kn else 1
+    st = _state(p, lons, lagna, rating)
+    best, care, areas, health = [], [], [], []
+    pl_s, pl_w, pl_h = PL[p]
+    if st in ("strong", "mixed") and pl_s[0]:
+        best.append({"t": pl_s[i], "src": "%s 19.%d" % (NAME[i], pl_s[2])})
+    if st in ("weak", "mixed"):
+        care.append({"t": pl_w[i], "src": "%s 19.%d" % (NAME[i], pl_w[2])})
+        if pl_h and pl_h[0]:
+            health.append(pl_h[i])
+    if p not in ("Rahu", "Ketu"):
+        owned = sorted({(s - lagna) % 12 + 1 for s in range(12) if LORD[s] == p})
+        for h in owned:
+            a = AREA[h][i]
+            if st in ("strong", "mixed"):
+                s = STRONG[h]
+                areas.append({"h": h, "area": a, "tone": "+", "t": s[i], "src": "%s 20.%d" % (NAME[i], s[2])})
+            if st in ("weak", "mixed"):
+                w = WEAK[h]
+                areas.append({"h": h, "area": a, "tone": "-", "t": w[i], "src": "%s 20.%d" % (NAME[i], w[2])})
+                if h in CARE_H:
+                    health.append(CARE_H[h][i])
+    return {"state": st, "best": best, "care": care, "areas": areas,
+            "health": list(dict.fromkeys(health))}
+
+
+def compute(lons, lagna, dasha_lords, lang="en"):
+    kn = lang == "kn"
+    out = {}
+    for p in PLANETS:
+        r = dasha_lords[p]["rating"]
+        out[p] = _one(p, lons, lagna, r, kn)
+    # Rahu and Ketu give the results of their sign lord as well (classical rule)
+    for n in ("Rahu", "Ketu"):
+        disp = LORD[int(lons[n] // 30) % 12]
+        d = out[disp]
+        out[n]["via"] = {"planet": KN[disp] if kn else disp, "areas": d["areas"], "state": d["state"]}
+    return out
