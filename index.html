@@ -159,7 +159,7 @@ details.ad>summary{font-weight:500;padding:6px 0}
  .pill,.slot,.koota{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .pr{border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card);overflow:hidden}.pr.ad{margin:6px 0;border-radius:10px;background:var(--surf)}.pr>summary{display:flex;gap:10px;padding:10px 12px;list-style:none;cursor:pointer}.pr>summary::-webkit-details-marker{display:none}.pr>summary{align-items:stretch!important}.pr .bar{width:6px;min-height:44px;align-self:stretch;border-radius:3px;flex:none}.pr .pm{flex:1;min-width:0}.pr.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--hl)}.pr.past{opacity:.9}.mk{margin-top:4px}.mk span{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin:2px 3px 0 0;color:#fff}.mk .good{background:#2e7d4f}.mk .mid{background:#c58a1d}.mk .bad{background:#b3261e}.mk .none{background:var(--soft);color:var(--mute)}.pr[open]>summary{border-bottom:1px dashed var(--line)}
-.dtl{margin:0 0 12px}.dtl>summary{cursor:pointer;font-weight:700;color:var(--brand);padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}.dchip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;vertical-align:middle;white-space:nowrap}.dchip.great{background:#1f6b43}.dchip.good{background:#2e7d4f}.dchip.mixed{background:#b9770e}.dchip.hard{background:#b3261e}
+.dvd{margin:14px 0 4px;padding:6px 10px;background:var(--soft);border-radius:8px;font-weight:700;color:var(--brand);font-size:13px}.dtl{margin:0 0 12px}.dtl>summary{cursor:pointer;font-weight:700;color:var(--brand);padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}.dchip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;vertical-align:middle;white-space:nowrap}.dchip.great{background:#1f6b43}.dchip.good{background:#2e7d4f}.dchip.mixed{background:#b9770e}.dchip.hard{background:#b3261e}
 .dn summary{flex-wrap:wrap;gap:2px 8px}.dn summary>b{margin-left:auto}.dn summary>span{white-space:nowrap}.dn.l1 summary>b,.dn.l2 summary>b{font-size:12.5px}
 .sec{display:none}.sec.on{display:block}
 .loading{text-align:center;padding:30px;color:var(--mute)}
@@ -612,11 +612,36 @@ function dpRow(kind,md,ad,s,e,open){
    <div style="font-size:13px;margin-top:3px">${info.fact}</div>
    ${ad&&(info.good.length||info.bad.length)?`<div style="font-size:13px;margin-top:3px">${info.good.length?`<span style="color:var(--ok);font-weight:700">${L('ಸಾಧ್ಯತೆ','Likely')}:</span> ${info.good.slice(0,4).join(', ')}<br>`:''}${info.bad.length?`<span style="color:var(--bad);font-weight:700">${L('ಎಚ್ಚರ','Care')}:</span> ${info.bad.slice(0,4).join(', ')}`:''}</div>`:`<div style="font-size:13px;font-weight:600">${info.verdict}</div>`}${dpMarks(info.marks)}</div></summary>${body}</details>`;
 }
+function eventsCard(j){
+  const D=j.dasha_periods,P=j.dasha_phala;if(!D||!D.events)return '';
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,nm=P.names,birth=pms(j.dasha.birth_dt),cap=birth+100*YMS,n=Date.now();
+  const per=[];
+  j.dasha.mahadasha.forEach(m=>{const i=DORD.findIndex(d=>d[0]===m.key);m.antardasha.forEach((x,k)=>{
+    const ad=DORD[(i+k)%9][0],s=Math.max(pdt(x.start),birth),e=pdt(x.end);if(e<=birth||s>=cap)return;
+    per.push({md:m.key,ad,s,e,v:D.pairs[m.key][ad],r:P.pairs[m.key][ad]})})});
+  const age=x=>Math.max(0,Math.round((x-birth)/YMS));
+  const line=p=>`<div class="kv" style="align-items:flex-start"><span><b>${nm[p.md]} – ${nm[p.ad]}</b>${p.s<=n&&n<p.e?' ⭐':''}<br><small class="mute">${fmtD(p.s,false)} – ${fmtD(p.e,false)} · ${L('ವಯಸ್ಸು','age')} ${age(p.s)}–${age(p.e)}</small></span><span class="dchip ${p.r.rating}">${p.r.label}</span></div>`;
+  const card=(label,tone)=>{
+    const key=tone==='g'?'good':'bad',ps=per.filter(p=>p.v[key].includes(label));if(!ps.length)return '';
+    const past=ps.filter(p=>p.e<=n),cur=ps.filter(p=>p.s<=n&&n<p.e),fut=ps.filter(p=>p.s>n);
+    const sec=(t,a)=>a.length?`<div style="margin:8px 0 2px"><b>${t}</b></div>${a.map(line).join('')}`:'';
+    return `<details class="dn l1"><summary><span><span class="pill ${tone==='g'?'f':'e'}">${tone==='g'?'＋':'－'}</span> ${label}</span><b>${past.length}${cur.length?'+1':''} / ${fut.length}</b></summary>
+      ${sec(L('ಆಗಿರಬಹುದಾದ ಅವಧಿಗಳು – ನಿಮ್ಮ ಜೀವನದೊಂದಿಗೆ ಹೋಲಿಸಿ','Past periods where this may have happened – compare with your life'),past)}
+      ${sec(L('ಈಗ ನಡೆಯುತ್ತಿರುವ ಅವಧಿ','Running now'),cur)}
+      ${sec(L('ಆಗಬಹುದಾದ ಮುಂದಿನ ಅವಧಿಗಳು','Upcoming periods where this may happen'),fut)}</details>`};
+  const g=D.events.good.map(l=>card(l,'g')).join(''),b=D.events.bad.map(l=>card(l,'b')).join('');
+  return `<div class="card"><h2>${L('ಜೀವನ ಘಟನೆಗಳ ಅವಧಿ','Life events by period')}</h2>
+   <div class="note">${L('ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ಅಧ್ಯಾಯ 52–60ರ ಷರತ್ತುಗಳು ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುವ ಭುಕ್ತಿಗಳು. ಪ್ರತಿ ಸಾಲಿನ ಬಲಭಾಗದ ಸಂಖ್ಯೆ: ಕಳೆದ / ಮುಂದಿನ ಅವಧಿಗಳ ಸಂಖ್ಯೆ. ಕಳೆದ ಅವಧಿಗಳನ್ನು ನಿಮ್ಮ ನಿಜ ಜೀವನದೊಂದಿಗೆ ಹೋಲಿಸಿ ಪರಿಶೀಲಿಸಿ. ಇವು ಸಾಧ್ಯತೆಗಳು; ದಿನಾಂಕ ಸಹಿತ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ.','Antardashas where the conditions of BPHS ch.52-60 hold in this chart. The number on the right of each row is past / upcoming periods. Compare the past ones with your real life to check them. These are possibilities, not dated predictions.')}</div>
+   <h3 style="margin:10px 0 4px;font-size:14px">${L('ಶುಭ ಫಲಗಳು','Favourable results')}</h3>${g||`<div class="mute">—</div>`}
+   <h3 style="margin:10px 0 4px;font-size:14px">${L('ಎಚ್ಚರ ಬೇಕಾದ ವಿಷಯಗಳು','Matters needing care')}</h3>${b||`<div class="mute">—</div>`}</div>`;
+}
 function dashaList(j){
   if(!j.dasha_phala||!j.dasha_reading||!j.dasha_periods)return '';SUMJ=j;
   const kn=lang==='kn',L=(a,b)=>kn?a:b,birth=pms(j.dasha.birth_dt),cap=birth+100*YMS,n=Date.now();
   const rows=j.dasha.mahadasha.map(m=>({key:m.key,s:pms(m.start_dt),e:pms(m.end_dt)})).filter(m=>m.s<cap)
-    .map(m=>dpRow('md',m.key,'',m.s,Math.min(m.e,cap),n>=m.s&&n<m.e)).join('');
+    .map((m,ix,arr)=>{const st=n>=m.e?'p':n>=m.s?'c':'f',pst=ix?(n>=arr[ix-1].e?'p':n>=arr[ix-1].s?'c':'f'):'';
+      const hd=st!==pst?`<div class="dvd">${st==='p'?L('ಕಳೆದ ದಶೆಗಳು – ನಡೆದದ್ದು (ಪರಿಶೀಲಿಸಿ)','Past dashas – what has run (verify)'):st==='c'?L('ಈಗ ನಡೆಯುತ್ತಿರುವ ದಶೆ','Running now'):L('ಮುಂದಿನ ದಶೆಗಳು – ಸಾಧ್ಯತೆಗಳು','Upcoming dashas – possibilities')}</div>`:'';
+      return hd+dpRow('md',m.key,'',m.s,Math.min(m.e,cap),n>=m.s&&n<m.e)}).join('');
   const html=rows;
   return `<div class="card"><h2>${L('ದಶಾ – ಭುಕ್ತಿ ಫಲ','Dasha and antardasha results')}</h2>
    <div class="note">${L('ಪ್ರತಿ ಸಾಲನ್ನು ಒತ್ತಿದರೆ ಅದರ ಒಳಗೆ ತೆರೆಯುತ್ತದೆ. ಬಣ್ಣ ಪಟ್ಟಿ: ','Tap any row to open it. Colour bar: ')}<span class="dchip great">${L('ಅತಿಶುಭ','Very favourable')}</span> <span class="dchip good">${L('ಶುಭ','Favourable')}</span> <span class="dchip mixed">${L('ಮಿಶ್ರ','Mixed')}</span> <span class="dchip hard">${L('ಅಶುಭ','Challenging')}</span><br>
@@ -852,7 +877,7 @@ function chartTabs(j){
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
   <div class="cp" id="cp-info">${report(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
-    <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
+    <div id="dv-vim">${eventsCard(j)}${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${avView(j.ashtakavarga)}</div>
   <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>
