@@ -13,8 +13,8 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Kannada","Noto Sans",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:72px}
 header{background:linear-gradient(120deg,#2b2760,#4a3b8c);color:#fff;box-shadow:0 2px 12px rgba(35,34,58,.25);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:5}
-header .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-header h1{font-size:18px;margin:0}
+header .row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0;white-space:nowrap}header select{min-width:0;max-width:100%;flex:1 1 auto;width:auto}
 select,input,button{font:inherit}
 select,input[type=date],input[type=time],input[type=number],input[type=text]{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surf);color:var(--ink);max-width:100%}
 header select{background:rgba(255,255,255,.16);color:#fff;border:0}header select option{color:#23223a}
@@ -27,7 +27,8 @@ main{padding:12px;max-width:760px;margin:auto}
 .hero .big{font-size:22px;font-weight:700}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .kv:last-child{border:0}
-.kv b{text-align:right;white-space:nowrap}
+.kv span{flex:0 0 auto;max-width:38%}.kv b{text-align:right;white-space:normal;overflow-wrap:anywhere;min-width:0}
+html,body{overflow-x:hidden;max-width:100%}.card{max-width:100%;overflow-wrap:anywhere}
 .mute{color:var(--mute);font-size:13px}
 .hero .mute{color:#ddd8f5}
 .pill{display:inline-block;font-size:12px;border-radius:99px;padding:2px 8px;background:var(--hl);color:#7a5a10;margin:2px 3px 0 0}
@@ -46,8 +47,8 @@ nav button.on{color:var(--brand);font-weight:700}
 .cell.t{outline:2px solid var(--accent)}
 .cell .tg{display:block;font-size:9.5px;line-height:1.15;color:var(--ok)}
 .cell .tg.a{color:var(--bad)}
-.seg{display:flex;gap:4px;margin:8px 0;background:var(--soft);padding:3px;border-radius:12px}
-.seg button{flex:1;border:0;background:transparent;color:var(--mute);padding:8px 2px;border-radius:9px;font-size:13px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;background:var(--soft);padding:3px;border-radius:12px}
+.seg button{flex:1 1 30%;border:0;background:transparent;color:var(--mute);padding:8px 2px;border-radius:9px;font-size:13px;font-weight:600}
 .seg button.on{background:var(--brand);color:var(--bg)}.seg.sm button{padding:6px 2px}
 .g-ok{color:var(--ok)}.g-bad{color:var(--bad)}.xs{overflow-x:auto}.tbl.av td,.tbl.av th{text-align:center;padding:5px 2px;font-size:12px}
 .tbl.av tr.sav td{border-top:2px solid var(--line)}.hi{color:#2e8b57}.lo{color:#c0392b}
@@ -106,7 +107,7 @@ details.ad>summary{font-weight:500;padding:6px 0}
 <header>
   <div class="row">
     <h1 id="title">ಪಂಚಾಂಗ · Panchanga</h1>
-    <div style="display:flex;gap:6px">
+    <div style="display:flex;gap:6px;flex:1 1 auto;min-width:0;justify-content:flex-end">
       <select id="city" aria-label="City"></select>
       <button class="lang" id="sysBtn" title="Calculation method">Ont</button>
       <button class="lang" id="langBtn">ಕನ್ನಡ</button>
