@@ -1,8 +1,8 @@
 """Surya Siddhanta (traditional, as used by Ontikoppal/Mysuru panchangas) Sun and Moon longitudes.
 
 Mean motions come from the Surya Siddhanta revolution counts. The Moon's mandochcha phase, epicycle and a few small
-offsets were fitted to 28 tithi and nakshatra end times printed in the Ontikoppal 2025-26 panchanga
-(Apr 2025 - Mar 2026): rms 3 min, worst 7 min. Yoga and karana come from the same model and are not yet checked
+offsets were fitted to 58 tithi and nakshatra end times printed in the Ontikoppal 2025-26 panchanga
+(Apr 2025 - Mar 2026): rms 3.7 min, worst 10 min. Yoga and karana come from the same model and are not yet checked
 against the book."""
 import math
 
@@ -12,7 +12,7 @@ KALI_JD = 588465.5          # Kali epoch (midnight, Ujjain)
 UJJAIN = 75.7633
 SUN_APO = 77 + 17 / 60
 # fitted to the Ontikoppal book
-MOON_APO_OFF, MOON_MEAN_OFF, MOON_EPI, MOON_EPI_VAR, SUN_OFF = 269.50484, 0.11591, 32.94394, 1.91017, 0.02342
+MOON_APO_OFF, MOON_MEAN_OFF, MOON_EPI, MOON_EPI_VAR, SUN_OFF = 269.68614, 0.12186, 32.26083, 1.16964, 0.01031
 
 
 def _ahar(jd_ut: float) -> float:

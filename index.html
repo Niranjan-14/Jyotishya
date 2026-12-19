@@ -155,6 +155,7 @@ const T={
   chartKey:"Chart key",asc:"Asc",
   place:"Birth place (any place in India)",placePh:"Type village, town or city…",pickPlace:"Please pick your birth place from the list",
   noPlace:"No place found – try another spelling, or enter latitude,longitude",searching:"Searching…",pd:"Pratyantardasha",now:"Running now",
+  amrita:"Amrita Kala",d_amrita:"Most auspicious window of the day, good for starting new work",
   sysOnt:"Ontikoppal (traditional)",sysMod:"Modern (Drik)",
   sysOntNote:"Tithi, nakshatra, yoga, karana and Varjyam follow the traditional Surya Siddhanta method used by Ontikoppal. Fitted to the 2025-26 book, typically within 5 minutes.",
   sysModNote:"Modern astronomical positions, as on Drik Panchang. Times can differ from printed Ontikoppal by 1 to 5 hours.",
@@ -197,6 +198,7 @@ const T={
   chartKey:"ಗ್ರಹ ಸಂಕೇತ",asc:"ಲ",
   place:"ಜನ್ಮ ಸ್ಥಳ (ಭಾರತದ ಯಾವುದೇ ಸ್ಥಳ)",placePh:"ಹಳ್ಳಿ, ಊರು ಅಥವಾ ನಗರ ಟೈಪ್ ಮಾಡಿ…",pickPlace:"ಪಟ್ಟಿಯಿಂದ ಜನ್ಮ ಸ್ಥಳ ಆರಿಸಿ",
   noPlace:"ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ – ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅಕ್ಷಾಂಶ,ರೇಖಾಂಶ ನೀಡಿ",searching:"ಹುಡುಕುತ್ತಿದೆ…",pd:"ಪ್ರತ್ಯಂತರ ದಶಾ",now:"ಈಗ ನಡೆಯುತ್ತಿದೆ",
+  amrita:"ಅಮೃತ ಕಾಲ",d_amrita:"ದಿನದ ಅತ್ಯಂತ ಶುಭ ಸಮಯ, ಹೊಸ ಕೆಲಸ ಆರಂಭಿಸಲು ಒಳ್ಳೆಯದು",
   sysOnt:"ಒಂಟಿಕೊಪ್ಪಲ್ (ಸಾಂಪ್ರದಾಯಿಕ)",sysMod:"ಆಧುನಿಕ (ದೃಕ್)",
   sysOntNote:"ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ, ವರ್ಜ್ಯ ಒಂಟಿಕೊಪ್ಪಲ್ ಬಳಸುವ ಸೂರ್ಯಸಿದ್ಧಾಂತ ಪದ್ಧತಿಯಲ್ಲಿವೆ. 2025-26 ಪಂಚಾಂಗಕ್ಕೆ ಹೊಂದಿಸಲಾಗಿದೆ, ಸಾಮಾನ್ಯವಾಗಿ 5 ನಿಮಿಷದೊಳಗೆ.",
   sysModNote:"ಆಧುನಿಕ ಖಗೋಳ ಲೆಕ್ಕ (ದೃಕ್ ಪಂಚಾಂಗದಂತೆ). ಮುದ್ರಿತ ಒಂಟಿಕೊಪ್ಪಲ್‌ಗಿಂತ 1–5 ಗಂಟೆ ವ್ಯತ್ಯಾಸ ಇರಬಹುದು.",
@@ -249,6 +251,7 @@ async function rToday(){
     const best=[],avoid=[];
     if(d.brahma_muhurta)best.push([t('brahma'),span(d.brahma_muhurta),t('d_brahma')]);
     if(d.abhijit_muhurta)best.push([t('abhijit'),span(d.abhijit_muhurta),t('d_abhijit')]);
+    (d.amrita_kala||[]).forEach(v=>best.push([t('amrita'),v.start+' – '+v.end,t('d_amrita')]));
     ch.filter(x=>x.kind==='good').forEach(x=>best.push([t(x.name),x.start+' – '+x.end,t('d_'+x.name)]));
     best.sort((p,q)=>p[1]<q[1]?-1:1);
     avoid.push([t('rahu'),span(d.rahu_kala),t('d_rahu')],[t('yama'),span(d.yamaganda),t('d_yama')],[t('gulika'),span(d.gulika),t('d_gulika')]);

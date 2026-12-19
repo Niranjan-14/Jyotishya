@@ -21,7 +21,7 @@ def _iso(dt: datetime) -> str:
     return dt.isoformat(timespec="seconds")
 
 
-VARJYA_GHATI = [50, 24, 30, 40, 14, 11, 30, 20, 32, 30, 20, 18, 22, 20, 14, 14, 10, 14, 20, 24,
+VARJYA_GHATI = [50, 24, 30, 40, 14, 11, 30, 20, 32, 30, 20, 18, 22, 20, 14, 14, 10, 14, 56, 24,
                 20, 10, 10, 18, 16, 24, 30]
 
 # Amrita ghati: start of the auspicious 4-ghati window, in 60ths of the nakshatra's own duration
