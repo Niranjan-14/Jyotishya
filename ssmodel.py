@@ -5,6 +5,13 @@ offsets were fitted to 58 tithi and nakshatra end times printed in the Ontikoppa
 (Apr 2025 - Mar 2026): rms 3.7 min, worst 10 min. Yoga and karana come from the same model and are not yet checked
 against the book."""
 import math
+from datetime import date
+
+COVER_START, COVER_END = date(2024, 4, 1), date(2027, 3, 31)   # fitted to Apr 2025 - Mar 2026; drift stays about 1 deg within a year either side
+
+
+def covers(*days) -> bool:
+    return all(COVER_START <= d <= COVER_END for d in days)
 
 D_MAHAYUGA = 1577917828.0
 REV_SUN, REV_MOON, REV_MOON_APO = 4320000, 57753336, 488203

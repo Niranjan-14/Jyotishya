@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import astro as A
+import ssmodel
 import ashtaka, bala, cal, chart, gunagrid, match, matchreport, panchang, ref, report
 import names as N
 from cities import CITIES
@@ -66,8 +67,12 @@ def geocode(q: str = Query(..., min_length=2, max_length=80), lang: str = "en"):
         raise HTTPException(502, f"geocoder unavailable: {e}")
 
 
-def _sys(s: str) -> str:
-    return "modern" if s == "modern" else "ontikoppal"
+def _sys(s: str, *days) -> str:
+    """Ontikoppal (Surya Siddhanta) is fitted to the 2025-26 book, so it is only used for dates near that period;
+    everywhere else the true (Drik) positions are used, which agree with other apps."""
+    if s == "modern" or (days and not ssmodel.covers(*days)):
+        return "modern"
+    return "ontikoppal"
 
 
 @app.get("/api/panchang")
@@ -76,8 +81,10 @@ def get_panchang(date_: Optional[date] = Query(None, alias="date"), city: Option
                  lang: str = "en", sunrise_centre: bool = False, system: str = "ontikoppal"):
     la, lo, tzn = place(city, lat, lon, tz)
     d = date_ or datetime.now(ZoneInfo(tzn)).date()
-    return panchang.compute(d, la, lo, tzn, lang_of(lang), center_disc=sunrise_centre,
-                            system="modern" if system == "modern" else "ontikoppal")
+    sy = _sys(system, d)
+    out = panchang.compute(d, la, lo, tzn, lang_of(lang), center_disc=sunrise_centre, system=sy)
+    out["system_requested"] = _sys(system)
+    return out
 
 
 @app.get("/api/calendar")
@@ -85,7 +92,7 @@ def get_calendar(year: int = Query(..., ge=1900, le=2100), month: int = Query(..
                  city: Optional[str] = None, lat: Optional[float] = None, lon: Optional[float] = None,
                  tz: Optional[str] = None, lang: str = "en", system: str = "ontikoppal"):
     la, lo, tzn = place(city, lat, lon, tz)
-    return {"year": year, "month": month, "days": cal.month_calendar(year, month, la, lo, tzn, lang_of(lang), _sys(system))}
+    return {"year": year, "month": month, "days": cal.month_calendar(year, month, la, lo, tzn, lang_of(lang), _sys(system, date(year, month, 1), (date(year, month, 28) + timedelta(days=8)).replace(day=1) - timedelta(days=1)))}
 
 
 @app.get("/api/info")
@@ -109,7 +116,7 @@ def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
     if end < start or (end - start).days > 180:
         raise HTTPException(400, "range must be 0-180 days")
     la, lo, tzn = place(city, lat, lon, tz)
-    return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang), _sys(system))
+    return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang), _sys(system, start, end))
 
 
 class Birth(BaseModel):
@@ -139,9 +146,11 @@ class ChartReq(Birth):
 @app.post("/api/chart")
 def post_chart(r: ChartReq):
     dt, la, lo = birth_dt(r)
-    sy = _sys(r.system)
+    sy = _sys(r.system, r.date)
+    sysreq = _sys(r.system)
     c = chart.birth_chart(dt, la, lo, lang_of(r.lang), sy)
     c["system"] = sy
+    c["system_requested"] = sysreq
     c["report"] = report.build(dt, c, lang_of(r.lang), system=sy)
     c["report"]["navamsa_lagna"] = N.pick(N.RASI_EN, N.RASI_KN, chart.navamsa_rasi(A.ascendant(A.to_jd(dt), la, lo)), lang_of(r.lang))
     lons, lag = c["_lons"], c["_lagna"]
@@ -175,7 +184,7 @@ def person_moon(p: Person, system: str = "ontikoppal"):
     """Return (moon_lon, manglik_or_None)."""
     if p.birth:
         dt, la, lo = birth_dt(p.birth)
-        c = chart.birth_chart(dt, la, lo, "en", system)
+        c = chart.birth_chart(dt, la, lo, "en", _sys(system, p.birth.date))
         return c["moon"]["longitude"], c["manglik"]
     if p.nakshatra and p.pada and 1 <= p.nakshatra <= 27 and 1 <= p.pada <= 4:
         return match.moon_from_nakshatra(p.nakshatra, p.pada), None
@@ -206,6 +215,7 @@ def post_match(r: MatchReq):
     else:
         out["manglik"] = None
         out["manglik_note"] = ("ಕುಜ ದೋಷಕ್ಕೆ ಇಬ್ಬರ ಜನ್ಮ ದಿನಾಂಕ, ಸಮಯ, ಸ್ಥಳ ಬೇಕು." if kn else "Manglik needs full birth details (date, time, place) for both.")
+    out["fallback"] = any(p.birth and _sys(r.system, p.birth.date) != _sys(r.system) for p in (r.bride, r.groom))
     out["full"] = matchreport.build(bm, gm, lang_of(r.lang), mline)
     out["bride_name"], out["groom_name"] = r.bride.name or "", r.groom.name or ""
     out["disclaimer"] = ("ಗುಣಮೇಲನ ಒಂದು ಸಾಂಪ್ರದಾಯಿಕ ಮಾರ್ಗದರ್ಶನ; ಅಂತಿಮ ತೀರ್ಮಾನವಲ್ಲ. ಅರ್ಹ ಜ್ಯೋತಿಷಿ/ಪುರೋಹಿತರೊಂದಿಗೆ ದೃಢಪಡಿಸಿಕೊಳ್ಳಿ."
