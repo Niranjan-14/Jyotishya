@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import astro as A
-import ashtaka, bala, cal, chart, gunagrid, match, panchang, ref, report
+import ashtaka, bala, cal, chart, gunagrid, match, matchreport, panchang, ref, report
 import names as N
 from cities import CITIES
 
@@ -156,6 +156,7 @@ def post_chart(r: ChartReq):
 
 
 class Person(BaseModel):
+    name: Optional[str] = None
     # either janma nakshatra (1-27) + pada (1-4) ...
     nakshatra: Optional[int] = None
     pada: Optional[int] = None
@@ -189,18 +190,26 @@ def post_match(r: MatchReq):
     out = {"ashtakoota": match.ashtakoota(bm, gm), "dashakoota": match.dashakoota(bm, gm),
            "book_guna": gunagrid.lookup(bm, gm, lang_of(r.lang)),
            "same_star": ref.same_star_rules(bm, gm, lang_of(r.lang))}
+    kn = lang_of(r.lang) == "kn"
+    mline = None
     if bmang is not None and gmang is not None:
+        bal = bmang["net_present"] == gmang["net_present"]
+        yn = (lambda v: "ಇದೆ" if v else "ಇಲ್ಲ") if kn else (lambda v: "present" if v else "absent")
+        mline = (f"ಕುಜ ದೋಷ: ವಧುವಿಗೆ {yn(bmang['net_present'])}, ವರನಿಗೆ {yn(gmang['net_present'])}: " + ("ಸಮತೋಲನ." if bal else "ಅಸಮತೋಲನ; ಪುರೋಹಿತರಿಂದ ಪರಿಹಾರ ವಿಚಾರಿಸಿ.")) if kn else \
+                f"Kuja dosha: bride {yn(bmang['net_present'])}, groom {yn(gmang['net_present'])}: " + ("balanced." if bal else "not balanced; ask a purohit about remedies.")
         out["manglik"] = {
-            "bride": bmang, "groom": gmang,
-            "balanced": bmang["net_present"] == gmang["net_present"],
-            "note": "Kuja dosha is counted from Lagna (also Moon, Venus shown). Both having it, or neither, "
-                    "is traditionally considered balanced; confirm cancellations with a qualified astrologer.",
+            "bride": bmang, "groom": gmang, "balanced": bal,
+            "note": ("ಕುಜ ದೋಷವನ್ನು ಲಗ್ನದಿಂದ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ (ಚಂದ್ರ, ಶುಕ್ರನಿಂದಲೂ ತೋರಿಸಲಾಗಿದೆ). ಇಬ್ಬರಿಗೂ ಇದ್ದರೆ ಅಥವಾ ಇಬ್ಬರಿಗೂ ಇಲ್ಲದಿದ್ದರೆ ಸಮತೋಲನ ಎಂದು ಪರಿಗಣಿಸುತ್ತಾರೆ; ಪರಿಹಾರವನ್ನು ಪುರೋಹಿತರಿಂದ ದೃಢಪಡಿಸಿಕೊಳ್ಳಿ."
+                     if kn else "Kuja dosha is counted from Lagna (also Moon, Venus shown). Both having it, or neither, "
+                     "is traditionally considered balanced; confirm cancellations with a qualified astrologer."),
         }
     else:
         out["manglik"] = None
-        out["manglik_note"] = "Manglik needs full birth details (date, time, place) for both."
-    out["disclaimer"] = ("Matching is a traditional aid, not a verdict on a relationship. "
-                         "Confirm with a qualified astrologer/purohit.")
+        out["manglik_note"] = ("ಕುಜ ದೋಷಕ್ಕೆ ಇಬ್ಬರ ಜನ್ಮ ದಿನಾಂಕ, ಸಮಯ, ಸ್ಥಳ ಬೇಕು." if kn else "Manglik needs full birth details (date, time, place) for both.")
+    out["full"] = matchreport.build(bm, gm, lang_of(r.lang), mline)
+    out["bride_name"], out["groom_name"] = r.bride.name or "", r.groom.name or ""
+    out["disclaimer"] = ("ಗುಣಮೇಲನ ಒಂದು ಸಾಂಪ್ರದಾಯಿಕ ಮಾರ್ಗದರ್ಶನ; ಅಂತಿಮ ತೀರ್ಮಾನವಲ್ಲ. ಅರ್ಹ ಜ್ಯೋತಿಷಿ/ಪುರೋಹಿತರೊಂದಿಗೆ ದೃಢಪಡಿಸಿಕೊಳ್ಳಿ."
+                         if kn else "Matching is a traditional aid, not a verdict on a relationship. Confirm with a qualified astrologer/purohit.")
     return out
 
 

@@ -107,6 +107,27 @@ details.ad>summary{font-weight:500;padding:6px 0}
 .slot.f .nm{color:var(--ok)}.slot.e .nm{color:var(--bad)}
 .slot .ds{display:block;font-size:14px;color:var(--mute);margin-top:3px;line-height:1.4}
 .slot .tm{font-size:19px;font-weight:700;white-space:nowrap;padding-right:12px;color:var(--ink);text-align:right}
+
+.printhead{display:none}
+.mf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:15px}.mf small{opacity:.75}
+.pt{padding:3px 0;font-size:15px;line-height:1.5}
+.score small{font-size:16px;font-weight:600;color:var(--mute)}
+.koota{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surf)}
+.koota.full{border-left-color:var(--ok)}.koota.zero{border-left-color:var(--bad)}.koota.part,.koota.cancelled{border-left-color:var(--accent)}
+.kh{display:flex;justify-content:space-between;align-items:center;gap:8px}.kh .nm{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--brand)}
+.sc2{font-size:16px;white-space:nowrap}.mean{font-size:14px;color:var(--mute);margin:4px 0 8px}
+.vals{margin:6px 0}.vals small{color:var(--mute)}.koota .res{margin-top:6px;font-size:15.5px;line-height:1.5}
+@media print{
+ @page{size:A4;margin:12mm}
+ header,nav,.noprint,.dnav,#pdfBtn{display:none!important}
+ body{padding:0!important;background:#fff!important;color:#000;font-size:12.5px}
+ main{max-width:none;padding:0}
+ .card,.koota,.slot{box-shadow:none!important;break-inside:avoid;background:#fff!important}
+ .hero{background:#fff!important;color:#000!important;border:2px solid #7a1f2b!important}.hero .big,.hero .mute,.hero .mf{color:#000!important}
+ .printhead{display:flex;justify-content:space-between;border-bottom:2px solid #7a1f2b;padding-bottom:4px;margin-bottom:8px;color:#7a1f2b;font-size:14px}
+ .bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pill,.slot,.koota{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .sec{display:none}.sec.on{display:block}
 .loading{text-align:center;padding:30px;color:var(--mute)}
 </style>
@@ -464,6 +485,7 @@ function personForm(id,title){
   const opts=(lang==='kn'?NAKS_KN:NAKS_EN).map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('');
   const cityOpts=cities.map(c=>`<option ${c.name===city?'selected':''}>${c.name}</option>`).join('');
   return `<div class="card"><h2>${title}</h2>
+   <label>${lang==='kn'?'ಹೆಸರು (ಐಚ್ಛಿಕ)':'Name (optional)'}</label><input type="text" id="${id}-name" maxlength="60" placeholder="${lang==='kn'?'ಉದಾ: ಸೀತಾ':'e.g. Sita'}">
    <div class="tabs"><button type="button" class="on" data-m="star" data-p="${id}">${t('byStar')}</button><button type="button" data-m="birth" data-p="${id}">${t('byBirth')}</button></div>
    <div id="${id}-star" class="two"><div><label>${t('star')}</label><select id="${id}-nak">${opts}</select></div>
      <div><label>${t('pada')}</label><select id="${id}-pada"><option>1</option><option>2</option><option>3</option><option>4</option></select></div></div>
@@ -472,9 +494,9 @@ function personForm(id,title){
      ${placeField(id)}</div></div>`;
 }
 function readPerson(id){
-  const mode=document.querySelector(`[data-p="${id}"].on`).dataset.m;
-  if(mode==='star')return{nakshatra:+$('#'+id+'-nak').value,pada:+$('#'+id+'-pada').value};
-  return{birth:{date:$('#'+id+'-d').value,time:$('#'+id+'-t').value,...readPlace(id)}};
+  const mode=document.querySelector(`[data-p="${id}"].on`).dataset.m,name=($('#'+id+'-name').value||'').trim();
+  if(mode==='star')return{name,nakshatra:+$('#'+id+'-nak').value,pada:+$('#'+id+'-pada').value};
+  return{name,birth:{date:$('#'+id+'-d').value,time:$('#'+id+'-t').value,...readPlace(id)}};
 }
 function wirePerson(id){
   wirePlace(id);
@@ -486,31 +508,56 @@ function wirePerson(id){
 }
 
 /* ---------------- Match ---------------- */
+function matchView(j){
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,f=j.full,bg=j.book_guna,m=j.manglik;
+  const bn=j.bride_name||L('ವಧು','Bride'),gn=j.groom_name||L('ವರ','Groom');
+  const gcol={good:'ok',mid:'accent',bad:'bad'}[f.summary.grade];
+  const stat={full:['f',L('ಪೂರ್ಣ','Full')],part:['',L('ಭಾಗಶಃ','Partial')],zero:['e',L('ಇಲ್ಲ','Zero')],cancelled:['',L('ಪರಿಹಾರ','Cancelled')]};
+  const dst={none:['f',L('ಇಲ್ಲ','None')],cancelled:['',L('ಪರಿಹಾರ','Cancelled')],present:['e',L('ಇದೆ','Present')]};
+  const today=new Date().toLocaleDateString(kn?'kn-IN':'en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const head=`<div class="printhead"><b>${L('ಜ್ಯೋತಿಷ್ಯ · ಗುಣಮೇಲನ ವರದಿ','Jyotishya · Kundali Milan report')}</b><span>${today}</span></div>
+   <div class="card hero"><div class="mute">${L('ಗುಣಮೇಲನ ವರದಿ','Kundali Milan report')}</div>
+     <div class="big">${bn} <span style="opacity:.7">&amp;</span> ${gn}</div>
+     <div class="mf"><div><small>${L('ವಧು','Bride')}</small><br>${f.bride_head}</div><div><small>${L('ವರ','Groom')}</small><br>${f.groom_head}</div></div></div>
+   <div class="card" style="border-left:6px solid var(--${gcol})"><h2>${L('ಒಟ್ಟು ಫಲಿತಾಂಶ','Overall result')}</h2>
+     <div class="two" style="text-align:center"><div><div class="score">${f.total}<small> / 36</small></div><div class="mute">${L('ಅಷ್ಟಕೂಟ','Ashtakoota')}</div></div>
+       <div><div class="score">${f.matched}<small> / 10</small></div><div class="mute">${L('ದಶಕೂಟ','Dashakoota')}</div></div></div>
+     <p style="font-size:17px;font-weight:700;margin:10px 0 6px;color:var(--${gcol})">${f.summary.text}</p>
+     ${f.summary.lines.map(x=>`<div class="pt">• ${x}</div>`).join('')}</div>`;
+  const prof=`<div class="card"><h2>${L('ವಧು–ವರರ ವಿವರ','Bride and groom details')}</h2><table class="tbl"><tr><th></th><th>${bn}</th><th>${gn}</th></tr>
+    ${f.profile.map(r=>`<tr><td><b>${r.label}</b></td><td>${r.bride}</td><td>${r.groom}</td></tr>`).join('')}</table></div>`;
+  const ash=`<div class="card"><h2>${L('ಅಷ್ಟಕೂಟ ವಿವರ (36 ಗುಣ)','Ashtakoota in detail (36 points)')}</h2><div class="note">${L('ಪ್ರತಿ ಕೂಟ ಏನನ್ನು ಸೂಚಿಸುತ್ತದೆ, ಇಬ್ಬರ ವಿವರ, ಗುಣ ಮತ್ತು ಫಲ.','What each koota stands for, both partners\' values, points and result.')}</div>`+
+    f.ashtakoota.map((k,i)=>`<div class="koota ${k.band}"><div class="kh"><span class="nm">${i+1}. ${k.name}</span><span class="sc2"><b>${k.score}</b> / ${k.max}</span></div>
+      <div class="bar"><i style="width:${k.score/k.max*100}%;background:var(--${k.band==='zero'?'bad':k.band==='part'?'accent':'ok'})"></i></div>
+      <div class="mean">${k.meaning}</div>
+      <div class="two vals"><div><small>${bn}</small><br><b>${k.bride}</b></div><div><small>${gn}</small><br><b>${k.groom}</b></div></div>
+      ${k.extra?`<div class="mute">${k.extra}</div>`:''}<div class="res">${k.result}</div></div>`).join('')+`</div>`;
+  const dos=`<div class="card"><h2>${L('ದೋಷ ಪರಿಶೀಲನೆ ಮತ್ತು ಪರಿಹಾರ','Dosha check and cancellations')}</h2>
+    ${f.doshas.map(x=>`<div class="kv" style="flex-direction:column;gap:2px"><span><b>${x.name}</b> <span class="pill ${dst[x.status][0]}">${dst[x.status][1]}</span></span><span class="mute" style="max-width:none">${x.text}</span></div>`).join('')}</div>`;
+  const dash=`<div class="card"><h2>${L('ದಶಕೂಟ (ದಕ್ಷಿಣ ಭಾರತ ಪೊರುತ್ತಂ) ವಿವರ','Dashakoota (South Indian poruthams) in detail')}</h2>
+    ${f.dashakoota.map(x=>`<div class="slot ${x.ok?'f':'e'}" style="display:block"><div class="kh"><span class="nm" style="font-size:16px">${x.name}${x.critical?' ★':''}</span><span class="pill ${x.ok?'f':'e'}">${x.ok?L('ಹೊಂದಿದೆ','Matches'):L('ಹೊಂದಿಲ್ಲ','No match')}</span></div>
+      <span class="ds">${x.meaning}</span><span class="ds" style="color:var(--ink)">${x.text}</span></div>`).join('')}<div class="note">★ ${L('ರಜ್ಜು ಮತ್ತು ವೇಧ ಶಾಸ್ತ್ರದಲ್ಲಿ ಅತ್ಯಂತ ಮುಖ್ಯ.','Rajju and Vedha matter most in the texts.')}</div></div>`;
+  const book=`<div class="card" style="text-align:center;border:2px solid var(--${bg.ok?'ok':'bad'})"><div class="mute">${t('bookG')}</div><div class="score">${bg.score} / 36</div><b>${bg.verdict}</b>
+    <div class="mute">${bg.bride_slot.join(' / ')} ✕ ${bg.groom_slot.join(' / ')}</div><div class="note">${t('bookGn')}</div></div>`;
+  const same=j.same_star.length?`<div class="card"><h2>${t('sameS')}</h2>${j.same_star.map(x=>`<div class="kv"><span class="pill ${x.ok?'f':'e'}">${x.ok?'✓':'✗'}</span><b style="text-align:right">${x.text}</b></div>`).join('')}<div class="note">${t('sameSN')}</div></div>`:'';
+  let mg='';
+  if(m){const pr=x=>`${x.net_present?t('yes'):t('no')} <span class="mute">(${t('mars')} ${x.mars_house_from_lagna}; ${x.lagna_percent}%)</span>${x.parihara.length?'<br><small>'+t('cancel')+': '+x.parihara.map(p=>kn?p.text_kn:p.text).join('; ')+'</small>':''}`;
+    mg=`<div class="card"><h2>${t('manglik')}</h2>${kv(bn,pr(m.bride))}${kv(gn,pr(m.groom))}${kv(t('verdict'),m.balanced?t('balanced'):t('unbalanced'))}<div class="note">${m.note}</div></div>`}
+  else if(j.manglik_note)mg=`<div class="card"><h2>${t('manglik')}</h2><div class="note">${j.manglik_note}</div></div>`;
+  return head+prof+ash+dos+dash+book+same+mg+`<div class="note">${j.disclaimer}</div>
+    <button class="btn noprint" id="pdfBtn">${L('PDF ಆಗಿ ಉಳಿಸಿ / ಹಂಚಿ','Save / share as PDF')}</button><div class="note noprint">${L('ತೆರೆಯುವ ಮುದ್ರಣ ಪರದೆಯಲ್ಲಿ “PDF ಆಗಿ ಉಳಿಸಿ” ಆರಿಸಿ.','On the print screen that opens, choose “Save as PDF”.')}</div>`;
+}
+
 function rMatch(){
   const el=$('#s-match');
-  el.innerHTML=personForm('br','👰 '+t('bride'))+personForm('gr','🤵 '+t('groom'))+`<button class="btn" id="go">${t('calc')}</button><div id="res"></div>`;
+  el.innerHTML=`<div class="noprint">`+personForm('br',t('bride'))+personForm('gr',t('groom'))+`<button class="btn" id="go">${t('calc')}</button></div><div id="res"></div>`;
   wirePerson('br');wirePerson('gr');
   $('#go').onclick=async()=>{
     const res=$('#res');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
     try{
       const j=await post('/api/match',{bride:readPerson('br'),groom:readPerson('gr'),lang,system:sysm});
-      const a=j.ashtakoota,d=j.dashakoota,bg=j.book_guna,kn=lang==='kn';
-      const rows=a.kootas.map(k=>`<tr><td>${kn?k.name_kn:k.name_en}<div class="mute">${k.detail}</div></td><td><b>${k.score}</b> / ${k.max}<div class="bar"><i style="width:${k.score/k.max*100}%"></i></div></td></tr>`).join('');
-      const drows=d.poruthams.map(p=>`<tr><td>${kn?p.name_kn:p.name_en}<div class="mute">${p.detail}</div></td><td><span class="pill ${p.ok?'f':'e'}">${p.ok?'✓':'✗'}</span></td></tr>`).join('');
-      let mg='';
-      if(j.manglik){const m=j.manglik;mg=`<div class="card"><h2>${t('manglik')}</h2>
-        ${kv(t('bride'),`${m.bride.net_present?t('yes'):t('no')} <span class="mute">(${t('mars')} ${m.bride.mars_house_from_lagna}; ${m.bride.lagna_percent}%)</span>${m.bride.parihara.length?'<br><small>'+t('cancel')+': '+m.bride.parihara.map(p=>lang==='kn'?p.text_kn:p.text).join('; ')+'</small>':''}`)}
-        ${kv(t('groom'),`${m.groom.net_present?t('yes'):t('no')} <span class="mute">(${t('mars')} ${m.groom.mars_house_from_lagna}; ${m.groom.lagna_percent}%)</span>${m.groom.parihara.length?'<br><small>'+t('cancel')+': '+m.groom.parihara.map(p=>lang==='kn'?p.text_kn:p.text).join('; ')+'</small>':''}`)}
-        ${kv(t('verdict'),m.balanced?t('balanced'):t('unbalanced'))}<div class="note">${m.note}</div></div>`}
-      res.innerHTML=`<div class="card" style="text-align:center;border:2px solid var(--${bg.ok?'ok':'bad'})"><div class="mute">${t('bookG')}</div><div class="score">${bg.score} / 36</div><b>${bg.verdict}</b>
-        <div class="mute">${bg.bride_slot.join(' / ')} ✕ ${bg.groom_slot.join(' / ')}</div><div class="note">${t('bookGn')}</div></div>
-        <div class="card" style="text-align:center"><div class="mute">${t('ashta')}</div><div class="score">${a.total} / 36</div><b>${a.verdict}</b>
-        <div class="mute">${a.bride.nakshatra} (${a.bride.rasi}) ✕ ${a.groom.nakshatra} (${a.groom.rasi})</div></div>
-        <div class="card"><h2>${t('ashta')}</h2><table class="tbl">${rows}</table>${a.notes.map(n=>`<div class="note">• ${n}</div>`).join('')}</div>
-        <div class="card"><h2>${t('dasha')} — ${d.matched}/10 ${t('matched')}</h2><div style="margin-bottom:6px"><b>${d.verdict}</b></div><table class="tbl">${drows}</table>
-          <div class="note">Baseline rules (Karnataka/Tamil usage varies by panchanga). Verify against your preferred reference.</div></div>
-        ${j.same_star.length?`<div class="card"><h2>${t('sameS')}</h2>${j.same_star.map(x=>`<div class="kv"><span class="pill ${x.ok?'f':'e'}">${x.ok?'✓':'✗'}</span><b style="text-align:right">${x.text}</b></div>`).join('')}<div class="note">${t('sameSN')}</div></div>`:''}
-        ${mg}<div class="note">${j.disclaimer}</div>`;
+      res.innerHTML=matchView(j);
+      const pb=$('#pdfBtn');if(pb)pb.onclick=()=>window.print();
     }catch(e){res.innerHTML=err(e)}
   };
 }

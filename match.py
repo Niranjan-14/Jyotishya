@@ -236,8 +236,8 @@ def dashakoota(bride_moon: float, groom_moon: float):
     add("gana", "Gana Porutham", "ಗಣ", (gb, gg) in {(0, 0), (1, 1), (2, 2), (0, 1), (1, 0)},
         f"{GANA_NAME[gb]} / {GANA_NAME[gg]}")
     add("mahendra", "Mahendra Porutham", "ಮಹೇಂದ್ರ", c in (4, 7, 10, 13, 16, 19, 22, 25), f"Count {c}")
-    add("stree_deergha", "Stree Deergha Porutham", "ಸ್ತ್ರೀ ದೀರ್ಘ", c > 7,
-        f"Count {c} ({'strong, above 13' if c > 13 else 'acceptable, above 7' if c > 7 else 'below 7'})")
+    add("stree_deergha", "Stree Deergha Porutham", "ಸ್ತ್ರೀ ದೀರ್ಘ", c >= 9,
+        f"Count {c} ({'good, above 18' if c > 18 else 'medium, 9 to 18' if c >= 9 else 'poor, below 9'})")
     yb, yg = NAK_YONI[b["nak"]], NAK_YONI[g["nak"]]
     enemy = (yb, yg) in ENEMY_YONI or (yg, yb) in ENEMY_YONI
     add("yoni", "Yoni Porutham", "ಯೋನಿ", not enemy,
