@@ -780,12 +780,12 @@ function matchView(j){
    ${f.dashakoota.map(x=>`<tr><td class="k">${x.name}${x.critical?' ★':''}<div class="pd-note">${x.meaning}</div></td><td style="width:24mm">${pdPill(x.ok,L('ಹೊಂದಿದೆ','Matches'),L('ಹೊಂದಿಲ್ಲ','No match'))}</td><td>${x.text}</td></tr>`).join('')}</table>
    <div class="pd-note">★ ${L('ರಜ್ಜು ಮತ್ತು ವೇಧ ಶಾಸ್ತ್ರದಲ್ಲಿ ಅತ್ಯಂತ ಮುಖ್ಯ.','Rajju and Vedha matter most in the texts.')}</div>
    ${m?`<h3>${t('manglik')}</h3><table class="pd-t"><tr><th></th><th>${L('ದೋಷ','Dosha')}</th><th>${L('ಕುಜ ಸ್ಥಾನ','Mars')}</th><th>${L('ಪರಿಹಾರ','Cancellation')}</th></tr>${mgp}</table><div class="pd-line"><b>${t('verdict')}:</b> ${m.balanced?t('balanced'):t('unbalanced')}</div><div class="pd-note">${m.note}</div>`:''}
-   ${j.same_star.length?`<h3>${t('sameS')}</h3>${j.same_star.map(x=>`<div class="pd-line">${x.ok?'✓':'✗'} ${x.text}</div>`).join('')}`:''}
-   <h3>${L('ಹೋಲಿಕೆಗೆ: ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟ ಲೆಕ್ಕ','For comparison: standard Ashtakoota')}</h3>
-   <table class="pd-t"><tr><th>${L('ಕೂಟ','Koota')}</th><th>${bn}</th><th>${gn}</th><th style="width:16mm">${L('ಗುಣ','Points')}</th><th>${L('ಫಲ','Result')}</th></tr>
-   ${f.ashtakoota.map((k,i)=>`<tr><td class="k">${i+1}. ${k.name}</td><td>${k.bride}</td><td>${k.groom}</td><td style="white-space:nowrap"><b>${k.score}</b> / ${k.max}</td><td class="pd-sm">${k.result}</td></tr>`).join('')}
-   <tr class="pd-tot"><td colspan="3">${L('ಒಟ್ಟು','Total')}: ${f.ashtakoota.map(k=>k.score).join(' + ')}</td><td colspan="2"><b>${f.total} / 36</b></td></tr></table>
-   <div class="pd-note">${L('ಇದು ಇತರ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಕಾಣುವ ಬೇರೆ ವಿಧಾನ; ಪಂಚಾಂಗದ ಗುಣ ಸಂಖ್ಯೆಗೆ ಸಮನಲ್ಲ.','This is the method other apps use; it is not equal to the panchanga guna number.')}</div>
+   ${j.same_star.length?`<h3>${t('sameS')}</h3>${j.same_star.map(x=>`<div class="pd-line">${x.ok===null?'•':x.ok?'✓':'✗'} ${x.text}</div>`).join('')}`:''}
+   <h3>${L('ಕೂಟವಾರು ಗುಣ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ)','Guna by koota (Ghatitartha Chandrika)')}</h3>
+   <table class="pd-t"><tr><th>${L('ಕೂಟ','Koota')}</th><th style="width:24mm">${L('ಗುಣ','Points')}</th></tr>
+   ${lb.kootas.map(k=>`<tr><td class="k">${k.name}</td><td style="white-space:nowrap">${k.points!==null?`<b>${k.points}</b> / ${k.max}`:(k.mark?'<b>+</b>':'—')}</td></tr>`).join('')}
+   <tr class="pd-tot"><td>${L('ಒಟ್ಟು','Total')}: ${lb.kootas.filter(k=>k.points!==null).map(k=>k.points).join(' + ')}</td><td><b>${lb.sum} / 36</b></td></tr></table>
+   ${lb.note?`<div class="pd-note">${lb.note}</div>`:''}
    <div class="pd-foot"><div class="pd-note">${L('ಲೆಕ್ಕ ವಿಧಾನ: ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗದ ಸೂರ್ಯಸಿದ್ಧಾಂತ ಲೆಕ್ಕ 2025–26ಕ್ಕೆ ಮಾತ್ರ ಹೊಂದಿಸಿದ್ದು; ಉಳಿದ ದಿನಾಂಕಗಳಿಗೆ ದೃಕ್ (ನಿಖರ ಖಗೋಳ) ಸ್ಥಾನಗಳನ್ನು ಬಳಸಲಾಗಿದೆ. ಗುಣ ಕೋಷ್ಟಕದ ಸಂಖ್ಯೆಗಳನ್ನು ಪುಸ್ತಕದ ಸ್ಕ್ಯಾನ್‌ನಿಂದ ಓದಿ ಸೇರಿಸಲಾಗಿದೆ.','Method: the Ontikoppal calculation is fitted to 2025–26 only; other dates use exact astronomical (Drik) positions. The guna table values were read from a scan of the book.')}<br>${j.disclaimer}</div>
    <div class="pd-sign"><div>${L('ಪರಿಶೀಲಿಸಿದವರು (ಪುರೋಹಿತರು)','Reviewed by (purohit)')}<i></i></div><div>${L('ದಿನಾಂಕ','Date')}<i></i></div></div></div>
   </td></tr></tbody></table>`;
