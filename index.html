@@ -155,6 +155,9 @@ const T={
   chartKey:"Chart key",asc:"Asc",
   place:"Birth place (any place in India)",placePh:"Type village, town or city…",pickPlace:"Please pick your birth place from the list",
   noPlace:"No place found – try another spelling, or enter latitude,longitude",searching:"Searching…",pd:"Pratyantardasha",now:"Running now",
+  sysOnt:"Ontikoppal (traditional)",sysMod:"Modern (Drik)",
+  sysOntNote:"Tithi, nakshatra, yoga, karana and Varjyam follow the traditional Surya Siddhanta method used by Ontikoppal. Fitted to the 2025-26 book, typically within 5 minutes.",
+  sysModNote:"Modern astronomical positions, as on Drik Panchang. Times can differ from printed Ontikoppal by 1 to 5 hours.",
   tInfo:"Info",tDasha:"Dasha",tAv:"Ashtakavarga",tBala:"Bala",vimsh:"Vimshottari",yogini:"Yogini",
   yoginiFull:"Yogini Dasha (36-year cycle) – tap to open inner periods",
   avTitle:"Ashtakavarga",avNote:"Bindus (points) each planet gets in every sign. Sarva row = total of all seven. 28+ is strong, below 25 is weak.",sav:"Sarva",
@@ -194,6 +197,9 @@ const T={
   chartKey:"ಗ್ರಹ ಸಂಕೇತ",asc:"ಲ",
   place:"ಜನ್ಮ ಸ್ಥಳ (ಭಾರತದ ಯಾವುದೇ ಸ್ಥಳ)",placePh:"ಹಳ್ಳಿ, ಊರು ಅಥವಾ ನಗರ ಟೈಪ್ ಮಾಡಿ…",pickPlace:"ಪಟ್ಟಿಯಿಂದ ಜನ್ಮ ಸ್ಥಳ ಆರಿಸಿ",
   noPlace:"ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ – ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅಕ್ಷಾಂಶ,ರೇಖಾಂಶ ನೀಡಿ",searching:"ಹುಡುಕುತ್ತಿದೆ…",pd:"ಪ್ರತ್ಯಂತರ ದಶಾ",now:"ಈಗ ನಡೆಯುತ್ತಿದೆ",
+  sysOnt:"ಒಂಟಿಕೊಪ್ಪಲ್ (ಸಾಂಪ್ರದಾಯಿಕ)",sysMod:"ಆಧುನಿಕ (ದೃಕ್)",
+  sysOntNote:"ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ, ವರ್ಜ್ಯ ಒಂಟಿಕೊಪ್ಪಲ್ ಬಳಸುವ ಸೂರ್ಯಸಿದ್ಧಾಂತ ಪದ್ಧತಿಯಲ್ಲಿವೆ. 2025-26 ಪಂಚಾಂಗಕ್ಕೆ ಹೊಂದಿಸಲಾಗಿದೆ, ಸಾಮಾನ್ಯವಾಗಿ 5 ನಿಮಿಷದೊಳಗೆ.",
+  sysModNote:"ಆಧುನಿಕ ಖಗೋಳ ಲೆಕ್ಕ (ದೃಕ್ ಪಂಚಾಂಗದಂತೆ). ಮುದ್ರಿತ ಒಂಟಿಕೊಪ್ಪಲ್‌ಗಿಂತ 1–5 ಗಂಟೆ ವ್ಯತ್ಯಾಸ ಇರಬಹುದು.",
   tInfo:"ಮಾಹಿತಿ",tDasha:"ದಶಾ",tAv:"ಅಷ್ಟಕವರ್ಗ",tBala:"ಬಲ",vimsh:"ವಿಂಶೋತ್ತರಿ",yogini:"ಯೋಗಿನಿ",
   yoginiFull:"ಯೋಗಿನಿ ದಶಾ (36 ವರ್ಷ ಚಕ್ರ) – ಒಳ ದಶಾ ನೋಡಲು ಒತ್ತಿ",
   avTitle:"ಅಷ್ಟಕವರ್ಗ",avNote:"ಪ್ರತಿ ರಾಶಿಯಲ್ಲಿ ಪ್ರತಿ ಗ್ರಹಕ್ಕೆ ಸಿಗುವ ಬಿಂದುಗಳು. ಸರ್ವ ಸಾಲು = ಏಳೂ ಗ್ರಹಗಳ ಒಟ್ಟು. 28+ ಬಲಿಷ್ಠ, 25ಕ್ಕಿಂತ ಕಡಿಮೆ ದುರ್ಬಲ.",sav:"ಸರ್ವ",
@@ -205,7 +211,7 @@ const T={
   ss12:"ಸಾಡೇಸಾತಿ – ಆರಂಭ ಹಂತ",ss1:"ಸಾಡೇಸಾತಿ – ಮಧ್ಯ ಹಂತ",ss2:"ಸಾಡೇಸಾತಿ – ಕೊನೆಯ ಹಂತ",ss8:"ಅಷ್ಟಮ ಶನಿ",ss4:"ಅರ್ಧಾಷ್ಟಮ ಶನಿ",ssn:"ಸದ್ಯ ಇಲ್ಲ",
   disc:"ಇದು ಸಾಂಪ್ರದಾಯಿಕ ಸಹಾಯಕ ಮಾತ್ರ. ಮುಖ್ಯ ನಿರ್ಧಾರಗಳಿಗೆ ಪುರೋಹಿತರು/ಜ್ಯೋತಿಷಿಗಳನ್ನು ಸಂಪರ್ಕಿಸಿ."}
 };
-let lang=localStorage.getItem('lang')||'kn', city=localStorage.getItem('city')||'Bengaluru', tab='today';
+let sysm=localStorage.getItem('sys')||'ontikoppal',lang=localStorage.getItem('lang')||'kn', city=localStorage.getItem('city')||'Bengaluru', tab='today';
 let curDate=new Date(); let cities=[];
 const t=k=>T[lang][k]||k;
 const $=s=>document.querySelector(s);
@@ -235,7 +241,7 @@ function render(){({today:rToday,cal:rCal,match:rMatch,chart:rChart,muhurta:rMuh
 async function rToday(){
   const el=$('#s-today'); el.innerHTML=`<div class="loading">${t('loading')}</div>`;
   try{
-    const d=await get('/api/panchang',{date:iso(curDate),city,lang});
+    const d=await get('/api/panchang',{date:iso(curDate),city,lang,system:sysm});
     const lim=(arr,withPada)=>arr.map(x=>`<div class="kv"><span>${x.name}${x.paksha?` <span class="mute">(${x.paksha})</span>`:''}${x.pada_at_sunrise?` <span class="mute">${t('pada')} ${x.pada_at_sunrise}</span>`:''}</span><b>${x.end}${x.ends_next_day?' <span class="mute">+1</span>':''} <span class="mute">${t('upto')}</span><br><span class="mute">${x.end_ghati} ${t('ghati')}</span></b></div>`).join('');
     const span=s=>s?`${s.start} – ${s.end}`:'—';
     const varj=d.varjyam.length?d.varjyam.map(v=>`${v.start} – ${v.end}`).join('<br>'):'—';
@@ -257,6 +263,8 @@ async function rToday(){
     <div class="card hero"><div class="mute">${d.date}</div><div class="big">${d.vara.name}</div>
       <div>${d.samvatsara} ${t('samvat')} · ${d.masa}${d.adhika_masa?' ('+t('adhika')+')':''} · ${d.tithi[0].paksha}</div>
       <div class="mute">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div></div>
+    <div class="seg sm" id="sysTabs"><button data-s="ontikoppal" class="${sysm==='ontikoppal'?'on':''}">${t('sysOnt')}</button><button data-s="modern" class="${sysm==='modern'?'on':''}">${t('sysMod')}</button></div>
+    <div class="mute" style="margin:-2px 2px 8px;font-size:12px">${sysm==='ontikoppal'?t('sysOntNote'):t('sysModNote')}</div>
     <div class="card"><h2>✅ ${t('bestH')}</h2>${best.map(x=>row(x,'f')).join('')}</div>
     <div class="card"><h2>⛔ ${t('avoidH')}</h2>${avoid.map(x=>row(x,'e')).join('')}</div>
     <div class="card"><h2>${t('tithi')}</h2>${lim(d.tithi)}</div>
@@ -274,6 +282,7 @@ async function rToday(){
     <div class="card"><h2>${t('chog')} · ${t('dayT')}</h2>${chRows(d.choghadiya.day)}</div>
     <div class="card"><h2>${t('chog')} · ${t('nightT')}</h2>${chRows(d.choghadiya.night)}</div>
     <div class="note">${t('conv')}<br>${t('disc')}</div>`;
+    $('#sysTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sysm=b.dataset.s;localStorage.setItem('sys',sysm);rToday()};
     $('#pv').onclick=()=>{curDate.setDate(curDate.getDate()-1);rToday()};
     $('#nx').onclick=()=>{curDate.setDate(curDate.getDate()+1);rToday()};
     $('#td').onclick=()=>{curDate=new Date();rToday()};

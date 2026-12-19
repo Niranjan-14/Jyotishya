@@ -69,10 +69,11 @@ def geocode(q: str = Query(..., min_length=2, max_length=80), lang: str = "en"):
 @app.get("/api/panchang")
 def get_panchang(date_: Optional[date] = Query(None, alias="date"), city: Optional[str] = None,
                  lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,
-                 lang: str = "en", sunrise_centre: bool = False):
+                 lang: str = "en", sunrise_centre: bool = False, system: str = "ontikoppal"):
     la, lo, tzn = place(city, lat, lon, tz)
     d = date_ or datetime.now(ZoneInfo(tzn)).date()
-    return panchang.compute(d, la, lo, tzn, lang_of(lang), center_disc=sunrise_centre)
+    return panchang.compute(d, la, lo, tzn, lang_of(lang), center_disc=sunrise_centre,
+                            system="modern" if system == "modern" else "ontikoppal")
 
 
 @app.get("/api/calendar")

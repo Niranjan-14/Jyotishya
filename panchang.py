@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import astro as A
+import ssmodel as SS
 import names as N
 
 # weekday index 0=Sunday .. 6=Saturday ; value = 1-based eighth of daytime
@@ -22,6 +23,10 @@ def _iso(dt: datetime) -> str:
 
 VARJYA_GHATI = [50, 24, 30, 40, 14, 11, 30, 20, 32, 30, 20, 18, 22, 20, 14, 14, 10, 14, 20, 24,
                 20, 10, 10, 18, 16, 24, 30]
+
+# Amrita ghati: start of the auspicious 4-ghati window, in 60ths of the nakshatra's own duration
+AMRITA_GHATI = [42, 48, 54, 52, 38, 35, 54, 44, 56, 54, 44, 42, 45, 44, 38, 38, 34, 38, 44, 48,
+                44, 34, 34, 42, 40, 48, 54]
 
 
 def ghati_pala(dt: datetime, sunrise: datetime, next_sunrise=None) -> str:
@@ -90,7 +95,9 @@ def _elements(f, seg, count, name_fn, jd_sr, jd_next, tz, lang, number_fn=None, 
 
 
 def compute(day: date, lat: float, lon: float, tz_name: str = "Asia/Kolkata", lang: str = "en",
-            alt: float = 0.0, center_disc: bool = False) -> dict:
+            alt: float = 0.0, center_disc: bool = False, system: str = "modern") -> dict:
+    ont = system == "ontikoppal"
+    f_el, f_moon, f_yoga = (SS.elongation, SS.moon_lon, SS.yoga_angle) if ont else (A.elongation, A.moon_lon, A.yoga_angle)
     tz = ZoneInfo(tz_name)
     sr, ss = A.sunrise_sunset(day, lat, lon, tz, alt, center_disc)
     sr_next, _ = A.sunrise_sunset(day + timedelta(days=1), lat, lon, tz, alt, center_disc)
@@ -106,23 +113,23 @@ def compute(day: date, lat: float, lon: float, tz_name: str = "Asia/Kolkata", la
     g_srn = A.sunrise_no_refraction(day + timedelta(days=1), lat, lon, tz, alt)
 
     # ---- five limbs
-    tithis = _elements(A.elongation, 12.0, 30,
+    tithis = _elements(f_el, 12.0, 30,
                        lambda i: N.tithi_name(i + 1, lang), sr, sr_next, tz, lang,
                        g_sr=g_sr, g_srn=g_srn)
     for t in tithis:
         t["paksha"] = N.PAKSHA[lang][0 if t["number"] <= 15 else 1]
-    naks = _elements(A.moon_lon, 360 / 27, 27,
+    naks = _elements(f_moon, 360 / 27, 27,
                      lambda i: N.pick(N.NAK_EN, N.NAK_KN, i, lang), sr, sr_next, tz, lang,
                      g_sr=g_sr, g_srn=g_srn)
-    yogas = _elements(A.yoga_angle, 360 / 27, 27,
+    yogas = _elements(f_yoga, 360 / 27, 27,
                       lambda i: N.pick(N.YOGA_EN, N.YOGA_KN, i, lang), sr, sr_next, tz, lang,
                       g_sr=g_sr, g_srn=g_srn)
-    karanas = _elements(A.elongation, 6.0, 60,
+    karanas = _elements(f_el, 6.0, 60,
                         lambda i: N.karana_name(i, lang), sr, sr_next, tz, lang,
                         number_fn=lambda i: i, g_sr=g_sr, g_srn=g_srn)
 
     # nakshatra pada at sunrise
-    nak_i, pada = A.nakshatra_of(A.moon_lon(sr))
+    nak_i, pada = A.nakshatra_of(f_moon(sr))
     if naks:
         naks[0]["pada_at_sunrise"] = pada
 
@@ -147,24 +154,27 @@ def compute(day: date, lat: float, lon: float, tz_name: str = "Asia/Kolkata", la
     ayana = ("Uttarayana" if lang == "en" else "ಉತ್ತರಾಯಣ") if sun_rasi in (9, 10, 11, 0, 1, 2) \
         else ("Dakshinayana" if lang == "en" else "ದಕ್ಷಿಣಾಯನ")
 
-    moon_rasi = A.rasi_of(A.moon_lon(sr))
+    moon_rasi = A.rasi_of(f_moon(sr))
     mr = A.moonrise_moonset(day, lat, lon, tz, alt)
 
     # ---- varjyam (nakshatra-based, 4 ghati = 96 min)
-    varjyam = []
+    varjyam, amrita = [], []
     seg27 = 360 / 27
     t = sr
     for _ in range(3):
         if t >= sr_next:
             break
-        i = int(A.moon_lon(t) // seg27)
-        ns = A.segment_start(A.moon_lon, seg27, t + 0.001)
-        ne = A.segment_end(A.moon_lon, seg27, t)
-        v0 = A.from_jd(ns + (ne - ns) * VARJYA_GHATI[i] / 60, tz)
-        v1 = v0 + timedelta(minutes=96)
-        if v1 > sr_dt and v0 < srn_dt:
-            varjyam.append({"start": _fmt(v0), "end": _fmt(v1), "start_iso": _iso(v0), "end_iso": _iso(v1),
-                            "nakshatra": N.pick(N.NAK_EN, N.NAK_KN, i, lang)})
+        i = int(f_moon(t) // seg27)
+        ns = A.segment_start(f_moon, seg27, t + 0.001)
+        ne = A.segment_end(f_moon, seg27, t)
+        nm = N.pick(N.NAK_EN, N.NAK_KN, i, lang)
+        for table, out in ((VARJYA_GHATI, varjyam), (AMRITA_GHATI, amrita)):
+            v0 = A.from_jd(ns + (ne - ns) * table[i] / 60, tz)
+            v1 = v0 + timedelta(minutes=96)
+            if v1 > sr_dt and v0 < srn_dt:
+                out.append({"start": _fmt(v0), "end": _fmt(v1), "start_iso": _iso(v0), "end_iso": _iso(v1),
+                            "start_ghati": ghati_pala(v0, A.from_jd(g_sr, tz), A.from_jd(g_srn, tz)),
+                            "nakshatra": nm})
         t = ne + 1e-5
 
     # ---- day timings
@@ -206,7 +216,9 @@ def compute(day: date, lat: float, lon: float, tz_name: str = "Asia/Kolkata", la
         "brahma_muhurta": {"start": _fmt(bm_a), "end": _fmt(bm_b)},
         "choghadiya": {"day": _choghadiya(sr_dt, ss_dt, CHOG_DAY[wd]),
                        "night": _choghadiya(ss_dt, srn_dt, CHOG_NIGHT[wd])},
+        "system": system,
         "varjyam": varjyam,
+        "amrita_kala": amrita,
         "dinamana_ghati": ghati_pala(ss_dt, sr_dt),
         "ratrimana_ghati": ghati_pala(sr_dt + (srn_dt - ss_dt), sr_dt),
     }
