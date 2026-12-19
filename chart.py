@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import astro as A
+import ssmodel as SS
 import names as N
 
 DASHA_ORDER = [("Ketu", 7), ("Venus", 20), ("Sun", 6), ("Moon", 10), ("Mars", 7),
@@ -98,7 +99,7 @@ def yogini(moon_lon: float, birth: datetime, lang="en", years=120):
             "birth_dt": birth.replace(tzinfo=None).isoformat(timespec="seconds"), "mahadasha": out}
 
 
-def birth_chart(dt: datetime, lat: float, lon_: float, lang="en"):
+def birth_chart(dt: datetime, lat: float, lon_: float, lang="en", system="ontikoppal"):
     jd = A.to_jd(dt)
     asc = A.ascendant(jd, lat, lon_)
     lagna = A.rasi_of(asc)
@@ -106,6 +107,8 @@ def birth_chart(dt: datetime, lat: float, lon_: float, lang="en"):
     lons = {}
     for name, body in BODIES:
         l, spd = A.lon_speed(body, jd)
+        if name == "Moon" and system == "ontikoppal":
+            l = SS.moon_lon(jd)   # Ontikoppal / Surya Siddhanta Moon, so nakshatra, pada and dasha agree with the book
         lons[name] = l
         planets.append((name, l, spd < 0 and name not in ("Sun", "Moon")))
     r = A.rahu_lon(jd)

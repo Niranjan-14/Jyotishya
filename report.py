@@ -3,6 +3,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import astro as A
+import ssmodel as SS
 import chart as C
 import match as M
 import names as N
@@ -50,7 +51,7 @@ def _dignity(name, rasi):
     return ""
 
 
-def build(dt: datetime, c: dict, lang: str, now: datetime | None = None):
+def build(dt: datetime, c: dict, lang: str, now: datetime | None = None, system: str = "ontikoppal"):
     lons, lagna = c["_lons"], c["_lagna"]
     jd = A.to_jd(dt)
     pl = lambda n: _pl(n, lang)  # noqa: E731
@@ -58,9 +59,10 @@ def build(dt: datetime, c: dict, lang: str, now: datetime | None = None):
     nn = lambda i: N.pick(N.NAK_EN, N.NAK_KN, i, lang)  # noqa: E731
 
     # ---- panchang at birth
-    el = A.elongation(jd)
+    f_el, f_yoga = (SS.elongation, SS.yoga_angle) if system == "ontikoppal" else (A.elongation, A.yoga_angle)
+    el = f_el(jd)
     t_no = int(el // 12) + 1
-    yg = int((A.yoga_angle(jd)) // (360 / 27))
+    yg = int(f_yoga(jd) // (360 / 27))
     k_idx = int(el // 6)
     mn, mp = A.nakshatra_of(lons["Moon"])
     sn, sp = A.nakshatra_of(lons["Sun"])

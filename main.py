@@ -66,6 +66,10 @@ def geocode(q: str = Query(..., min_length=2, max_length=80), lang: str = "en"):
         raise HTTPException(502, f"geocoder unavailable: {e}")
 
 
+def _sys(s: str) -> str:
+    return "modern" if s == "modern" else "ontikoppal"
+
+
 @app.get("/api/panchang")
 def get_panchang(date_: Optional[date] = Query(None, alias="date"), city: Optional[str] = None,
                  lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,
@@ -79,21 +83,21 @@ def get_panchang(date_: Optional[date] = Query(None, alias="date"), city: Option
 @app.get("/api/calendar")
 def get_calendar(year: int = Query(..., ge=1900, le=2100), month: int = Query(..., ge=1, le=12),
                  city: Optional[str] = None, lat: Optional[float] = None, lon: Optional[float] = None,
-                 tz: Optional[str] = None, lang: str = "en"):
+                 tz: Optional[str] = None, lang: str = "en", system: str = "ontikoppal"):
     la, lo, tzn = place(city, lat, lon, tz)
-    return {"year": year, "month": month, "days": cal.month_calendar(year, month, la, lo, tzn, lang_of(lang))}
+    return {"year": year, "month": month, "days": cal.month_calendar(year, month, la, lo, tzn, lang_of(lang), _sys(system))}
 
 
 @app.get("/api/muhurta")
 def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
                 lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,
-                lang: str = "en"):
+                lang: str = "en", system: str = "ontikoppal"):
     if event not in cal.EVENTS:
         raise HTTPException(400, f"event must be one of {list(cal.EVENTS)}")
     if end < start or (end - start).days > 180:
         raise HTTPException(400, "range must be 0-180 days")
     la, lo, tzn = place(city, lat, lon, tz)
-    return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang))
+    return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang), _sys(system))
 
 
 class Birth(BaseModel):
@@ -117,13 +121,16 @@ def birth_dt(b: Birth):
 
 class ChartReq(Birth):
     lang: str = "en"
+    system: str = "ontikoppal"
 
 
 @app.post("/api/chart")
 def post_chart(r: ChartReq):
     dt, la, lo = birth_dt(r)
-    c = chart.birth_chart(dt, la, lo, lang_of(r.lang))
-    c["report"] = report.build(dt, c, lang_of(r.lang))
+    sy = _sys(r.system)
+    c = chart.birth_chart(dt, la, lo, lang_of(r.lang), sy)
+    c["system"] = sy
+    c["report"] = report.build(dt, c, lang_of(r.lang), system=sy)
     c["report"]["navamsa_lagna"] = N.pick(N.RASI_EN, N.RASI_KN, chart.navamsa_rasi(A.ascendant(A.to_jd(dt), la, lo)), lang_of(r.lang))
     lons, lag = c["_lons"], c["_lagna"]
     c["yogini"] = chart.yogini(lons["Moon"], dt, lang_of(r.lang))
@@ -146,13 +153,14 @@ class MatchReq(BaseModel):
     bride: Person
     groom: Person
     lang: str = "en"
+    system: str = "ontikoppal"
 
 
-def person_moon(p: Person):
+def person_moon(p: Person, system: str = "ontikoppal"):
     """Return (moon_lon, manglik_or_None)."""
     if p.birth:
         dt, la, lo = birth_dt(p.birth)
-        c = chart.birth_chart(dt, la, lo, "en")
+        c = chart.birth_chart(dt, la, lo, "en", system)
         return c["moon"]["longitude"], c["manglik"]
     if p.nakshatra and p.pada and 1 <= p.nakshatra <= 27 and 1 <= p.pada <= 4:
         return match.moon_from_nakshatra(p.nakshatra, p.pada), None
@@ -162,8 +170,8 @@ def person_moon(p: Person):
 @app.post("/api/match")
 def post_match(r: MatchReq):
     lang_of(r.lang)
-    bm, bmang = person_moon(r.bride)
-    gm, gmang = person_moon(r.groom)
+    bm, bmang = person_moon(r.bride, _sys(r.system))
+    gm, gmang = person_moon(r.groom, _sys(r.system))
     out = {"ashtakoota": match.ashtakoota(bm, gm), "dashakoota": match.dashakoota(bm, gm)}
     if bmang is not None and gmang is not None:
         out["manglik"] = {

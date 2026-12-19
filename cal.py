@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 import astro as A
 import names as N
 import panchang as P
+import ssmodel as SS
 
 # (masa index 0=Chaitra, tithi 1..30) -> (English, Kannada)
 FESTIVALS = {
@@ -45,33 +46,35 @@ EVENING = {
 }
 
 
-def _tithi_at(jd: float) -> int:
-    return int(A.elongation(jd) // 12) + 1
+def _tithi_at(jd: float, system: str = "ontikoppal") -> int:
+    el = SS.elongation if system == "ontikoppal" else A.elongation
+    return int(el(jd) // 12) + 1
 
 
 @lru_cache(maxsize=2048)
-def _day(day: date, lat: float, lon: float, tz: str):
-    return P.compute(day, lat, lon, tz, "en")
+def _day(day: date, lat: float, lon: float, tz: str, system: str = "ontikoppal"):
+    return P.compute(day, lat, lon, tz, "en", system=system)
 
 
 def _masa_index(en_name: str) -> int:
     return N.MASA_EN.index(en_name)
 
 
-def sankranti_info(day: date, lat, lon, tz_name):
+def sankranti_info(day: date, lat, lon, tz_name, system: str = "ontikoppal"):
     """(rasi index, local datetime, after_sunset) if the Sun enters a new sidereal rasi between this
     sunrise and the next; else None."""
     tz = ZoneInfo(tz_name)
     sr, ss = A.sunrise_sunset(day, lat, lon, tz)
     sr2, _ = A.sunrise_sunset(day + timedelta(days=1), lat, lon, tz)
-    r1, r2 = A.rasi_of(A.lon(A.SUN, sr)), A.rasi_of(A.lon(A.SUN, sr2))
+    sun = SS.sun_lon if system == "ontikoppal" else (lambda j: A.lon(A.SUN, j))
+    r1, r2 = A.rasi_of(sun(sr)), A.rasi_of(sun(sr2))
     if r1 == r2:
         return None
     target = r2 * 30.0
     lo, hi = sr, sr2
     for _ in range(45):
         mid = (lo + hi) / 2
-        cur = A.lon(A.SUN, mid)
+        cur = sun(mid)
         # angular position relative to the boundary, wrapped to [-180, 180)
         if ((cur - target + 180) % 360) - 180 < 0:
             lo = mid
@@ -80,8 +83,8 @@ def sankranti_info(day: date, lat, lon, tz_name):
     return r2, A.from_jd(hi, tz), hi > ss
 
 
-def day_card(day: date, lat, lon, tz_name, lang="en"):
-    d = _day(day, lat, lon, tz_name)
+def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
+    d = _day(day, lat, lon, tz_name, system)
     t = d["tithi"][0]
     tnum = t["number"]
     nak = d["nakshatra"][0]
@@ -105,7 +108,7 @@ def day_card(day: date, lat, lon, tz_name, lang="en"):
                 t_jd = (sr_jd + ss_jd) / 2
             else:
                 t_jd = ss_jd + (sr2_jd - ss_jd) / 2
-            if _tithi_at(t_jd) == want:
+            if _tithi_at(t_jd, system) == want:
                 tags.append({"type": "festival", "name": names[1] if kn else names[0],
                              "rule": kind, "approx": False})
     k = (tnum - 1) % 15 + 1
@@ -120,7 +123,7 @@ def day_card(day: date, lat, lon, tz_name, lang="en"):
     if tnum == 19:  # Krishna chaturthi
         tags.append({"type": "sankashti", "name": "ಸಂಕಷ್ಟ ಚತುರ್ಥಿ" if kn else "Sankashta Chaturthi (approx.)",
                      "approx": True})
-    sk = sankranti_info(day, lat, lon, tz_name)
+    sk = sankranti_info(day, lat, lon, tz_name, system)
     if sk is not None:
         ri, when, late = sk
         nm = N.pick(N.RASI_EN, N.RASI_KN, ri, lang)
@@ -131,7 +134,7 @@ def day_card(day: date, lat, lon, tz_name, lang="en"):
                      "note": ("Sankramana after sunset: punya kala is usually observed next day."
                               if late and not kn else None)})
     if kn:
-        d = P.compute(day, lat, lon, tz_name, "kn")
+        d = P.compute(day, lat, lon, tz_name, "kn", system=system)
         t, nak = d["tithi"][0], d["nakshatra"][0]
     return {
         "date": day.isoformat(), "weekday": d["vara"]["name"], "sunrise": d["sunrise"],
@@ -141,11 +144,11 @@ def day_card(day: date, lat, lon, tz_name, lang="en"):
     }
 
 
-def month_calendar(year: int, month: int, lat, lon, tz_name, lang="en"):
+def month_calendar(year: int, month: int, lat, lon, tz_name, lang="en", system="ontikoppal"):
     d = date(year, month, 1)
     out = []
     while d.month == month:
-        out.append(day_card(d, lat, lon, tz_name, lang))
+        out.append(day_card(d, lat, lon, tz_name, lang, system))
         d += timedelta(days=1)
     return out
 
@@ -183,12 +186,12 @@ EVENTS = {
 }
 
 
-def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en"):
+def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
     cfg = EVENTS[event]
     results = []
     d = start
     while d <= end:
-        c = _day(d, lat, lon, tz_name)
+        c = _day(d, lat, lon, tz_name, system)
         masa_i = _masa_index(c["masa"])
         tnum = c["tithi"][0]["number"]
         nk = c["nakshatra"][0]["number"] - 1

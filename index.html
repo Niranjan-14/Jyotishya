@@ -108,6 +108,7 @@ details.ad>summary{font-weight:500;padding:6px 0}
     <h1 id="title">ಪಂಚಾಂಗ · Panchanga</h1>
     <div style="display:flex;gap:6px">
       <select id="city" aria-label="City"></select>
+      <button class="lang" id="sysBtn" title="Calculation method">Ont</button>
       <button class="lang" id="langBtn">ಕನ್ನಡ</button>
     </div>
   </div>
@@ -155,6 +156,8 @@ const T={
   chartKey:"Chart key",asc:"Asc",
   place:"Birth place (any place in India)",placePh:"Type village, town or city…",pickPlace:"Please pick your birth place from the list",
   noPlace:"No place found – try another spelling, or enter latitude,longitude",searching:"Searching…",pd:"Pratyantardasha",now:"Running now",
+  chOntNote:"Method: Ontikoppal (Surya Siddhanta). Tithi, Moon nakshatra, pada and dashas follow it. Other planets and lagna use modern positions. Switch with the Ont/Drik button at the top.",
+  chModNote:"Method: modern (Drik). Switch to Ontikoppal with the Ont/Drik button at the top.",
   amrita:"Amrita Kala",d_amrita:"Most auspicious window of the day, good for starting new work",
   sysOnt:"Ontikoppal (traditional)",sysMod:"Modern (Drik)",
   sysOntNote:"Tithi, nakshatra, yoga, karana and Varjyam follow the traditional Surya Siddhanta method used by Ontikoppal. Fitted to the 2025-26 book, typically within 5 minutes.",
@@ -198,6 +201,8 @@ const T={
   chartKey:"ಗ್ರಹ ಸಂಕೇತ",asc:"ಲ",
   place:"ಜನ್ಮ ಸ್ಥಳ (ಭಾರತದ ಯಾವುದೇ ಸ್ಥಳ)",placePh:"ಹಳ್ಳಿ, ಊರು ಅಥವಾ ನಗರ ಟೈಪ್ ಮಾಡಿ…",pickPlace:"ಪಟ್ಟಿಯಿಂದ ಜನ್ಮ ಸ್ಥಳ ಆರಿಸಿ",
   noPlace:"ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ – ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅಕ್ಷಾಂಶ,ರೇಖಾಂಶ ನೀಡಿ",searching:"ಹುಡುಕುತ್ತಿದೆ…",pd:"ಪ್ರತ್ಯಂತರ ದಶಾ",now:"ಈಗ ನಡೆಯುತ್ತಿದೆ",
+  chOntNote:"ಲೆಕ್ಕ: ಒಂಟಿಕೊಪ್ಪಲ್ (ಸೂರ್ಯಸಿದ್ಧಾಂತ). ತಿಥಿ, ಚಂದ್ರ ನಕ್ಷತ್ರ, ಪಾದ ಮತ್ತು ದಶೆಗಳು ಇದರಂತೆ. ಇತರ ಗ್ರಹ ಮತ್ತು ಲಗ್ನ ಆಧುನಿಕ ಲೆಕ್ಕ. ಮೇಲಿನ ಒಂಟಿ/ದೃಕ್ ಬಟನ್‌ನಿಂದ ಬದಲಿಸಿ.",
+  chModNote:"ಲೆಕ್ಕ: ಆಧುನಿಕ (ದೃಕ್). ಮೇಲಿನ ಒಂಟಿ/ದೃಕ್ ಬಟನ್‌ನಿಂದ ಒಂಟಿಕೊಪ್ಪಲ್‌ಗೆ ಬದಲಿಸಿ.",
   amrita:"ಅಮೃತ ಕಾಲ",d_amrita:"ದಿನದ ಅತ್ಯಂತ ಶುಭ ಸಮಯ, ಹೊಸ ಕೆಲಸ ಆರಂಭಿಸಲು ಒಳ್ಳೆಯದು",
   sysOnt:"ಒಂಟಿಕೊಪ್ಪಲ್ (ಸಾಂಪ್ರದಾಯಿಕ)",sysMod:"ಆಧುನಿಕ (ದೃಕ್)",
   sysOntNote:"ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ, ವರ್ಜ್ಯ ಒಂಟಿಕೊಪ್ಪಲ್ ಬಳಸುವ ಸೂರ್ಯಸಿದ್ಧಾಂತ ಪದ್ಧತಿಯಲ್ಲಿವೆ. 2025-26 ಪಂಚಾಂಗಕ್ಕೆ ಹೊಂದಿಸಲಾಗಿದೆ, ಸಾಮಾನ್ಯವಾಗಿ 5 ನಿಮಿಷದೊಳಗೆ.",
@@ -285,7 +290,7 @@ async function rToday(){
     <div class="card"><h2>${t('chog')} · ${t('dayT')}</h2>${chRows(d.choghadiya.day)}</div>
     <div class="card"><h2>${t('chog')} · ${t('nightT')}</h2>${chRows(d.choghadiya.night)}</div>
     <div class="note">${t('conv')}<br>${t('disc')}</div>`;
-    $('#sysTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sysm=b.dataset.s;localStorage.setItem('sys',sysm);rToday()};
+    $('#sysTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sysm=b.dataset.s;localStorage.setItem('sys',sysm);$('#sysBtn').textContent=sysm==='ontikoppal'?(lang==='kn'?'ಒಂಟಿ':'Ont'):(lang==='kn'?'ದೃಕ್':'Drik');rToday()};
     $('#pv').onclick=()=>{curDate.setDate(curDate.getDate()-1);rToday()};
     $('#nx').onclick=()=>{curDate.setDate(curDate.getDate()+1);rToday()};
     $('#td').onclick=()=>{curDate=new Date();rToday()};
@@ -298,7 +303,7 @@ let calY=new Date().getFullYear(), calM=new Date().getMonth()+1;
 async function rCal(){
   const el=$('#s-cal'); el.innerHTML=`<div class="loading">${t('loading')}</div>`;
   try{
-    const d=await get('/api/calendar',{year:calY,month:calM,city,lang});
+    const d=await get('/api/calendar',{year:calY,month:calM,city,lang,system:sysm});
     const days=d.days, first=new Date(calY,calM-1,1).getDay();
     const hd=lang==='kn'?['ಭಾ','ಸೋ','ಮಂ','ಬು','ಗು','ಶು','ಶ']:['S','M','T','W','T','F','S'];
     let cells=hd.map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(first);
@@ -448,7 +453,7 @@ function rMatch(){
   $('#go').onclick=async()=>{
     const res=$('#res');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
     try{
-      const j=await post('/api/match',{bride:readPerson('br'),groom:readPerson('gr'),lang});
+      const j=await post('/api/match',{bride:readPerson('br'),groom:readPerson('gr'),lang,system:sysm});
       const a=j.ashtakoota,d=j.dashakoota,kn=lang==='kn';
       const rows=a.kootas.map(k=>`<tr><td>${kn?k.name_kn:k.name_en}<div class="mute">${k.detail}</div></td><td><b>${k.score}</b> / ${k.max}<div class="bar"><i style="width:${k.score/k.max*100}%"></i></div></td></tr>`).join('');
       const drows=d.poruthams.map(p=>`<tr><td>${kn?p.name_kn:p.name_en}<div class="mute">${p.detail}</div></td><td><span class="pill ${p.ok?'f':'e'}">${p.ok?'✓':'✗'}</span></td></tr>`).join('');
@@ -553,7 +558,7 @@ function rChart(){
   $('#cg').onclick=async()=>{
     const res=$('#cres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
     try{
-      const j=await post('/api/chart',{date:$('#cd').value,time:$('#ct').value,...readPlace('cc'),lang});
+      const j=await post('/api/chart',{date:$('#cd').value,time:$('#ct').value,...readPlace('cc'),lang,system:sysm});
       // South Indian layout: rasi numbers by grid cell
       const pos={0:12,1:1,2:2,3:3,4:11,7:4,8:10,11:5,12:9,13:8,14:7,15:6};
       const by={};j.planets.forEach(p=>{(by[p.rasi_no]=by[p.rasi_no]||[]).push(ABB[p.key][lang==='kn'?1:0]+(p.retrograde&&p.key!=='Rahu'&&p.key!=='Ketu'?'℞':''))});
@@ -565,6 +570,7 @@ function rChart(){
       const rows=j.planets.map(p=>`<tr><td>${p.planet}${p.retrograde?' ℞':''}</td><td>${p.rasi} ${p.degree_in_sign.toFixed(2)}°</td><td>${p.nakshatra}-${p.pada}</td><td>${p.house}</td></tr>`).join('');
       res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div>
       <div class="mute" style="margin-top:8px"><b>${t('chartKey')}:</b> ${j.planets.map(p=>`<b>${ABB[p.key][lang==='kn'?1:0]}</b> = ${p.planet}`).join(' · ')}</div></div>
+      <div class="mute" style="margin:4px 2px">${j.system==='ontikoppal'?t('chOntNote'):t('chModNote')}</div>
       ${chartTabs(j)}
       <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
       res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';wireChartTabs(res);
@@ -582,7 +588,7 @@ function rMuhurta(){
   $('#mg').onclick=async()=>{
     const res=$('#mres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
     try{
-      const j=await get('/api/muhurta',{event:$('#ev').value,start:$('#f').value,end:$('#to').value,city,lang});
+      const j=await get('/api/muhurta',{event:$('#ev').value,start:$('#f').value,end:$('#to').value,city,lang,system:sysm});
       res.innerHTML=j.days.length?j.days.map(x=>`<div class="card"><b>${x.date} · ${x.weekday}</b><div>${x.tithi} (${x.paksha}) · ${x.nakshatra} · ${x.masa}</div>
         <div class="mute">${t('rahu')} ${x.rahu_kala.start}–${x.rahu_kala.end}${x.abhijit?` · ${t('abhijit')} ${x.abhijit.start}–${x.abhijit.end}`:''}</div>
         <span class="pill ${x.match.score===4?'f':''}">${x.match.score}/4</span></div>`).join('')+`<div class="note">${j.disclaimer}</div>`:`<div class="card">${t('none')}</div>`;
@@ -595,7 +601,9 @@ async function boot(){
   try{cities=await get('/api/cities',{})}catch(e){cities=[{name:'Bengaluru'}]}
   $('#city').innerHTML=cities.map(c=>`<option ${c.name===city?'selected':''}>${c.name}</option>`).join('');
   $('#city').onchange=e=>{city=e.target.value;localStorage.setItem('city',city);render()};
-  const setLang=()=>{document.documentElement.lang=lang;$('#langBtn').textContent=lang==='kn'?'English':'ಕನ್ನಡ';$('#title').textContent=lang==='kn'?'ಪಂಚಾಂಗ':'Panchanga';buildNav()};
+  const setSys=()=>{$('#sysBtn').textContent=sysm==='ontikoppal'?(lang==='kn'?'ಒಂಟಿ':'Ont'):(lang==='kn'?'ದೃಕ್':'Drik')};
+  $('#sysBtn').onclick=()=>{sysm=sysm==='ontikoppal'?'modern':'ontikoppal';localStorage.setItem('sys',sysm);setSys();render()};
+  const setLang=()=>{setSys();document.documentElement.lang=lang;$('#langBtn').textContent=lang==='kn'?'English':'ಕನ್ನಡ';$('#title').textContent=lang==='kn'?'ಪಂಚಾಂಗ':'Panchanga';buildNav()};
   $('#langBtn').onclick=()=>{lang=lang==='kn'?'en':'kn';localStorage.setItem('lang',lang);setLang();render()};
   setLang();render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

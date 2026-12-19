@@ -98,6 +98,7 @@ def compute(day: date, lat: float, lon: float, tz_name: str = "Asia/Kolkata", la
             alt: float = 0.0, center_disc: bool = False, system: str = "modern") -> dict:
     ont = system == "ontikoppal"
     f_el, f_moon, f_yoga = (SS.elongation, SS.moon_lon, SS.yoga_angle) if ont else (A.elongation, A.moon_lon, A.yoga_angle)
+    f_sun = SS.sun_lon if ont else (lambda j: A.lon(A.SUN, j))
     tz = ZoneInfo(tz_name)
     sr, ss = A.sunrise_sunset(day, lat, lon, tz, alt, center_disc)
     sr_next, _ = A.sunrise_sunset(day + timedelta(days=1), lat, lon, tz, alt, center_disc)
@@ -134,13 +135,13 @@ def compute(day: date, lat: float, lon: float, tz_name: str = "Asia/Kolkata", la
         naks[0]["pada_at_sunrise"] = pada
 
     # ---- month / year
-    nm_prev = A.new_moon_near(sr - A.elongation(sr) / 12.19)
-    nm_next = A.new_moon_near(nm_prev + 29.53)
-    r1, r2 = A.rasi_of(A.lon(A.SUN, nm_prev)), A.rasi_of(A.lon(A.SUN, nm_next))
+    nm_prev = A.new_moon_near(sr - f_el(sr) / 12.19, f_el)
+    nm_next = A.new_moon_near(nm_prev + 29.53, f_el)
+    r1, r2 = A.rasi_of(f_sun(nm_prev)), A.rasi_of(f_sun(nm_next))
     adhika = r1 == r2
     month_idx = (r1 + 1) % 12  # 0 = Chaitra
     # the Hindu day is Adhika if its month shares sun-rasi at both bounding new moons
-    sun_rasi = A.rasi_of(A.lon(A.SUN, sr))
+    sun_rasi = A.rasi_of(f_sun(sr))
     if adhika:
         month_idx = (r1 + 1) % 12
     saka = day.year - 78

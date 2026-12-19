@@ -104,10 +104,12 @@ def segment_start(f, seg: float, jd: float, limit: float = 3.0, step: float = 0.
     return jd - limit
 
 
-def new_moon_near(jd: float) -> float:
+def new_moon_near(jd: float, el=None) -> float:
     """Root of elongation == 0 closest to jd (searching +-3 days)."""
+    el = el or elongation
+
     def g(t):
-        return ((elongation(t) + 180) % 360) - 180
+        return ((el(t) + 180) % 360) - 180
     lo, hi = jd - 3.0, jd + 3.0
     # step to bracket the upward zero-crossing
     t = lo
