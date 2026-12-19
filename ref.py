@@ -49,7 +49,7 @@ WORKS = [
     _w("aksharabhyasa", "Aksharabhyasa", "ಅಕ್ಷರಾಭ್ಯಾಸ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 5, 6, 12, 13, 14, 16, 21, 26},
        {1, 2, 4, 5, 7, 8, 10, 11}, "5th year, 5th month; Uttarayana; forenoon", "5ನೇ ವರ್ಷ, 5ನೇ ಮಾಸ; ಉತ್ತರಾಯಣ; ಪೂರ್ವಾಹ್ನ",
        "Ashtama shuddhi; Purna-chandra period (Shukla 5 to Krishna 5).", "ಅಷ್ಟಮಶುದ್ಧಿ; ಪೂರ್ಣಚಂದ್ರಕಾಲ (ಶುಕ್ಲ 5 ರಿಂದ ಕೃಷ್ಣ 5)."),
-    _w("vidyarambha", "Vidyarambha", "ವಿದ್ಯಾರಂಭ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 4, 6, 7, 12, 13, 14, 18, 24, 26},
+    _w("vidyarambha", "Vidyarambha", "ವಿದ್ಯಾರಂಭ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 4, 6, 7, 10, 12, 13, 14, 18, 19, 24},
        {0, 3, 6, 9}, "Daytime", "ಹಗಲು", "Anadhyayana tithis are inauspicious.", "ಅನಧ್ಯಯನ ತಿಥಿಗಳು ಅಶುಭ."),
     _w("upanayana", "Upanayana", "ಉಪನಯನ", {3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 21, 22, 23, 25},
        {0, 1, 2, 3, 4, 10, 11}, "7th to 11th year; Uttarayana; Shukla 5 to Krishna 5; forenoon", "7 ರಿಂದ 11ನೇ ವರ್ಷ; ಉತ್ತರಾಯಣ; ಶುಕ್ಲ 5 ರಿಂದ ಕೃಷ್ಣ 5 ರವರೆಗೆ; ಪೂರ್ವಾಹ್ನ",
@@ -264,3 +264,37 @@ VAKRA_DAY = ["South-West", "Ishanya-Agneya", "West-North", "Agneya-Nairutya", "N
              "East-South", "Vayavya-Ishanya", "South-West", "Ishanya-Agneya", "North-West", "Agneya-Nairutya"]
 VAKRA_NIGHT = ["North-East", "Nairutya-Vayavya", "East-South", "Vayavya-Ishanya", "South-West", "Ishanya-Agneya",
                "North-West", "Agneya-Nairutya", "North-East", "Nairutya-Vayavya", "East-South", "Vayavya-Ishanya"]
+
+
+# ---- Per-rasi auspicious attributes (book pp.70-71, generic part) ----
+_G = {"ruby": ("Ruby", "ಮಾಣಿಕ್ಯ"), "pearl": ("Pearl", "ಮುತ್ತು"), "coral": ("Coral", "ಹವಳ"), "emerald": ("Emerald", "ಪಚ್ಚೆ"),
+      "topaz": ("Yellow sapphire (topaz)", "ಪುಷ್ಯರಾಗ"), "diamond": ("Diamond", "ವಜ್ರ"), "blue": ("Blue sapphire", "ನೀಲ")}
+_C = {"red": ("Red", "ಕೆಂಪು"), "yellow": ("Yellow", "ಹಳದಿ"), "saffron": ("Saffron", "ಕೇಸರಿ"), "white": ("White", "ಬಿಳಿ"),
+      "green": ("Green", "ಹಸಿರು"), "black": ("Black", "ಕಪ್ಪು"), "grass": ("Grass green", "ಹುಲ್ಲುಹಸಿರು"),
+      "dark": ("Dark green-black", "ಶ್ಯಾಮ"), "blue": ("Blue", "ನೀಲಿ"), "copper": ("Copper", "ತಾಮ್ರ")}
+_D = {"S": ("South", "ದಕ್ಷಿಣ"), "SE": ("South-East", "ಆಗ್ನೇಯ"), "N": ("North", "ಉತ್ತರ"), "NW": ("North-West", "ವಾಯವ್ಯ"),
+      "E": ("East", "ಪೂರ್ವ"), "W": ("West", "ಪಶ್ಚಿಮ"), "NE": ("North-East", "ಈಶಾನ್ಯ")}
+# vara 0=Sun..6=Sat
+RASI_LUCKY = [
+    dict(vara=[0, 2, 4], gems=["coral", "ruby", "topaz"], colours=["red", "yellow", "saffron"], dir="S", nums=[1, 2, 3, 9], dates=[1, 10, 17]),
+    dict(vara=[3, 5, 6], gems=["diamond", "emerald", "blue"], colours=["white", "green", "black"], dir="SE", nums=[5, 6, 8], dates=[6, 9, 15, 18, 24, 27]),
+    dict(vara=[3, 5, 0], gems=["ruby", "emerald", "diamond"], colours=["red", "grass", "dark"], dir="N", nums=[3, 5, 6, 8], dates=[5, 14, 23]),
+    dict(vara=[1, 2, 4], gems=["pearl", "coral", "topaz"], colours=["white", "red", "yellow"], dir="NW", nums=[2, 3, 9], dates=[2, 7, 11, 16, 20, 25, 29]),
+    dict(vara=[0, 1, 2, 4], gems=["ruby", "pearl", "coral", "topaz"], colours=["red", "yellow", "white", "green"], dir="E", nums=[1, 3, 5, 9], dates=[1, 4, 10, 13, 19, 22, 28, 31]),
+    dict(vara=[3, 5, 0], gems=["ruby", "emerald", "diamond"], colours=["red", "grass", "dark"], dir="N", nums=[3, 5, 6, 8], dates=[5, 14, 23]),
+    dict(vara=[3, 5, 6], gems=["diamond", "emerald", "blue"], colours=["white", "green", "black"], dir="SE", nums=[5, 6, 8], dates=[6, 9, 15, 18, 24, 27]),
+    dict(vara=[0, 2, 4], gems=["coral", "ruby", "topaz"], colours=["red", "yellow", "saffron"], dir="S", nums=[1, 2, 3, 9], dates=[1, 10, 27]),
+    dict(vara=[0, 2, 4, 6], gems=["coral", "ruby", "topaz", "blue"], colours=["yellow", "red", "saffron", "copper"], dir="NE", nums=[1, 3, 8, 9], dates=[3, 9, 12, 18, 21, 27, 30]),
+    dict(vara=[3, 5, 6], gems=["diamond", "emerald", "blue"], colours=["blue", "green", "yellow"], dir="W", nums=[4, 5, 6, 8], dates=[1, 10, 19, 28]),
+    dict(vara=[3, 5, 6], gems=["diamond", "emerald", "blue"], colours=["blue", "green", "yellow"], dir="W", nums=[4, 5, 6, 8], dates=[1, 10, 19, 28]),
+    dict(vara=[0, 2, 4, 6], gems=["ruby", "topaz", "blue", "coral"], colours=["yellow", "red", "saffron", "copper"], dir="NE", nums=[1, 3, 8, 9], dates=[3, 9, 12, 18, 21, 27, 30]),
+]
+
+
+def rasi_lucky(i: int, lang="en"):
+    k = 1 if lang == "kn" else 0
+    r = RASI_LUCKY[i]
+    return {"rasi": N.pick(N.RASI_EN, N.RASI_KN, i, lang),
+            "vara": [N.pick(N.VARA_EN, N.VARA_KN, v, lang) for v in r["vara"]],
+            "gems": [_G[g][k] for g in r["gems"]], "colours": [_C[c][k] for c in r["colours"]],
+            "direction": _D[r["dir"]][k], "numbers": r["nums"], "dates": r["dates"]}

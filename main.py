@@ -93,6 +93,7 @@ def get_info(lang: str = "en"):
     d = ref.info(lang_of(lang))
     d["gochara"] = ref.gochara_table(lang_of(lang))
     d["events"] = list(cal.EVENTS)
+    d["rasi_lucky"] = [ref.rasi_lucky(i, lang_of(lang)) for i in range(12)]
     return d
 
 
@@ -146,6 +147,7 @@ def post_chart(r: ChartReq):
     retro = {p["key"]: p["retrograde"] for p in c["planets"]}
     c["shadbala"] = bala.compute(dt, la, lo, dt.tzinfo.key, lons, lag, retro)
     c["gochara"] = ref.transits(A.rasi_of(lons["Moon"]), lag, datetime.now(dt.tzinfo), sy, lang_of(r.lang))
+    c["lucky"] = ref.rasi_lucky(A.rasi_of(lons["Moon"]), lang_of(r.lang))
     c.pop("_lons"), c.pop("_lagna")
     return c
 
@@ -186,7 +188,7 @@ def post_match(r: MatchReq):
     if bmang is not None and gmang is not None:
         out["manglik"] = {
             "bride": bmang, "groom": gmang,
-            "balanced": bmang["present_from_lagna"] == gmang["present_from_lagna"],
+            "balanced": bmang["net_present"] == gmang["net_present"],
             "note": "Kuja dosha is counted from Lagna (also Moon, Venus shown). Both having it, or neither, "
                     "is traditionally considered balanced; confirm cancellations with a qualified astrologer.",
         }

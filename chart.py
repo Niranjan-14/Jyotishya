@@ -147,13 +147,45 @@ def birth_chart(dt: datetime, lat: float, lon_: float, lang="en", system="ontiko
     }
 
 
+KUJA_HOUSES = {1, 2, 4, 5, 7, 8, 12}                 # Ontikoppal panchanga, Angaraka dosha vichara (p.81)
+KUJA_LAGNA_PCT = {0: 25, 7: 25, 9: 75, 10: 75, 8: 50, 11: 50, 1: 100, 6: 100, 2: 100, 5: 100, 3: 0, 4: 0}
+KUJA_PARIHARA_TEXT = {
+    2: "Mars in own, exalted or friendly sign with benefic (Moon, Mercury, Jupiter) association or aspect",
+    3: "Gemini or Virgo lagna with Mars in the 2nd", 4: "Aries or Scorpio lagna with Mars in the 4th",
+    5: "Capricorn or Cancer lagna with Mars in the 7th", 6: "Sagittarius or Pisces lagna with Mars in the 8th",
+    7: "Taurus or Libra lagna with Mars in the 12th", 8: "Moon in Aquarius or Leo",
+    9: "Jupiter or Venus in the lagna or 7th house", 10: "Mars in the 7th joined or aspected by Moon, Mercury or Jupiter",
+    11: "Saturn in the 1st, 4th, 7th, 8th or 12th from lagna"}
+
+
 def manglik(lagna: int, lons: dict):
-    """Kuja dosha: Mars in 1,2,4,7,8,12 from Lagna / Moon / Venus (strength by count)."""
-    bad = {1, 2, 4, 7, 8, 12}
-    mars = A.rasi_of(lons["Mars"])
-    ref = {"lagna": lagna, "moon": A.rasi_of(lons["Moon"]), "venus": A.rasi_of(lons["Venus"])}
-    res = {k: ((mars - v) % 12 + 1) in bad for k, v in ref.items()}
+    """Kuja dosha per the Ontikoppal panchanga: Mars in 1,2,4,5,7,8,12 from Lagna / Moon / Venus; lagna-based
+    dosha counts double; lagna percentage; the book's cancellation rules (those checkable from the chart)."""
+    rs = lambda p: A.rasi_of(lons[p])
+    mars = rs("Mars")
+    ref = {"lagna": lagna, "moon": rs("Moon"), "venus": rs("Venus")}
+    res = {k: ((mars - v) % 12 + 1) in KUJA_HOUSES for k, v in ref.items()}
     res["mars_house_from_lagna"] = (mars - lagna) % 12 + 1
     res["present_from_lagna"] = res["lagna"]
     res["present_any"] = any(res[k] for k in ("lagna", "moon", "venus"))
+    res["score"] = 2 * res["lagna"] + res["moon"] + res["venus"]          # lagna is twice as strong
+    res["lagna_percent"] = KUJA_LAGNA_PCT[lagna]
+    h = res["mars_house_from_lagna"]
+    ben = [p for p in ("Moon", "Mercury", "Jupiter") if rs(p) == mars]
+    asp = [p for p in ("Moon", "Mercury") if (rs(p) - mars) % 12 == 6] + \
+          (["Jupiter"] if (rs("Jupiter") - mars) % 12 in (4, 6, 8) else [])
+    par = []
+    if mars in (0, 7, 9, 4, 8, 11, 3) and (ben or asp):
+        par.append(2)
+    if h == 2 and lagna in (2, 5): par.append(3)
+    if h == 4 and lagna in (0, 7): par.append(4)
+    if h == 7 and lagna in (9, 3): par.append(5)
+    if h == 8 and lagna in (8, 11): par.append(6)
+    if h == 12 and lagna in (1, 6): par.append(7)
+    if rs("Moon") in (10, 4): par.append(8)
+    if any((rs(p) - lagna) % 12 in (0, 6) for p in ("Jupiter", "Venus")): par.append(9)
+    if h == 7 and (ben or asp): par.append(10)
+    if ((rs("Saturn") - lagna) % 12 + 1) in (1, 4, 7, 8, 12): par.append(11)
+    res["parihara"] = [{"rule": r, "text": KUJA_PARIHARA_TEXT[r]} for r in par]
+    res["net_present"] = res["present_any"] and not par
     return res
