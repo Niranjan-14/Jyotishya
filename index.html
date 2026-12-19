@@ -522,17 +522,19 @@ function sumPts(key){
   return{g,c};
 }
 function sumBlock(md,ad){
-  // md, ad = planet keys (ad optional)
-  const j=SUMJ,P=j.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const j=SUMJ,P=j.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b,nm=P.names;
   const v=ad?P.pairs[md][ad]:P.lords[md];
   const verdict={great:L('ಅತ್ಯಂತ ಅನುಕೂಲಕರ ಅವಧಿ','A very favourable period'),good:L('ಅನುಕೂಲಕರ ಅವಧಿ','A favourable period'),
     mixed:L('ಶುಭ ಮತ್ತು ಅಶುಭ ಎರಡೂ ಇರುವ ಅವಧಿ; ಎಚ್ಚರದಿಂದ ಮುಂದುವರಿಯಿರಿ','A mixed period; proceed with care'),
     hard:L('ಎಚ್ಚರ ಬೇಕಾದ ಅವಧಿ; ಮುಖ್ಯ ನಿರ್ಧಾರಗಳನ್ನು ಹಿರಿಯರ ಸಲಹೆಯೊಂದಿಗೆ ಮಾಡಿ','A period needing care; take important decisions with advice')}[v.rating];
-  const pk=sumPts(ad||md),mdp=ad?sumPts(md):null;
-  const lines=[];
-  if(pk.g)lines.push(`<div class="kv"><span class="pill f">＋</span><b style="text-align:left;font-weight:500">${pk.g}</b></div>`);
-  if(pk.c)lines.push(`<div class="kv"><span class="pill e">－</span><b style="text-align:left;font-weight:500">${pk.c}</b></div>`);
-  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${lines.join('')}`;
+  const one=(key,title)=>{const pk=sumPts(key),st=SUMJ.dasha_reading[key].state;
+    const rows=[];
+    if(pk.g)rows.push(`<div class="kv"><span class="pill f">＋</span><b style="text-align:left;font-weight:500">${pk.g}</b></div>`);
+    if(pk.c)rows.push(`<div class="kv"><span class="pill e">－</span><b style="text-align:left;font-weight:500">${pk.c}</b></div>`);
+    if(!rows.length)rows.push(`<div class="mute" style="font-size:13px">${L('ಈ ಗ್ರಹದ ಬಗ್ಗೆ ಗ್ರಂಥದಲ್ಲಿ ವಿಶೇಷ ಫಲ ಹೇಳಿಲ್ಲ','The book gives no specific result for this planet in this condition')}</div>`);
+    return `<div style="margin-top:8px"><b>${title}</b></div>${rows.join('')}`};
+  const body=ad?one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`)+one(ad,`${nm[ad]} ${L('ಭುಕ್ತಿ','antardasha')}`):one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`);
+  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${body}`;
 }
 function sumPick(kind,md,ad,a,b){
   const el=document.getElementById('sumsel');if(!el)return;
@@ -556,7 +558,7 @@ function strip(items){
 function summaryCard(j){
   if(!j.dasha_phala||!j.dasha_reading)return '';SUMJ=j;
   const kn=lang==='kn',L=(a,b)=>kn?a:b,P=j.dasha_phala,nm=P.names,n=Date.now();
-  const birth=pms(j.dasha.birth_dt),mds=j.dasha.mahadasha.map(m=>({key:m.key,s:pms(m.start_dt),e:pms(m.end_dt),k:'md'}));
+  const birth=pms(j.dasha.birth_dt),cap=birth+100*YMS,mds=j.dasha.mahadasha.map(m=>({key:m.key,s:pms(m.start_dt),e:Math.min(pms(m.end_dt),cap),k:'md'})).filter(m=>m.s<cap);
   const cm=j.dasha.mahadasha.find(m=>pms(m.start_dt)<=n&&n<pms(m.end_dt));if(!cm)return '';
   const mi=DORD.findIndex(d=>d[0]===cm.key);
   const ads=cm.antardasha.map((x,k)=>({key:DORD[(mi+k)%9][0],s:pdt(x.start),e:pdt(x.end)}));
@@ -567,14 +569,14 @@ function summaryCard(j){
   const fut=up.filter(x=>x.s>n&&x.s<n+12*365.25*864e5).map(x=>({...x,r:P.pairs[x.md][x.key].rating}));
   const nextG=fut.find(x=>x.r==='good'||x.r==='great'),nextH=fut.find(x=>x.r==='hard');
   const row=(x,lab)=>x?`<div class="kv"><span>${lab}</span><b>${nm[x.md]} – ${nm[x.key]}: ${fmtD(x.s,false)}</b></div>`:'';
-  setTimeout(()=>{const e=document.getElementById('sumad');if(e)e.innerHTML=strip(ads.map(x=>({...x,md:cm.key,k:'ad'})))},0);
+  window.sumNow=()=>{sumPick('ad',cm.key,ca.key,ca.s,ca.e);document.getElementById('sumad').innerHTML=strip(ads.map(x=>({...x,md:cm.key,k:'ad'})))};
+  setTimeout(()=>window.sumNow(),0);
   return `<div class="card"><h2>${L('ಸಾರಾಂಶ','Summary')}</h2>
-   <div class="note">${L('ಈಗ ನಡೆಯುತ್ತಿರುವ ಅವಧಿ','Running now')}: <b>${nm[cm.key]} ${L('ಮಹಾದಶೆ','mahadasha')} – ${nm[ca.key]} ${L('ಭುಕ್ತಿ','antardasha')}</b> (${fmtD(ca.s,false)} – ${fmtD(ca.e,false)})</div>
-   ${sumBlock(cm.key,ca.key)}
-   <h3 style="margin:12px 0 4px;font-size:14px">${L('ಜೀವನದ ಎಲ್ಲಾ ಮಹಾದಶೆ (ಒತ್ತಿದರೆ ವಿವರ)','Whole life by mahadasha (tap for details)')}</h3>${strip(mds)}
+   <div class="note">${L('ಈಗ ನಡೆಯುತ್ತಿರುವ ಅವಧಿ','Running now')}: <b>${nm[cm.key]} ${L('ಮಹಾದಶೆ','mahadasha')} – ${nm[ca.key]} ${L('ಭುಕ್ತಿ','antardasha')}</b> <button type="button" onclick="sumNow()" style="margin-left:6px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:2px 10px;color:var(--brand);font-weight:600">${L('ಈಗಿನ ಅವಧಿ ನೋಡಿ','Show now')}</button></div>
+   <div id="sumsel" style="border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--surf)"></div>
+   <h3 style="margin:12px 0 4px;font-size:14px">${L('ಜೀವನದ ಎಲ್ಲಾ ಮಹಾದಶೆ (ಒತ್ತಿದರೆ ಮೇಲೆ ವಿವರ ಬದಲಾಗುತ್ತದೆ)','Whole life by mahadasha (tap for details)')}</h3>${strip(mds)}
    <div class="mute" style="font-size:12px;margin:4px 0">${L('ಹಸಿರು = ಶುಭ · ಹಳದಿ = ಮಿಶ್ರ · ಕೆಂಪು = ಅಶುಭ','Green = favourable · amber = mixed · red = needing care')}</div>
    <h3 style="margin:10px 0 4px;font-size:14px">${L('ಆ ಮಹಾದಶೆಯ ಭುಕ್ತಿಗಳು','Antardashas of the chosen mahadasha')}</h3><div id="sumad"></div>
-   <div id="sumsel" class="note" style="margin-top:8px"></div>
    <h3 style="margin:12px 0 4px;font-size:14px">${L('ಮುಂದಿನ 12 ವರ್ಷಗಳು','Next 12 years')}</h3>${row(nextG,L('ಮುಂದಿನ ಶುಭ ಅವಧಿ','Next favourable'))}${row(nextH,L('ಮುಂದಿನ ಎಚ್ಚರದ ಅವಧಿ','Next period needing care'))}
    <div class="note">${L('ಇವು ಗ್ರಂಥಗಳ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು; ನಿರ್ದಿಷ್ಟ ಘಟನೆ ಅಥವಾ ದಿನಾಂಕದ ಭವಿಷ್ಯವಲ್ಲ.','These are tendencies from the classical rules, not predictions of specific events or dates.')}</div></div>`;
 }
