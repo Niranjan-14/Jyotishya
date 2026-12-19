@@ -737,14 +737,14 @@ function matchView(j){
   const birthRows=(B||G)?brow(L('ಜನ್ಮ ದಿನಾಂಕ','Birth date'),x=>x.date)+brow(L('ಜನ್ಮ ಸಮಯ','Birth time'),x=>x.time)+brow(L('ಜನ್ಮ ಸ್ಥಳ','Birth place'),x=>x.place)+brow(L('ಲಗ್ನ','Lagna'),x=>x.lagna)+brow(L('ಲೆಕ್ಕ ವಿಧಾನ','Method'),mth):'';
   const prof=`<div class="card"><h2>${L('ವಧು–ವರರ ವಿವರ','Bride and groom details')}</h2><table class="tbl"><tr><th></th><th>${bn}</th><th>${gn}</th></tr>${birthRows}
     ${f.profile.map(r=>`<tr><td><b>${r.label}</b></td><td>${r.bride}</td><td>${r.groom}</td></tr>`).join('')}</table></div>`;
-  const ash=`<div class="card"><h2>${L('ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟ ವಿವರ (ಹೋಲಿಕೆಗೆ)','Standard Ashtakoota in detail (for comparison)')}</h2><div class="note">${L('ಪ್ರತಿ ಕೂಟ ಏನನ್ನು ಸೂಚಿಸುತ್ತದೆ, ಇಬ್ಬರ ವಿವರ, ಗುಣ ಮತ್ತು ಫಲ.','What each koota stands for, both partners\' values, points and result.')}</div>`+
+  const ash=`<details class="card dtl-card noprint-keep"><summary style="font-weight:700;color:var(--brand);cursor:pointer;font-size:17px">${L('ಸಾಮಾನ್ಯ ಅಷ್ಟಕೂಟ ವಿವರ (ಹೋಲಿಕೆಗೆ)','Standard Ashtakoota in detail (for comparison)')}</summary><div class="note" style="margin-top:8px">${L('ಪ್ರತಿ ಕೂಟ ಏನನ್ನು ಸೂಚಿಸುತ್ತದೆ, ಇಬ್ಬರ ವಿವರ, ಗುಣ ಮತ್ತು ಫಲ.','What each koota stands for, both partners\' values, points and result.')}</div>`+
     f.ashtakoota.map((k,i)=>`<div class="koota ${k.band}"><div class="kh"><span class="nm">${i+1}. ${k.name}</span><span class="sc2"><b>${k.score}</b> / ${k.max}</span></div>
       <div class="bar"><i style="width:${k.score/k.max*100}%;background:var(--${k.band==='zero'?'bad':k.band==='part'?'accent':'ok'})"></i></div>
       <div class="mean">${k.meaning}</div>
       <div class="two vals"><div><small>${bn}</small><br><b>${k.bride}</b></div><div><small>${gn}</small><br><b>${k.groom}</b></div></div>
       ${k.extra?`<div class="mute">${k.extra}</div>`:''}<div class="res">${k.result}</div></div>`).join('')+`<div class="koota full"><div class="kh"><span class="nm">${L('ಒಟ್ಟು (ಎಲ್ಲವನ್ನೂ ಕೂಡಿದಾಗ)','Total (all added up)')}</span><span class="sc2"><b>${f.total}</b> / 36</span></div>
       <div class="mean" style="font-size:15px;color:var(--ink)">${f.ashtakoota.map(k=>k.score).join(' + ')} = <b>${f.total}</b></div>
-      <div class="mute">${L('ಪಂಚಾಂಗದ ಗುಣ ಕೋಷ್ಟಕವು ತನ್ನದೇ ಅಂತಿಮ ಸಂಖ್ಯೆ ನೀಡುತ್ತದೆ (ಮೇಲೆ ತೋರಿಸಿದೆ); ಅದರ ಕೂಟವಾರು ವಿಂಗಡಣೆ ಪುಸ್ತಕದಲ್ಲಿ ಮುದ್ರಿತವಾಗಿಲ್ಲ.','The panchanga guna table gives its own final number (shown above); its koota-wise split is not printed in the book.')}</div></div>`+`</div>`;
+      <div class="mute">${L('ಪಂಚಾಂಗದ ಗುಣ ಕೋಷ್ಟಕವು ತನ್ನದೇ ಅಂತಿಮ ಸಂಖ್ಯೆ ನೀಡುತ್ತದೆ (ಮೇಲೆ ತೋರಿಸಿದೆ); ಅದರ ಕೂಟವಾರು ವಿಂಗಡಣೆ ಪುಸ್ತಕದಲ್ಲಿ ಮುದ್ರಿತವಾಗಿಲ್ಲ.','The panchanga guna table gives its own final number (shown above); its koota-wise split is not printed in the book.')}</div></div>`+`</details>`;
   const dos=`<div class="card"><h2>${L('ದೋಷ ಪರಿಶೀಲನೆ ಮತ್ತು ಪರಿಹಾರ','Dosha check and cancellations')}</h2>
     ${f.doshas.map(x=>`<div class="kv" style="flex-direction:column;gap:2px"><span><b>${x.name}</b> <span class="pill ${dst[x.status][0]}">${dst[x.status][1]}</span></span><span class="mute" style="max-width:none">${x.text}</span></div>`).join('')}</div>`;
   const dash=`<div class="card"><h2>${L('ದಶಕೂಟ (ದಕ್ಷಿಣ ಭಾರತ ಪೊರುತ್ತಂ) ವಿವರ','Dashakoota (South Indian poruthams) in detail')}</h2>
