@@ -298,3 +298,104 @@ def rasi_lucky(i: int, lang="en"):
             "vara": [N.pick(N.VARA_EN, N.VARA_KN, v, lang) for v in r["vara"]],
             "gems": [_G[g][k] for g in r["gems"]], "colours": [_C[c][k] for c in r["colours"]],
             "direction": _D[r["dir"]][k], "numbers": r["nums"], "dates": r["dates"]}
+
+
+# ---- Vakra Rahu chakra (book p.79): facing direction of Rahu per clock hour ----
+_VK_KN = {"South-West": "ನೈಋತ್ಯ", "Ishanya-Agneya": "ಈಶಾನ್ಯ–ಆಗ್ನೇಯ", "West-North": "ಪಶ್ಚಿಮ–ಉತ್ತರ", "Agneya-Nairutya": "ಆಗ್ನೇಯ–ನೈಋತ್ಯ",
+          "North-East": "ಈಶಾನ್ಯ", "Nairutya-Vayavya": "ನೈಋತ್ಯ–ವಾಯವ್ಯ", "East-South": "ಪೂರ್ವ–ದಕ್ಷಿಣ", "Vayavya-Ishanya": "ವಾಯವ್ಯ–ಈಶಾನ್ಯ",
+          "North-West": "ವಾಯವ್ಯ"}
+_VK_EN = {"Ishanya-Agneya": "NE–SE", "West-North": "W–N", "Agneya-Nairutya": "SE–SW", "Nairutya-Vayavya": "SW–NW",
+          "East-South": "E–S", "Vayavya-Ishanya": "NW–NE", "South-West": "SW", "North-East": "NE", "North-West": "NW"}
+
+
+def vakra_table(lang="en"):
+    m = _VK_KN if lang == "kn" else _VK_EN
+    rows = []
+    for i in range(12):
+        h1 = (6 + i) % 24
+        h2 = (h1 + 1) % 24
+        rows.append({"day_hour": f"{h1:02d}:00–{h2:02d}:00", "day": m[VAKRA_DAY[i]],
+                     "night_hour": f"{(h1 + 12) % 24:02d}:00–{(h2 + 12) % 24:02d}:00", "night": m[VAKRA_NIGHT[i]]})
+    return rows
+
+
+# ---- Same-star (ekanakshatra) and related marriage rules (book p.81) ----
+EKA_GOOD = {3, 9, 21, 25, 26}
+EKA_MID = {0, 4, 5, 6, 7, 10, 13, 16}
+EKA_BAD = {2, 15}
+EKA_PROHIBITED = {1, 8, 11, 12, 14, 17, 18, 19, 20, 22, 23, 24}
+VARJYA_PAIRS = [(1, 2), (7, 8), (22, 23)]  # same-rasi pairs the book forbids
+
+
+def same_star_rules(bride_moon: float, groom_moon: float, lang="en"):
+    kn = lang == "kn"
+    seg = 360 / 27
+    bn, gn = int(bride_moon // seg), int(groom_moon // seg)
+    bp, gp = int(bride_moon % seg // (seg / 4)), int(groom_moon % seg // (seg / 4))
+    br, gr = int(bride_moon // 30), int(groom_moon // 30)
+    out = []
+    if bn == gn:
+        grade = ("good" if bn in EKA_GOOD else "mid" if bn in EKA_MID else "bad" if bn in EKA_BAD else "no")
+        txt = {"good": ("Same star: this star is considered good for a same-star match.", "ಒಂದೇ ನಕ್ಷತ್ರ: ಈ ನಕ್ಷತ್ರ ಏಕನಕ್ಷತ್ರ ವಿವಾಹಕ್ಕೆ ಉತ್ತಮ."),
+               "mid": ("Same star: medium (madhyama) for a same-star match.", "ಒಂದೇ ನಕ್ಷತ್ರ: ಏಕನಕ್ಷತ್ರ ವಿವಾಹಕ್ಕೆ ಮಧ್ಯಮ."),
+               "bad": ("Same star: inauspicious for a same-star match.", "ಒಂದೇ ನಕ್ಷತ್ರ: ಏಕನಕ್ಷತ್ರ ವಿವಾಹಕ್ಕೆ ಅಶುಭ."),
+               "no": ("Same star: this star is firmly prohibited for a same-star match.", "ಒಂದೇ ನಕ್ಷತ್ರ: ಈ ನಕ್ಷತ್ರ ಏಕನಕ್ಷತ್ರ ವಿವಾಹಕ್ಕೆ ನಿಷಿದ್ಧ.")}[grade]
+        out.append({"ok": grade in ("good", "mid"), "text": txt[1 if kn else 0]})
+        if br == gr:
+            ok = gp < bp
+            out.append({"ok": ok, "text": ("Same star and sign: acceptable when the groom's pada is earlier than the bride's — " + ("it is." if ok else "it is not."))
+                        if not kn else ("ಒಂದೇ ನಕ್ಷತ್ರ-ರಾಶಿ: ವರನ ಪಾದ ವಧುವಿನ ಪಾದಕ್ಕಿಂತ ಮೊದಲಿದ್ದರೆ ಶುಭ — " + ("ಹೌದು." if ok else "ಇಲ್ಲ."))})
+        else:
+            ok = (gr + 1) % 12 == br
+            out.append({"ok": ok, "text": ("Same star, different signs: acceptable when the groom's sign comes just before the bride's — " + ("it does." if ok else "it does not."))
+                        if not kn else ("ಒಂದೇ ನಕ್ಷತ್ರ, ಬೇರೆ ರಾಶಿ: ವರನ ರಾಶಿ ವಧುವಿನ ರಾಶಿಗಿಂತ ಮೊದಲಿದ್ದರೆ ಶುಭ — " + ("ಹೌದು." if ok else "ಇಲ್ಲ."))})
+    if br == gr:
+        for a, b in VARJYA_PAIRS:
+            if {bn, gn} == {a, b}:
+                out.append({"ok": False, "text": "Same sign with this star pair is prohibited in the book." if not kn else
+                            "ಒಂದೇ ರಾಶಿಯಲ್ಲಿ ಈ ನಕ್ಷತ್ರ ಜೋಡಿ ನಿಷಿದ್ಧ."})
+    return out
+
+
+# ---- Vastu / house building (book p.83, generic part) ----
+VASTU_HEAD = [  # (months en, months kn, direction en, direction kn)
+    (["Bhadrapada", "Ashwayuja", "Kartika"], ["ಭಾದ್ರಪದ", "ಆಶ್ವಯುಜ", "ಕಾರ್ತಿಕ"], "East", "ಪೂರ್ವ"),
+    (["Margashira", "Pushya", "Magha"], ["ಮಾರ್ಗಶಿರ", "ಪುಷ್ಯ", "ಮಾಘ"], "South", "ದಕ್ಷಿಣ"),
+    (["Phalguna", "Chaitra", "Vaishakha"], ["ಫಾಲ್ಗುಣ", "ಚೈತ್ರ", "ವೈಶಾಖ"], "West", "ಪಶ್ಚಿಮ"),
+    (["Jyeshtha", "Ashadha", "Shravana"], ["ಜ್ಯೇಷ್ಠ", "ಆಷಾಢ", "ಶ್ರಾವಣ"], "North", "ಉತ್ತರ"),
+]
+DOOR_BY_RASI = [  # birth rasi -> door direction (book method 4)
+    (["Meena", "Vrischika", "Karka"], ["ಮೀನ", "ವೃಶ್ಚಿಕ", "ಕರ್ಕಾಟಕ"], "East", "ಪೂರ್ವ"),
+    (["Tula", "Kumbha", "Vrishabha"], ["ತುಲಾ", "ಕುಂಭ", "ವೃಷಭ"], "West", "ಪಶ್ಚಿಮ"),
+    (["Kanya", "Mithuna", "Makara"], ["ಕನ್ಯಾ", "ಮಿಥುನ", "ಮಕರ"], "South", "ದಕ್ಷಿಣ"),
+    (["Mesha", "Simha", "Dhanus"], ["ಮೇಷ", "ಸಿಂಹ", "ಧನು"], "North", "ಉತ್ತರ"),
+]
+
+
+def vastu(lang="en"):
+    k = 1 if lang == "kn" else 0
+    head = [{"months": ", ".join(m[k] if False else (m_kn if k else m_en) for m_en, m_kn in zip(m[0], m[1])), "dir": m[2 + k]} for m in VASTU_HEAD]
+    door = [{"rasis": ", ".join(r_kn if k else r_en for r_en, r_kn in zip(m[0], m[1])), "dir": m[2 + k]} for m in DOOR_BY_RASI]
+    return {"head": head, "door_by_rasi": door}
+
+
+# ---- Gowli (house-lizard) results, rows = direction, columns Sun..Sat (book p.83) ----
+GOWLI_DIRS = [("East", "ಪೂರ್ವ"), ("South-East", "ಆಗ್ನೇಯ"), ("South", "ದಕ್ಷಿಣ"), ("South-West", "ನೈಋತ್ಯ"), ("West", "ಪಶ್ಚಿಮ"),
+              ("North-West", "ವಾಯವ್ಯ"), ("North", "ಉತ್ತರ"), ("North-East", "ಈಶಾನ್ಯ"), ("Above", "ಊರ್ಧ್ವ"), ("Ground", "ಭೂಮಿ")]
+_GOWLI = [  # (kn, en) per weekday
+    [("ಭಯ", "Fear"), ("ಧನಲಾಭ", "Gain of wealth"), ("ಸಂಪತ್ಪ್ರಾಪ್ತಿ", "Gain of prosperity"), ("ಸಂತೋಷ", "Joy"), ("ಅಶುಭ", "Inauspicious"), ("ಶುಭವಾರ್ತಾ", "Good news"), ("ಬಹುವಾರ್ತಾ", "Plenty of news")],
+    [("ಮೃತಿವಾರ್ತೆ", "News of a death"), ("ಕಲಹ", "Quarrel"), ("ಬಂಧುಲಾಭ", "Gain through relatives"), ("ಧನಲಾಭ", "Gain of wealth"), ("ಬಂಧುಸನ್ಮಾನ", "Honour from kin"), ("ಅಲಂಕಾರ", "Adornment"), ("ಗಂಧದ್ರವ್ಯಲಾಭ", "Gain of perfumes")],
+    [("ಸುಖ", "Comfort"), ("ಆಮಿತ್ರಾಗಮನ", "Arrival of a visitor"), ("ದುಃಖವಾರ್ತಾ", "Sad news"), ("ವ್ಯಾಧಿ", "Illness"), ("ಧನಲಾಭ", "Gain of wealth"), ("ಬಂಧುದರ್ಶನ", "Meeting kin"), ("ರಾಜದರ್ಶನ", "Meeting an authority")],
+    [("ಬಂಧುದರ್ಶನ", "Meeting kin"), ("ಹಾನಿವಾರ್ತೆ", "News of loss"), ("ಶತ್ರುಭಯ", "Fear of enemies"), ("ಬಂಧುಹಾನಿ", "Loss of kin"), ("ಸರ್ವಕಾರ್ಯಸಿದ್ಧಿ", "Success in all undertakings"), ("ಬಹುವಾರ್ತಾ", "Plenty of news"), ("ರೋಗಪ್ರಾಪ್ತಿ", "Illness")],
+    [("ಕಲಹ", "Quarrel"), ("ಸಭಾಪ್ರವೇಶ", "Entry into an assembly"), ("ಕಾರ್ಯಸಿದ್ಧಿ", "Success in work"), ("ಭಯ", "Fear"), ("ಹಾನಿವಾರ್ತಾ", "News of loss"), ("ಸಂತೋಷ", "Joy"), ("ವಸ್ತ್ರಲಾಭ", "Gain of clothes")],
+    [("ವಸ್ತ್ರಲಾಭ", "Gain of clothes"), ("ಅಮಂಗಳ", "Inauspicious"), ("ದೂರವಾರ್ತಾ", "News from afar"), ("ಅರ್ಥನಾಶ", "Loss of wealth"), ("ಶುಭವಾರ್ತಾ", "Good news"), ("ಗೃಹಕಲಹ", "Domestic quarrel"), ("ನವಸ್ತ್ರೀಸುಖ", "New companionship")],
+    [("ಧನಲಾಭ", "Gain of wealth"), ("ವಸ್ತ್ರಲಾಭ", "Gain of clothes"), ("ಶತ್ರುಭಯ", "Fear of enemies"), ("ಸುಖ", "Comfort"), ("ಕಾರ್ಯಭಂಗ", "Work obstructed"), ("ಗೃಹವಾರ್ತಾ", "News of home"), ("ಪ್ರಿಯವಾರ್ತಾ", "Pleasant news")],
+    [("ಲಾಭವಾರ್ತೆ", "News of gain"), ("ವಿವಾಹವಾರ್ತಾ", "News of a wedding"), ("ಪ್ರಯಾಣ", "Travel"), ("ಕಾರ್ಯಭಂಗ", "Work obstructed"), ("ಭೋಜನಸೌಖ್ಯ", "A good meal"), ("ಶತ್ರುಭಯ", "Fear of enemies"), ("ಚೋರಾಗಮನ", "Arrival of a thief")],
+    [("ಜಯ", "Victory"), ("ಹಾನಿವಾರ್ತಾ", "News of loss"), ("ದೂರಪ್ರಯಾಣ", "Long journey"), ("ಶುಭವಾರ್ತಾ", "Good news"), ("ಕಲಹ", "Quarrel"), ("ವಸ್ತ್ರಲಾಭ", "Gain of clothes"), ("ಕಾರ್ಯಹಾನಿ", "Loss in work")],
+    [("ಇಷ್ಟಾರ್ಥಸಿದ್ಧಿ", "Wish fulfilled"), ("ಐಶ್ವರ್ಯಪ್ರಾಪ್ತಿ", "Gain of riches"), ("ಧನಲಾಭ", "Gain of wealth"), ("ಐಶ್ವರ್ಯ", "Prosperity"), ("ಕಲಹ", "Quarrel"), ("ಸೂತಕಸ್ನಾನ", "Bath for sutaka (impurity)"), ("ಸರ್ವಕಾರ್ಯಸಿದ್ಧಿ", "Success in all undertakings")],
+]
+
+
+def gowli(lang="en"):
+    k = 1 if lang == "kn" else 0
+    return {"dirs": [d[k] for d in GOWLI_DIRS], "rows": [[c[1 - k] if False else (c[0] if k else c[1]) for c in r] for r in _GOWLI]}

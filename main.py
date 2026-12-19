@@ -93,6 +93,9 @@ def get_info(lang: str = "en"):
     d = ref.info(lang_of(lang))
     d["gochara"] = ref.gochara_table(lang_of(lang))
     d["events"] = list(cal.EVENTS)
+    d["vakra"] = ref.vakra_table(lang_of(lang))
+    d["vastu"] = ref.vastu(lang_of(lang))
+    d["gowli"] = ref.gowli(lang_of(lang))
     d["rasi_lucky"] = [ref.rasi_lucky(i, lang_of(lang)) for i in range(12)]
     return d
 
@@ -184,7 +187,8 @@ def post_match(r: MatchReq):
     bm, bmang = person_moon(r.bride, _sys(r.system))
     gm, gmang = person_moon(r.groom, _sys(r.system))
     out = {"ashtakoota": match.ashtakoota(bm, gm), "dashakoota": match.dashakoota(bm, gm),
-           "book_guna": gunagrid.lookup(bm, gm, lang_of(r.lang))}
+           "book_guna": gunagrid.lookup(bm, gm, lang_of(r.lang)),
+           "same_star": ref.same_star_rules(bm, gm, lang_of(r.lang))}
     if bmang is not None and gmang is not None:
         out["manglik"] = {
             "bride": bmang, "groom": gmang,
