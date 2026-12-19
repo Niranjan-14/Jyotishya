@@ -3,40 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#34306b">
+<meta name="theme-color" content="#6e1a26">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>Jyotish Panchanga</title>
 <style>
-:root{--bg:#f6f3ec;--card:#ffffff;--surf:#ffffff;--ink:#23223a;--mute:#6f6e86;--brand:#34306b;--brand2:#5b4a9a;--accent:#c9962b;--ok:#2f7d5a;--bad:#b8473f;--line:#e6e2f0;--soft:#efeaf8;--okbg:#e4f3ec;--badbg:#f9e6e4;--hl:#fbf1d9;--shadow:0 1px 2px rgba(35,34,58,.06),0 6px 18px rgba(35,34,58,.06)}
-@media (prefers-color-scheme:dark){:root{--bg:#14131f;--card:#1e1d2e;--surf:#262539;--ink:#ecebf7;--mute:#a09fb8;--brand:#b8aef0;--brand2:#8f82e0;--accent:#e2b550;--ok:#6fd0a0;--bad:#f09890;--line:#33314a;--soft:#2a2840;--okbg:#1d3a2e;--badbg:#44262a;--hl:#3a3220;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+:root{--bg:#fbf5e9;--card:#fffdf8;--surf:#fffaf0;--ink:#2e201b;--mute:#7b6a5d;--brand:#7a1f2b;--brand2:#a3342f;--accent:#d9921f;--ok:#2c7a4d;--bad:#b3362d;--line:#ecdfc6;--soft:#f6ebd4;--okbg:#e3f1e6;--badbg:#f8e4de;--hl:#fcefc9;--shadow:0 1px 2px rgba(90,50,20,.06),0 8px 22px rgba(90,50,20,.07);--serif:"KnSerif","Noto Serif Kannada","Noto Serif",Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1210;--card:#271a17;--surf:#30211d;--ink:#f6ead7;--mute:#b9a591;--brand:#f0b66a;--brand2:#e08a4f;--accent:#e9a93b;--ok:#79d19c;--bad:#f09a8c;--line:#43302a;--soft:#33231f;--okbg:#1d3a2b;--badbg:#472622;--hl:#3b2f1a;--shadow:0 1px 2px rgba(0,0,0,.5)}}
+@font-face{font-family:"KnSerif";src:url(/fonts/serif-kn.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Kannada","Noto Sans",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:72px}
-header{background:linear-gradient(120deg,#2b2760,#4a3b8c);color:#fff;box-shadow:0 2px 12px rgba(35,34,58,.25);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:5}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Kannada","Noto Sans",Roboto,sans-serif;font-size:16px;line-height:1.45;background:var(--bg);color:var(--ink);padding-bottom:78px}
+header{background:linear-gradient(120deg,#5e1420,#8c2a30 60%,#a3442c);color:#fff;border-bottom:3px solid #d9a441;box-shadow:0 3px 14px rgba(70,20,10,.3);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:5}
 header .row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:space-between}
-header h1{font-size:18px;margin:0;white-space:nowrap}header select{min-width:0;max-width:100%;flex:1 1 auto;width:auto}
+header h1{font-family:var(--serif);font-size:21px;font-weight:700;margin:0;white-space:nowrap;color:#ffe3a6;letter-spacing:.2px}header select{min-width:0;max-width:100%;flex:1 1 auto;width:auto}
 select,input,button{font:inherit}
 select,input[type=date],input[type=time],input[type=number],input[type=text]{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surf);color:var(--ink);max-width:100%}
-header select{background:rgba(255,255,255,.16);color:#fff;border:0}header select option{color:#23223a}
-.lang{background:var(--accent);color:#2a2000;border:0;border-radius:8px;padding:7px 10px;font-weight:600}
+header select{background:rgba(255,235,200,.18);color:#fff;border:0}header select option{color:#2e201b}
+.lang{background:#e2a93a;color:#3a1c00;border:0;border-radius:8px;padding:7px 10px;font-weight:600}
 main{padding:12px;max-width:760px;margin:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin:0 0 12px;box-shadow:var(--shadow)}
-.card h2{font-size:15px;margin:0 0 8px;color:var(--brand)}
-.hero{background:linear-gradient(135deg,#2b2760 0%,#5b4a9a 60%,#8a6ab5 100%);color:#fff;border:0}
-.hero h2{color:#f3d58a}
-.hero .big{font-size:22px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 17px;margin:0 0 12px;box-shadow:var(--shadow)}
+.card h2{font-family:var(--serif);font-size:18px;font-weight:700;margin:0 0 10px;color:var(--brand)}
+.hero{background:radial-gradient(circle at 88% 20%,rgba(255,214,130,.28) 0 2px,transparent 3px),repeating-radial-gradient(circle at 88% 20%,rgba(255,214,130,.13) 0 1px,transparent 1px 14px),linear-gradient(135deg,#5e1420 0%,#8c2a30 62%,#b4562b 100%);color:#fff;border:0;border-bottom:3px solid #d9a441;padding:16px 18px}
+.hero h2{color:#ffe3a6}.hero .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hero .chip{background:rgba(255,227,166,.16);border:1px solid rgba(255,227,166,.45);color:#ffe9b8;border-radius:99px;padding:3px 11px;font-size:14px}
+.hero .big{font-family:var(--serif);font-size:30px;font-weight:700;color:#fff;line-height:1.2;margin:2px 0 4px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .kv:last-child{border:0}
 .kv>span{flex:0 0 auto;max-width:55%}
 #iwres .kv,#ip-rasi .kv{flex-direction:column;gap:3px;padding:10px 0}#iwres .kv>span,#ip-rasi .kv>span{max-width:none;color:var(--mute);font-size:14px}#iwres .kv b,#ip-rasi .kv b{text-align:left;font-size:18px;line-height:1.55;font-weight:600}.kv b{text-align:right;white-space:normal;overflow-wrap:anywhere;min-width:0}
 html,body{overflow-x:hidden;max-width:100%}.card{max-width:100%;overflow-wrap:anywhere}
 .mute{color:var(--mute);font-size:13px}
-.hero .mute{color:#ddd8f5}
+.hero .mute{color:#f1d9b5}
 .pill{display:inline-block;white-space:nowrap;font-size:12px;border-radius:99px;padding:2px 8px;background:var(--hl);color:#7a5a10;margin:2px 3px 0 0}
 .pill.f{background:var(--okbg);color:var(--ok)}.pill.e{background:var(--badbg);color:var(--bad)}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);box-shadow:0 -4px 16px rgba(35,34,58,.08);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav button{flex:1;background:none;border:0;padding:9px 2px 7px;font-size:11px;color:var(--mute)}
-nav button .i{display:block;font-size:20px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);box-shadow:0 -4px 18px rgba(90,50,20,.1);border-top:2px solid #e2c27a;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;padding:9px 2px 7px;font-size:12px;color:var(--mute)}
+nav button .i{display:block;height:26px}nav button .i svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav button.on .i svg{stroke-width:2.2}nav button.on{position:relative}nav button.on::before{content:'';position:absolute;top:-2px;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
 nav button.on{color:var(--brand);font-weight:700}
 .dnav{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .dnav button{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px;padding:8px 12px}
@@ -50,7 +51,7 @@ nav button.on{color:var(--brand);font-weight:700}
 .cell .tg.a{color:var(--bad)}
 .seg{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;background:var(--soft);padding:3px;border-radius:12px}
 .seg button{flex:1 1 30%;border:0;background:transparent;color:var(--mute);padding:8px 2px;border-radius:9px;font-size:13px;font-weight:600}
-.seg button.on{background:var(--brand);color:var(--bg)}.seg.sm button{padding:6px 2px}
+.seg button.on{background:var(--brand);color:#fff7e6}.seg.sm button{padding:6px 2px}
 .g-ok{color:var(--ok)}.g-bad{color:var(--bad)}.xs{overflow-x:auto}.tbl.av td,.tbl.av th{text-align:center;padding:5px 2px;font-size:12px}
 .tbl.av tr.sav td{border-top:2px solid var(--line)}.hi{color:#2e8b57}.lo{color:#c0392b}
 .bar{position:relative;height:8px;background:var(--soft);border-radius:6px;margin:4px 0 8px}.bar i{display:block;height:100%;border-radius:6px}.bar u{position:absolute;top:-2px;width:2px;height:12px;background:var(--mute)}
@@ -62,12 +63,12 @@ nav button.on{color:var(--brand);font-weight:700}
 .bar i{display:block;height:100%;background:var(--ok)}
 .tabs{display:flex;gap:6px;margin-bottom:10px}
 .tabs button{flex:1;padding:8px;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px}
-.tabs button.on{background:var(--brand2);color:#fff;border-color:var(--brand)}
+.tabs button.on{background:var(--brand);color:#fff7e6;border-color:var(--brand)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 label{font-size:12px;color:var(--mute);display:block;margin:6px 0 2px}
 label+*{width:100%}
-.btn{width:100%;background:linear-gradient(120deg,#34306b,#5b4a9a);color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;margin-top:10px}
-.score{font-size:34px;font-weight:800;color:var(--brand)}
+.btn{width:100%;background:linear-gradient(120deg,#6e1a26,#a3342f);color:#fff;border:0;border-radius:10px;padding:12px;font-weight:700;margin-top:10px}
+.score{font-family:var(--serif);font-size:36px;font-weight:800;color:var(--brand)}
 .sc{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,76px);gap:3px}
 .sc div{border:1px solid var(--line);border-radius:6px;font-size:10.5px;padding:2px;background:var(--surf);overflow:hidden}
 .sc .mid{grid-column:2/4;grid-row:2/4;display:flex;align-items:center;justify-content:center;text-align:center;border:0;background:none;font-size:12px;color:var(--mute)}
@@ -100,6 +101,12 @@ details.ad{margin:2px 0 4px 6px;padding:0 6px;border-left:3px solid var(--line)}
 details.ad.now{border-left-color:var(--accent)}
 details.ad>summary{font-weight:500;padding:6px 0}
 .pdr{font-size:13px;padding:4px 0 4px 8px}.pdr.now{font-weight:700;color:var(--brand)}
+.slot{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0 11px 12px;margin:0 0 6px;border-left:5px solid var(--line);border-radius:4px;background:var(--surf)}
+.slot.f{border-left-color:var(--ok)}.slot.e{border-left-color:var(--bad)}
+.slot .nm{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);line-height:1.25}
+.slot.f .nm{color:var(--ok)}.slot.e .nm{color:var(--bad)}
+.slot .ds{display:block;font-size:14px;color:var(--mute);margin-top:3px;line-height:1.4}
+.slot .tm{font-size:19px;font-weight:700;white-space:nowrap;padding-right:12px;color:var(--ink);text-align:right}
 .sec{display:none}.sec.on{display:block}
 .loading{text-align:center;padding:30px;color:var(--mute)}
 </style>
@@ -142,7 +149,7 @@ const T={
   lagna:"Lagna",planets:"Planets",house:"House",dashaT:"Vimshottari Dasha",balance:"Dasha balance at birth",yrs:"yrs",
   event:"Event",from:"From",to:"To",find:"Find days",none:"No days matched in this range.",
   vivaha:"Marriage",griha_pravesha:"Griha Pravesha",upanayana:"Upanayana",vahana:"Vehicle purchase",
-  today_:"Today",loading:"Calculating…",err:"Could not load. Check connection.",
+  today:"Today",today_:"Today",loading:"Calculating…",err:"Could not load. Check connection.",
   mars:"Mars house from Lagna",balanced:"Balanced",unbalanced:"Not balanced",
   rep_birth:"Birth details",rep_janma:"Janma details (Avakahada)",rep_pl:"Planetary positions",rep_hs:"Houses (Bhava)",
   rep_nv:"Navamsa (D9)",rep_cur:"Running dasha",rep_ss:"Saturn transit (Sade Sati)",
@@ -187,7 +194,7 @@ const T={
   lagna:"ಲಗ್ನ",planets:"ಗ್ರಹಗಳು",house:"ಭಾವ",dashaT:"ವಿಂಶೋತ್ತರಿ ದಶಾ",balance:"ಜನನ ಕಾಲದ ದಶಾ ಶಿಲ್ಕು",yrs:"ವರ್ಷ",
   event:"ಕಾರ್ಯ",from:"ಇಂದ",to:"ವರೆಗೆ",find:"ದಿನಗಳನ್ನು ಹುಡುಕಿ",none:"ಈ ಅವಧಿಯಲ್ಲಿ ಯಾವ ದಿನವೂ ಸಿಗಲಿಲ್ಲ.",
   vivaha:"ವಿವಾಹ",griha_pravesha:"ಗೃಹ ಪ್ರವೇಶ",upanayana:"ಉಪನಯನ",vahana:"ವಾಹನ ಖರೀದಿ",
-  today_:"ಇಂದು",loading:"ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…",err:"ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.",
+  today:"ಇಂದು",today_:"ಇಂದು",loading:"ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…",err:"ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.",
   mars:"ಲಗ್ನದಿಂದ ಕುಜನ ಭಾವ",balanced:"ಸಮತೋಲನ",unbalanced:"ಸಮತೋಲನವಿಲ್ಲ",
   rep_birth:"ಜನನ ವಿವರ",rep_janma:"ಜನ್ಮ ವಿವರ (ಅವಕಹಡ)",rep_pl:"ಗ್ರಹ ಸ್ಥಿತಿ",rep_hs:"ಭಾವಗಳು",
   rep_nv:"ನವಾಂಶ (D9)",rep_cur:"ನಡೆಯುತ್ತಿರುವ ದಶಾ",rep_ss:"ಶನಿ ಸಂಚಾರ (ಸಾಡೇಸಾತಿ)",
@@ -196,11 +203,11 @@ const T={
   vashya:"ವಶ್ಯ",rajju:"ರಜ್ಜು",ll:"ಲಗ್ನಾಧಿಪತಿ",planet:"ಗ್ರಹ",rasi:"ರಾಶಿ",deg:"ಅಂಶ",nk:"ನಕ್ಷತ್ರ-ಪಾದ",nkl:"ನಕ್ಷ. ಅಧಿಪತಿ",
   rl:"ರಾಶ್ಯಾಧಿಪತಿ",nv:"ನವಾಂಶ",st:"ಸ್ಥಿತಿ",bh:"ಭಾವ",lord:"ಅಧಿಪತಿ",lordin:"ಅಧಿಪತಿ ಇರುವ ಭಾವ",pls:"ಗ್ರಹಗಳು",md:"ಮಹಾದಶಾ",ad:"ಅಂತರ್ದಶಾ",
   best:"ಶುಭ ಮತ್ತು ಅಶುಭ ಸಮಯ",bestT:"ಶುಭ ಸಮಯ",avoidT:"ವರ್ಜ್ಯ ಸಮಯ",chog:"ಚೌಘಡಿಯ",dayT:"ಹಗಲು",nightT:"ರಾತ್ರಿ",Amrit:"ಅಮೃತ",Shubh:"ಶುಭ",Labh:"ಲಾಭ",Char:"ಚರ",Udveg:"ಉದ್ವೇಗ",Rog:"ರೋಗ",Kaal:"ಕಾಲ",
-  goodT:"ಶುಭ ಸಮಯ",badT:"ಅಶುಭ ಸಮಯ – ವರ್ಜ್ಯ",avgT:"ಮಧ್ಯಮ",bestH:"ಶುಭ ಸಮಯಗಳು",avoidH:"ಅಶುಭ ಸಮಯಗಳು – ವರ್ಜ್ಯ",
+  goodT:"ಶುಭ ಸಮಯ",badT:"ಅಶುಭ ಸಮಯ",avgT:"ಮಧ್ಯಮ",bestH:"ಶುಭ ಸಮಯಗಳು",avoidH:"ಅಶುಭ ಸಮಯಗಳು",
   d_brahma:"ಪೂಜೆ, ಅಧ್ಯಯನ, ಧ್ಯಾನಕ್ಕೆ ಉತ್ತಮ",d_abhijit:"ಎಲ್ಲ ಮುಖ್ಯ ಕಾರ್ಯಗಳಿಗೆ ಅತ್ಯಂತ ಶುಭ",
-  d_rahu:"ನೂತನ ಅಥವಾ ಮುಖ್ಯ ಕಾರ್ಯಾರಂಭ ವರ್ಜ್ಯ",d_yama:"ಶುಭ ಅಥವಾ ನೂತನ ಕಾರ್ಯ ವರ್ಜ್ಯ",d_gulika:"ನೂತನ ಆರಂಭ ವರ್ಜ್ಯ",d_varjyam:"ಶುಭ ಕಾರ್ಯ ವರ್ಜ್ಯ",
+  d_rahu:"ನೂತನ ಅಥವಾ ಮುಖ್ಯ ಕಾರ್ಯಾರಂಭ ನಿಷಿದ್ಧ",d_yama:"ಶುಭ ಅಥವಾ ನೂತನ ಕಾರ್ಯ ನಿಷಿದ್ಧ",d_gulika:"ನೂತನ ಆರಂಭ ನಿಷಿದ್ಧ",d_varjyam:"ಶುಭ ಕಾರ್ಯ ನಿಷಿದ್ಧ",
   d_Amrit:"ಅತ್ಯುತ್ತಮ – ಎಲ್ಲ ಕಾರ್ಯಗಳಿಗೂ ಶುಭ",d_Shubh:"ಶುಭ – ಮಂಗಳ ಕಾರ್ಯಕ್ಕೆ ಅನುಕೂಲ",d_Labh:"ಶುಭ – ಲಾಭ, ವ್ಯಾಪಾರಕ್ಕೆ ಉತ್ತಮ",d_Char:"ಮಧ್ಯಮ – ಪ್ರಯಾಣಕ್ಕೆ ಯೋಗ್ಯ",
-  d_Udveg:"ಅಶುಭ – ಮುಖ್ಯ ಕಾರ್ಯ ವರ್ಜ್ಯ",d_Rog:"ಅಶುಭ – ಮುಖ್ಯ ಕಾರ್ಯ ವರ್ಜ್ಯ",d_Kaal:"ಅಶುಭ – ಮುಖ್ಯ ಕಾರ್ಯ ವರ್ಜ್ಯ",
+  d_Udveg:"ಮುಖ್ಯ ಕಾರ್ಯ ನಿಷಿದ್ಧ",d_Rog:"ಮುಖ್ಯ ಕಾರ್ಯ ನಿಷಿದ್ಧ",d_Kaal:"ಮುಖ್ಯ ಕಾರ್ಯ ನಿಷಿದ್ಧ",
   chartKey:"ಗ್ರಹ ಸಂಕೇತ",asc:"ಲ",
   place:"ಜನ್ಮ ಸ್ಥಳ (ಭಾರತದ ಯಾವುದೇ ಸ್ಥಳ)",placePh:"ಹಳ್ಳಿ, ಊರು ಅಥವಾ ನಗರ ಟೈಪ್ ಮಾಡಿ…",pickPlace:"ಪಟ್ಟಿಯಿಂದ ಜನ್ಮ ಸ್ಥಳ ಆರಿಸಿ",
   noPlace:"ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ – ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅಕ್ಷಾಂಶ,ರೇಖಾಂಶ ನೀಡಿ",searching:"ಹುಡುಕುತ್ತಿದೆ…",pd:"ಪ್ರತ್ಯಂತರ ದಶಾ",now:"ಈಗ ನಡೆಯುತ್ತಿದೆ",
@@ -240,7 +247,13 @@ const err=e=>`<div class="err">${t('err')}<br><small>${e.message||e}</small></di
 const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
 
 function buildNav(){
-  const items=[['today','☀️'],['cal','📅'],['match','💞'],['chart','🪐'],['muhurta','🕉️'],['info','📖']];
+  const IC={today:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg>',
+ cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3"/></svg>',
+ match:'<svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>',
+ chart:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 3.5l17 17M20.5 3.5l-17 17M12 3.5l8.5 8.5L12 20.5 3.5 12z"/></svg>',
+ muhurta:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 7v5.2l3.4 2"/></svg>',
+ info:'<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5v13"/></svg>'};
+  const items=Object.keys(IC).map(k=>[k,IC[k]]);
   $('#nav').innerHTML=items.map(([k,i])=>`<button data-t="${k}" class="${tab===k?'on':''}"><span class="i">${i}</span>${t(k)}</button>`).join('');
   document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 }
@@ -285,18 +298,19 @@ async function rToday(){
     d.varjyam.forEach(v=>avoid.push([t('varjyam'),v.start+' – '+v.end,t('d_varjyam')]));
     ch.filter(x=>x.kind==='bad').forEach(x=>avoid.push([t(x.name),x.start+' – '+x.end,t('d_'+x.name)]));
     avoid.sort((p,q)=>p[1]<q[1]?-1:1);
-    const row=(p,cls)=>`<div class="kv"><span><span class="pill ${cls}">${p[0]}</span><br><small class="mute">${p[2]}</small></span><b>${p[1]}</b></div>`;
+    const row=(p,cls)=>`<div class="slot ${cls}"><div><span class="nm">${p[0]}</span><span class="ds">${p[2]}</span></div><div class="tm">${p[1]}</div></div>`;
     const kindTxt={good:t('goodT'),bad:t('badT'),neutral:t('avgT')};
     const chRows=a=>a.map(x=>`<div class="kv"><span><span class="pill ${x.kind==='good'?'f':x.kind==='bad'?'e':''}">${t(x.name)}</span> <small class="mute">${kindTxt[x.kind]}</small></span><b>${x.start} – ${x.end}</b></div>`).join('');
     el.innerHTML=`
     <div class="dnav"><button id="pv">‹</button><input type="date" id="dt" value="${iso(curDate)}"><button id="nx">›</button><button id="td">${t('today_')}</button></div>
     <div class="card hero"><div class="mute">${d.date}</div><div class="big">${d.vara.name}</div>
       <div>${d.samvatsara} ${t('samvat')} · ${d.masa}${d.adhika_masa?' ('+t('adhika')+')':''} · ${d.tithi[0].paksha}</div>
-      <div class="mute">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div></div>
+      <div class="mute">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div>
+      <div class="chips"><span class="chip">${t('tithi')}: ${d.tithi[0].name}</span><span class="chip">${t('nak')}: ${d.nakshatra[0].name}</span></div></div>
     <div class="seg sm" id="sysTabs"><button data-s="ontikoppal" class="${sysm==='ontikoppal'?'on':''}">${t('sysOnt')}</button><button data-s="modern" class="${sysm==='modern'?'on':''}">${t('sysMod')}</button></div>
     <div class="mute" style="margin:-2px 2px 8px;font-size:12px">${sysm==='ontikoppal'?t('sysOntNote'):t('sysModNote')}</div>
-    <div class="card"><h2>✅ ${t('bestH')}</h2>${best.map(x=>row(x,'f')).join('')}</div>
-    <div class="card"><h2>⛔ ${t('avoidH')}</h2>${avoid.map(x=>row(x,'e')).join('')}</div>
+    <div class="card"><h2>${t('bestH')}</h2>${best.map(x=>row(x,'f')).join('')}</div>
+    <div class="card"><h2>${t('avoidH')}</h2>${avoid.map(x=>row(x,'e')).join('')}</div>
     <div class="card"><h2>${t('tithi')}</h2>${lim(d.tithi)}</div>
     <div class="card"><h2>${t('nak')}</h2>${lim(d.nakshatra)}</div>
     <div class="card"><h2>${t('yoga')}</h2>${lim(d.yoga)}</div>

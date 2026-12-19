@@ -209,6 +209,7 @@ from fastapi.responses import FileResponse
 HERE = Path(__file__).resolve().parent
 _PUBLIC = {"sw.js": "application/javascript", "manifest.webmanifest": "application/manifest+json",
            "icon-192.png": "image/png", "icon-512.png": "image/png", "icon-maskable-512.png": "image/png"}
+_FONTS = {"serif-kn.woff2": "font/woff2"}
 
 
 @app.get("/")
@@ -220,6 +221,13 @@ def _index():
 @app.get("/.well-known/assetlinks.json")
 def _assetlinks():
     return FileResponse(HERE / "assetlinks.json", media_type="application/json")
+
+
+@app.get("/fonts/{name}")
+def _font(name: str):
+    if name in _FONTS:
+        return FileResponse(HERE / "fonts" / name, media_type=_FONTS[name], headers={"Cache-Control": "public, max-age=31536000"})
+    raise HTTPException(404, "Not found")
 
 
 @app.get("/{name}")
