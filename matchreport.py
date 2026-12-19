@@ -145,6 +145,8 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=No
     nb, ng = [0, 1, 2, 2, 1, 0][b["nak"] % 6], [0, 1, 2, 2, 1, 0][g["nak"] % 6]
     lb, lg = M.LORD[b["rasi"]], M.LORD[g["rasi"]]
     dos = []
+    # Vivaha Ghatitartha Chandrika p.87: stars for which nadi dosha is not counted, listed under each nadi
+    NADI_FREE = {0: {11, 23, 24, 6, 5, 18, 0}, 1: {19, 16, 22, 7, 13, 10, 4}, 2: {2, 15, 8, 21, 9, 20, 3}}
 
     def dosha(name_kn, name_en, present, cancelled, text_kn, text_en):
         dos.append({"name": name_kn if kn else name_en, "status": "none" if not present else ("cancelled" if cancelled else "present"),
@@ -156,6 +158,8 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=No
             dosha("ನಾಡಿ ದೋಷ", "Nadi dosha", True, True, "ಒಂದೇ ನಕ್ಷತ್ರ, ಬೇರೆ ಪಾದ: ದೋಷ ಪರಿಹಾರ.", "Same nakshatra, different pada: cancelled.")
         elif b["nak"] != g["nak"] and lb == lg and b["rasi"] != g["rasi"]:
             dosha("ನಾಡಿ ದೋಷ", "Nadi dosha", True, True, "ಬೇರೆ ರಾಶಿ, ಒಂದೇ ರಾಶ್ಯಾಧಿಪತಿ: ದೋಷ ಪರಿಹಾರ.", "Different rasi with the same lord: cancelled.")
+        elif b["nak"] in NADI_FREE[nb] and g["nak"] in NADI_FREE[nb]:
+            dosha("ನಾಡಿ ದೋಷ", "Nadi dosha", True, True, "ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆಯ ಪ್ರಕಾರ ಈ ನಾಡಿಯಲ್ಲಿ ಇಬ್ಬರ ನಕ್ಷತ್ರಗಳಿಗೂ ನಾಡಿ ದೋಷ ಇಲ್ಲ: ದೋಷ ಪರಿಹಾರ.", "Both stars are in the book's list (p.87) for which nadi dosha does not apply: cancelled.")
         else:
             dosha("ನಾಡಿ ದೋಷ", "Nadi dosha", True, False, "ಇಬ್ಬರದೂ ಒಂದೇ ನಾಡಿ. ಪರಿಹಾರ ಸೂತ್ರ ಅನ್ವಯಿಸುವುದಿಲ್ಲ; ನಾಡಿ ಶಾಂತಿ ಬಗ್ಗೆ ಪುರೋಹಿತರನ್ನು ಕೇಳಿ.", "Same nadi and no cancellation applies; consult a purohit about nadi shanti.")
     else:
