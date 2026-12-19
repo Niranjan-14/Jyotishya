@@ -322,3 +322,118 @@ def lords(lons, lagna, lang="en"):
         reasons.append({"s": "=", "t": T("ಆಧಾರ: ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ಅ.47", "Source: BPHS ch.47")})
         out[p] = {"score": net, "rating": k, "label": lab, "house": house, "reasons": reasons}
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Period facts and life-area marks (chart specific, so two periods read differently).
+AREAS = [("career", (10,), ("ವೃತ್ತಿ", "Career")), ("money", (2, 11), ("ಧನ", "Money")),
+         ("family", (7,), ("ದಾಂಪತ್ಯ", "Marriage")), ("children", (5,), ("ಸಂತಾನ", "Children")),
+         ("home", (4,), ("ಮನೆ", "Home")), ("health", (1, 6, 8), ("ಆರೋಗ್ಯ", "Health"))]
+KARAKA = {"Jupiter": {"children": 0.5, "money": 0.5}, "Venus": {"family": 0.5, "home": 0.4},
+          "Sun": {"career": 0.5}, "Moon": {"home": 0.4}, "Saturn": {"career": 0.4}, "Mars": {"home": 0.3},
+          "Mercury": {"career": 0.3}}
+DIGN = {"exalted": ("ಉಚ್ಚ", "exalted"), "own": ("ಸ್ವರಾಶಿ", "own sign"), "moolatrikona": ("ಮೂಲತ್ರಿಕೋಣ", "moolatrikona"),
+        "friend": ("ಮಿತ್ರರಾಶಿ", "friend's sign"), "enemy": ("ಶತ್ರುರಾಶಿ", "enemy's sign"),
+        "debilitated": ("ನೀಚ", "debilitated"), "neutral": ("ಸಮರಾಶಿ", "neutral sign")}
+
+
+def _tilt(score):
+    return max(-1.0, min(1.0, score / 3.0))
+
+
+def _planet_areas(p, lons, lagna, score):
+    s = _tilt(score)
+    res = {a: 0.0 for a, _, _ in AREAS}
+    touched = {a: False for a, _, _ in AREAS}
+    sign = int(lons[p] // 30) % 12
+    house = (sign - lagna) % 12 + 1
+    src = p
+    w_own = 1.0
+    if p in ("Rahu", "Ketu"):
+        src, w_own = LORD[sign], 0.5
+    owned = {(x - lagna) % 12 + 1 for x in range(12) if LORD[x] == src}
+    for a, hs, _ in AREAS:
+        for h in hs:
+            if h in owned:
+                res[a] += w_own * s * 1.0
+                touched[a] = True
+            if h == house:
+                res[a] += 0.5 * s
+                touched[a] = True
+        k = KARAKA.get(p, {}).get(a)
+        if k:
+            res[a] += k * s
+            touched[a] = True
+    return res, touched
+
+
+def _mark(v, t):
+    if not t:
+        return "none"
+    return "good" if v >= 0.3 else "bad" if v <= -0.3 else "mid"
+
+
+def _fact(p, lons, lagna, kn, retro):
+    nm = KN[p] if kn else p
+    sign = int(lons[p] // 30) % 12
+    house = (sign - lagna) % 12 + 1
+    bits = []
+    if p in ("Rahu", "Ketu"):
+        d = LORD[sign]
+        bits.append(("%dನೇ ಭಾವದಲ್ಲಿ" % house) if kn else "in house %d" % house)
+        bits.append(("%s ಫಲವನ್ನೂ ನೀಡುತ್ತಾನೆ" % KN[d]) if kn else "also gives the results of %s" % d)
+    else:
+        owned = sorted({(x - lagna) % 12 + 1 for x in range(12) if LORD[x] == p})
+        os_ = (" ಮತ್ತು ".join(str(h) for h in owned) + "ನೇ ಭಾವಾಧಿಪ") if kn else "lord of " + " & ".join(str(h) for h in owned)
+        bits.append(os_)
+        bits.append(("%dನೇ ಭಾವದಲ್ಲಿ" % house) if kn else "in house %d" % house)
+        dig, _ = _dignity(p, sign, lons[p] % 30)
+        bits.append(DIGN[dig][0 if kn else 1])
+        if p in COMBUST and p != "Moon" and abs((lons[p] - lons["Sun"] + 180) % 360 - 180) < COMBUST[p]:
+            bits.append("ಅಸ್ತ" if kn else "combust")
+        if retro.get(p):
+            bits.append("ವಕ್ರಿ" if kn else "retrograde")
+    return "%s: %s" % (nm, " · ".join(bits))
+
+
+def periods(lons, lagna, lords_, lang="en", retro=None):
+    kn = lang == "kn"
+    retro = retro or {}
+    pa, pt = {}, {}
+    for p in PLANETS:
+        pa[p], pt[p] = _planet_areas(p, lons, lagna, lords_[p]["score"])
+    names = {a: nm[0 if kn else 1] for a, _, nm in AREAS}
+    facts = {p: _fact(p, lons, lagna, kn, retro) for p in PLANETS}
+
+    def pack(vals, touched):
+        return {a: _mark(vals[a], touched[a]) for a, _, _ in AREAS}
+
+    def verdict(marks):
+        good = [names[a] for a, m in marks.items() if m == "good"]
+        bad = [names[a] for a, m in marks.items() if m == "bad"]
+        s = []
+        if good:
+            s.append(("ಬಲ: " if kn else "Strong: ") + ", ".join(good))
+        if bad:
+            s.append(("ಎಚ್ಚರ: " if kn else "Care: ") + ", ".join(bad))
+        if not s:
+            s.append("ವಿಶೇಷ ಒತ್ತು ಯಾವುದೇ ವಿಷಯದಲ್ಲಿ ಇಲ್ಲ" if kn else "No area stands out")
+        return " · ".join(s)
+
+    lord_out = {}
+    for p in PLANETS:
+        m = pack(pa[p], pt[p])
+        lord_out[p] = {"marks": m, "fact": facts[p], "verdict": verdict(m)}
+    pair_out = {}
+    for md in PLANETS:
+        pair_out[md] = {}
+        for ad in PLANETS:
+            vals = {a: 0.4 * pa[md][a] + 0.6 * pa[ad][a] for a, _, _ in AREAS}
+            tch = {a: pt[md][a] or pt[ad][a] for a, _, _ in AREAS}
+            m = pack(vals, tch)
+            rel = ""
+            if md != ad:
+                gap = (int(lons[ad] // 30) % 12 - int(lons[md] // 30) % 12) % 12 + 1
+                rel = (" · ದಶಾನಾಥನಿಂದ %dನೇ ಭಾವ" % gap) if kn else " · house %d from the dasha lord" % gap
+            pair_out[md][ad] = {"marks": m, "fact": facts[ad] + rel, "verdict": verdict(m)}
+    return {"names": names, "order": [a for a, _, _ in AREAS], "lords": lord_out, "pairs": pair_out}
