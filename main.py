@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import astro as A
+import dashaphala
 import ssmodel
 import ashtaka, bala, cal, chart, gunagrid, match, matchreport, panchang, ref, report
 import names as N
@@ -159,6 +160,7 @@ def post_chart(r: ChartReq):
     c["ashtakavarga"] = ashtaka.compute(lons, lag)
     retro = {p["key"]: p["retrograde"] for p in c["planets"]}
     c["shadbala"] = bala.compute(dt, la, lo, dt.tzinfo.key, lons, lag, retro)
+    c["dasha_phala"] = dashaphala.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["gochara"] = ref.transits(A.rasi_of(lons["Moon"]), lag, datetime.now(dt.tzinfo), sy, lang_of(r.lang))
     c["lucky"] = ref.rasi_lucky(A.rasi_of(lons["Moon"]), lang_of(r.lang))
     c.pop("_lons"), c.pop("_lagna")

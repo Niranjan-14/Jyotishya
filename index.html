@@ -158,6 +158,8 @@ details.ad>summary{font-weight:500;padding:6px 0}
  .bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .pill,.slot,.koota{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.dchip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;vertical-align:middle;white-space:nowrap}.dchip.great{background:#1f6b43}.dchip.good{background:#2e7d4f}.dchip.mixed{background:#b9770e}.dchip.hard{background:#b3261e}
+.dn summary{flex-wrap:wrap;gap:2px 8px}.dn summary>b{margin-left:auto}.dn summary>span{white-space:nowrap}.dn.l1 summary>b,.dn.l2 summary>b{font-size:12.5px}
 .sec{display:none}.sec.on{display:block}
 .loading{text-align:center;padding:30px;color:var(--mute)}
 </style>
@@ -484,6 +486,12 @@ function dKids(lvl,chain,fs,fe){
   }
   return html;
 }
+let DPH=null;
+function dChip(lvl,chain){
+  if(!DPH||!DT.sys||DT.sys!==SYS.vim||lvl>1)return '';
+  const k=chain.map(i=>DORD[i][0]),v=lvl===0?DPH.lords[k[0]]:DPH.pairs[k[0]][k[1]];
+  return v?` <span class="dchip ${v.rating}" ${v.note?`title="${v.note}"`:''}>${v.label}</span>`:'';
+}
 function dNode(lvl,chain,fs,fe){
   const s=Math.max(fs,DT.birth),full=i=>DT.sys.nm(i,false);
   const name=lvl>=2?chain.map((i,k)=>k===chain.length-1?full(i):DT.sys.nm(i,true)).join('-'):chain.map(full).join(' – ');
@@ -491,10 +499,19 @@ function dNode(lvl,chain,fs,fe){
   let age='';if(lvl===0)age=`<br><small class="mute">${t('age')} ${Math.round((s-DT.birth)/YMS)}–${Math.round((fe-DT.birth)/YMS)}</small>`;
   const open=isNow&&lvl<4;
   const body=open?dKids(lvl+1,chain,fs,fe):'';
-  const lbl=lvl===0?`${name}${age}`:name;
+  const lbl=(lvl===0?`${name}${dChip(0,chain)}${age}`:name+dChip(lvl,chain));
   const dates=`${fmtD(s,tm)} – ${fmtD(fe,tm)}`;
   if(lvl===4)return `<div class="kv pdr${isNow?' now':''}"><span>${name}${isNow?' ⭐':''}</span><b>${dates}</b></div>`;
   return `<details class="dn l${lvl}${isNow?' now':''}" data-l="${lvl}" data-c="${chain.join(',')}" data-fs="${fs}" data-fe="${fe}" ${open?'open':''}><summary><span>${lbl}${isNow?' ⭐':''}</span><b>${dates}</b></summary>${body}</details>`;
+}
+function lordsCard(j){
+  const P=j.dasha_phala;if(!P)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const order=Object.keys(P.lords).sort((a,b)=>P.lords[b].score-P.lords[a].score);
+  return `<div class="card"><h2>${L('ದಶಾನಾಥರ ಬಲ','Strength of the dasha lords')}</h2>
+   <div class="note">${L('ಪ್ರತಿ ಗ್ರಹದ ದಶೆ ಹೇಗಿರುತ್ತದೆ ಎಂಬುದರ ಸಾಮಾನ್ಯ ಸೂಚನೆ: ರಾಶಿ ಬಲ, ಭಾವ, ಭಾವಾಧಿಪತ್ಯ, ದೃಷ್ಟಿ, ಷಡ್ಬಲ ನೋಡಿ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ. ಇದು ಪ್ರವೃತ್ತಿಯ ಸೂಚನೆ; ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ.','A general guide to how each planet\'s period tends to run, from sign strength, house, lordship, aspects and Shadbala. It shows tendencies, not specific events.')}</div>
+   ${order.map(p=>{const v=P.lords[p];return `<details class="dn l1"><summary><span>${P.names[p]} <span class="dchip ${v.rating}">${v.label}</span></span><b>${v.score>0?'+':''}${v.score}</b></summary>
+     ${v.reasons.map(r=>`<div class="kv"><span class="pill ${r.s==='+'?'f':r.s==='-'?'e':''}">${r.s==='+'?'＋':r.s==='-'?'－':'•'}</span><b style="text-align:left;font-weight:500">${r.t}</b></div>`).join('')}</details>`}).join('')}
+   <div class="note">${L('ಸೂಚನೆ: ದಶೆ ಮತ್ತು ಭುಕ್ತಿ ಸಾಲುಗಳ ಪಕ್ಕದ ಚಿಹ್ನೆ ಈ ಬಲ ಮತ್ತು ಇಬ್ಬರು ನಾಥರ ಪರಸ್ಪರ ಸ್ಥಿತಿಯನ್ನು ಸೇರಿಸಿ ಕೊಡಲಾಗಿದೆ.','The marker beside each mahadasha and antardasha combines these strengths with how the two lords stand to each other.')}</div></div>`;
 }
 function dashaTree(dasha,sysKey='vim',id='dtree'){
   const birth=pms(dasha.birth_dt),n=new Date(),now=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds());
@@ -697,11 +714,12 @@ function balaView(sb){
 const RASI_SHORT_EN=['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'];
 const RASI_SHORT_KN=['ಮೇ','ವೃ','ಮಿ','ಕ','ಸಿಂ','ಕನ್ಯಾ','ತು','ವೃಶ್','ಧ','ಮ','ಕುಂ','ಮೀ'];
 function chartTabs(j){
+  DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
   <div class="cp" id="cp-info">${report(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
-    <div id="dv-vim"><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
+    <div id="dv-vim">${lordsCard(j)}<div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${avView(j.ashtakavarga)}</div>
   <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>
