@@ -156,6 +156,7 @@ KUJA_PARIHARA_TEXT = {
     7: "Taurus or Libra lagna with Mars in the 12th", 8: "Moon in Aquarius or Leo",
     9: "Jupiter or Venus in the lagna or 7th house", 10: "Mars in the 7th joined or aspected by Moon, Mercury or Jupiter",
     11: "Saturn in the 1st, 4th, 7th, 8th or 12th from lagna",
+    13: "Mars joined with Moon or Jupiter, or aspected by Jupiter (Ghatitartha Chandrika p.86)",
     12: "Born in Ashwini, Mrigashira, Punarvasu, Pushya, Ashlesha, Uttara Phalguni, Swati, Anuradha, Purvashadha, Uttarashadha, Shravana, Uttarabhadra or Revati"}
 KUJA_PARIHARA_KN = {
     2: "ಕುಜನು ಸ್ವಕ್ಷೇತ್ರ, ಉಚ್ಚ ಅಥವಾ ಮಿತ್ರಕ್ಷೇತ್ರದಲ್ಲಿದ್ದು ಶುಭಗ್ರಹ (ಚಂದ್ರ, ಬುಧ, ಗುರು) ಸಂಬಂಧ ಅಥವಾ ದೃಷ್ಟಿ",
@@ -165,6 +166,7 @@ KUJA_PARIHARA_KN = {
     9: "ಗುರು ಅಥವಾ ಶುಕ್ರ ಲಗ್ನ ಅಥವಾ ಸಪ್ತಮದಲ್ಲಿ", 10: "ಕುಜ ಸಪ್ತಮದಲ್ಲಿದ್ದು ಚಂದ್ರ, ಬುಧ ಅಥವಾ ಗುರುವಿನ ಯುತಿ/ದೃಷ್ಟಿ",
     11: "ಶನಿ ಲಗ್ನದಿಂದ 1, 4, 7, 8 ಅಥವಾ 12ನೇ ಭಾವದಲ್ಲಿ",
     12: "ಅಶ್ವಿನಿ, ಮೃಗಶಿರ, ಪುನರ್ವಸು, ಪುಷ್ಯ, ಆಶ್ಲೇಷ, ಉತ್ತರಾ ಫಲ್ಗುಣಿ, ಸ್ವಾತಿ, ಅನುರಾಧ, ಪೂರ್ವಾಷಾಢ, ಉತ್ತರಾಷಾಢ, ಶ್ರವಣ, ಉತ್ತರಾಭಾದ್ರ ಅಥವಾ ರೇವತಿ ನಕ್ಷತ್ರದಲ್ಲಿ ಜನನ"}
+KUJA_PARIHARA_KN[13] = "ಕುಜನು ಚಂದ್ರ ಅಥವಾ ಗುರುವಿನೊಂದಿಗೆ ಸೇರಿದ್ದರೆ ಅಥವಾ ಗುರುವಿನ ದೃಷ್ಟಿ ಇದ್ದರೆ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ ಪು.86)"
 KUJA_FREE_NAK = {0, 4, 6, 7, 8, 11, 14, 16, 19, 20, 21, 25, 26}
 
 
@@ -197,6 +199,7 @@ def manglik(lagna: int, lons: dict):
     if h == 7 and (ben or asp): par.append(10)
     if ((rs("Saturn") - lagna) % 12 + 1) in (1, 4, 7, 8, 12): par.append(11)
     if int(lons["Moon"] // (360 / 27)) in KUJA_FREE_NAK: par.append(12)
+    if rs("Moon") == mars or rs("Jupiter") == mars or (rs("Jupiter") - mars) % 12 in (4, 6, 8): par.append(13)
     res["parihara"] = [{"rule": r, "text": KUJA_PARIHARA_TEXT[r], "text_kn": KUJA_PARIHARA_KN[r]} for r in par]
     res["net_present"] = res["present_any"] and not par
     return res

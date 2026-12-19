@@ -751,7 +751,7 @@ function matchView(j){
       <span class="ds">${x.meaning}</span><span class="ds" style="color:var(--ink)">${x.text}</span></div>`).join('')}<div class="note">★ ${L('ರಜ್ಜು ಮತ್ತು ವೇಧ ಶಾಸ್ತ್ರದಲ್ಲಿ ಅತ್ಯಂತ ಮುಖ್ಯ.','Rajju and Vedha matter most in the texts.')}</div></div>`;
   const book=`<div class="card" style="text-align:center;border:2px solid var(--${bg.ok?'ok':'bad'})"><div class="mute">${t('bookG')}</div><div class="score">${bg.score} / 36</div><b>${bg.verdict}</b>
     <div class="mute">${bg.bride_slot.join(' / ')} ✕ ${bg.groom_slot.join(' / ')}</div><div class="note">${t('bookGn')}</div></div>`;
-  const same=j.same_star.length?`<div class="card"><h2>${t('sameS')}</h2>${j.same_star.map(x=>`<div class="kv"><span class="pill ${x.ok?'f':'e'}">${x.ok?'✓':'✗'}</span><b style="text-align:right">${x.text}</b></div>`).join('')}<div class="note">${t('sameSN')}</div></div>`:'';
+  const same=j.same_star.length?`<div class="card"><h2>${t('sameS')}</h2>${j.same_star.map(x=>`<div class="kv"><span class="pill ${x.ok===null?'':x.ok?'f':'e'}">${x.ok===null?'•':x.ok?'✓':'✗'}</span><b style="text-align:right">${x.text}</b></div>`).join('')}<div class="note">${t('sameSN')}</div></div>`:'';
   let mg='';
   if(m){const pr=x=>`${x.net_present?t('yes'):t('no')} <span class="mute">(${t('mars')} ${x.mars_house_from_lagna}; ${x.lagna_percent}%)</span>${x.parihara.length?'<br><small>'+t('cancel')+': '+x.parihara.map(p=>kn?p.text_kn:p.text).join('; ')+'</small>':''}`;
     mg=`<div class="card"><h2>${t('manglik')}</h2>${kv(bn,pr(m.bride))}${kv(gn,pr(m.groom))}${kv(t('verdict'),m.balanced?t('balanced'):t('unbalanced'))}<div class="note">${m.note}</div></div>`}

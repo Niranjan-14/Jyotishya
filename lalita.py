@@ -68,3 +68,40 @@ def book(bride_moon: float, groom_moon: float, lang="en"):
             "satisfied": sat, "note": note,
             "bride_slot": [N.pick(N.RASI_EN, N.RASI_KN, i // 3, lang), N.pick(N.NAK_EN, N.NAK_KN, D.SLOT_NAK[i], lang)],
             "groom_slot": [N.pick(N.RASI_EN, N.RASI_KN, j // 3, lang), N.pick(N.NAK_EN, N.NAK_KN, D.SLOT_NAK[j], lang)]}
+
+
+# ---- the book's own same-star / stri-purva rules (Ghatitartha Chandrika p.86) ----
+EKA_TROUBLE = {4, 13, 22, 2, 6, 11, 15, 20}      # Mrigashira, Chitra, Dhanishta; Krittika, Punarvasu, Uttara Phalguni, Vishakha, Uttarashadha
+EKA_NO_DOSHA = {24, 14, 12, 8, 21, 7, 17}        # Purvabhadra, Swati, Hasta, Ashlesha, Shravana, Pushya, Jyeshtha
+EKA_AUSPICIOUS = {15, 5, 21, 3, 7, 25, 9}        # Vishakha, Ardra, Shravana, Rohini, Pushya, Uttarabhadra, Magha
+STRI_PURVA_OK = {3, 12, 15, 16, 18, 0, 4, 23, 19, 2, 6}   # groom's star in this list: bride's earlier star is no dosha
+PADA_OK = {0, 4, 9, 12, 14, 19, 23}              # same star, bride earlier pada, groom later pada, same sign
+
+
+def star_rules(bride_moon: float, groom_moon: float, lang="en"):
+    kn = lang == "kn"
+    seg = 360 / 27
+    bn, gn = int(bride_moon // seg), int(groom_moon // seg)
+    bp, gp = int(bride_moon % seg // (seg / 4)), int(groom_moon % seg // (seg / 4))
+    br, gr = int(bride_moon // 30), int(groom_moon // 30)
+    out = []
+    T = lambda en, k: k if kn else en
+    if bn == gn:
+        if bn in EKA_TROUBLE and bn in EKA_AUSPICIOUS:
+            out.append({"ok": None, "text": T("Same star (Ghatitartha Chandrika): the book names this star both as inauspicious and as auspicious for a same-star match. Ask your purohit.", "ಒಂದೇ ನಕ್ಷತ್ರ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ): ಈ ನಕ್ಷತ್ರವನ್ನು ಪುಸ್ತಕ ಅಶುಭ ಮತ್ತು ಶುಭ ಎರಡೂ ಎಂದು ಹೇಳಿದೆ. ಪುರೋಹಿತರನ್ನು ಕೇಳಿ.")})
+        elif bn in EKA_TROUBLE:
+            out.append({"ok": False, "text": T("Same star (Ghatitartha Chandrika): the book lists this star as inauspicious for a same-star match.", "ಒಂದೇ ನಕ್ಷತ್ರ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ): ಈ ನಕ್ಷತ್ರ ಏಕನಕ್ಷತ್ರ ವಿವಾಹಕ್ಕೆ ಅಶುಭ ಎಂದು ಪುಸ್ತಕ ಹೇಳಿದೆ.")})
+        elif bn in EKA_NO_DOSHA or bn in EKA_AUSPICIOUS:
+            out.append({"ok": True, "text": T("Same star (Ghatitartha Chandrika): the book says there is no dosha for this star.", "ಒಂದೇ ನಕ್ಷತ್ರ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ): ಈ ನಕ್ಷತ್ರಕ್ಕೆ ದೋಷವಿಲ್ಲ ಎಂದು ಪುಸ್ತಕ ಹೇಳಿದೆ.")})
+        else:
+            out.append({"ok": None, "text": T("Same star (Ghatitartha Chandrika): this star is not in the book's lists of exceptions. Ask your purohit.", "ಒಂದೇ ನಕ್ಷತ್ರ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ): ಈ ನಕ್ಷತ್ರ ಪುಸ್ತಕದ ವಿನಾಯಿತಿ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ. ಪುರೋಹಿತರನ್ನು ಕೇಳಿ.")})
+        if br == gr:
+            out.append({"ok": False, "text": T("Same star and same sign: the book says this brings disagreements between the couple.", "ಏಕನಕ್ಷತ್ರ ಮತ್ತು ಏಕರಾಶಿ: ದಂಪತಿಗಳಲ್ಲಿ ಭಿನ್ನಾಭಿಪ್ರಾಯಕ್ಕೆ ಕಾರಣ ಎಂದು ಪುಸ್ತಕ ಹೇಳಿದೆ.")})
+            if bn in PADA_OK and bp < gp:
+                out.append({"ok": True, "text": T("Same star and sign with the bride's pada earlier than the groom's: the book allows the marriage for this star.", "ಒಂದೇ ನಕ್ಷತ್ರ-ರಾಶಿ, ವಧುವಿನ ಪಾದ ವರನ ಪಾದಕ್ಕಿಂತ ಮೊದಲು: ಈ ನಕ್ಷತ್ರಕ್ಕೆ ವಿವಾಹ ಮಾಡಬಹುದು ಎಂದು ಪುಸ್ತಕ ಹೇಳಿದೆ.")})
+    elif bn < gn:
+        if gn in STRI_PURVA_OK:
+            out.append({"ok": True, "text": T("Bride's star comes before the groom's (stri-purva): no dosha, as the groom's star is in the book's list.", "ವಧುವಿನ ನಕ್ಷತ್ರ ವರನದಕ್ಕಿಂತ ಮೊದಲು (ಸ್ತ್ರೀ ಪೂರ್ವ): ವರನ ನಕ್ಷತ್ರ ಪುಸ್ತಕದ ಪಟ್ಟಿಯಲ್ಲಿರುವುದರಿಂದ ದೋಷವಿಲ್ಲ.")})
+        else:
+            out.append({"ok": None, "text": T("Bride's star comes before the groom's (stri-purva): the groom's star is not in the book's list of exceptions. Ask your purohit.", "ವಧುವಿನ ನಕ್ಷತ್ರ ವರನದಕ್ಕಿಂತ ಮೊದಲು (ಸ್ತ್ರೀ ಪೂರ್ವ): ವರನ ನಕ್ಷತ್ರ ಪುಸ್ತಕದ ವಿನಾಯಿತಿ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ. ಪುರೋಹಿತರನ್ನು ಕೇಳಿ.")})
+    return out

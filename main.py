@@ -263,7 +263,7 @@ def post_match(r: MatchReq):
     out = {"ashtakoota": match.ashtakoota(bm, gm), "dashakoota": match.dashakoota(bm, gm),
            "book_guna": gunagrid.lookup(bm, gm, lang_of(r.lang)),
            "lalita": lalita.book(bm, gm, lang_of(r.lang)),
-           "same_star": ref.same_star_rules(bm, gm, lang_of(r.lang))}
+           "same_star": [dict(x, text=("ಒಂಟಿಕೊಪ್ಪಲ್: " if lang_of(r.lang) == "kn" else "Ontikoppal: ") + x["text"]) for x in ref.same_star_rules(bm, gm, lang_of(r.lang))] + lalita.star_rules(bm, gm, lang_of(r.lang))}
     kn = lang_of(r.lang) == "kn"
     mline = None
     if bmang is not None and gmang is not None:
