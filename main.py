@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import astro as A
-import cal, chart, match, panchang, report
+import ashtaka, bala, cal, chart, match, panchang, report
 import names as N
 from cities import CITIES
 
@@ -124,6 +124,11 @@ def post_chart(r: ChartReq):
     c = chart.birth_chart(dt, la, lo, lang_of(r.lang))
     c["report"] = report.build(dt, c, lang_of(r.lang))
     c["report"]["navamsa_lagna"] = N.pick(N.RASI_EN, N.RASI_KN, chart.navamsa_rasi(A.ascendant(A.to_jd(dt), la, lo)), lang_of(r.lang))
+    lons, lag = c["_lons"], c["_lagna"]
+    c["yogini"] = chart.yogini(lons["Moon"], dt, lang_of(r.lang))
+    c["ashtakavarga"] = ashtaka.compute(lons, lag)
+    retro = {p["key"]: p["retrograde"] for p in c["planets"]}
+    c["shadbala"] = bala.compute(dt, la, lo, dt.tzinfo.key, lons, lag, retro)
     c.pop("_lons"), c.pop("_lagna")
     return c
 

@@ -38,3 +38,7 @@ Needs Node 18+, JDK 17 and Android SDK on your own machine.
 - Tithi/nakshatra/yoga/karana end times, sunrise, Rahu Kala checked against Drik-based sources for 18 Dec 2026.
 - Graha Maitri, Nadi, Gana tables cross-checked against PyJHora on all 11,664 nakshatra-pada pairs.
 - Dashakoota and the Vashya/Tara/Yoni variants are baseline rules; confirm against the reference you follow.
+
+## Horoscope extras
+- **Yogini dasha** (36-year cycle, nested like Vimshottari), **Ashtakavarga** (BPHS tables, Sarva total 337) and **Shadbala** (six-fold strength, virupas/rupas/ratio).
+- Shadbala follows the classical definitions; small differences from other software are normal (Abda/Masa lord convention, Yuddha bala, ayana bala rounding).

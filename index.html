@@ -46,6 +46,12 @@ nav button.on{color:var(--brand);font-weight:700}
 .cell.t{outline:2px solid var(--accent)}
 .cell .tg{display:block;font-size:9.5px;line-height:1.15;color:var(--ok)}
 .cell .tg.a{color:var(--bad)}
+.seg{display:flex;gap:4px;margin:8px 0;background:var(--soft);padding:3px;border-radius:12px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mute);padding:8px 2px;border-radius:9px;font-size:13px;font-weight:600}
+.seg button.on{background:var(--brand);color:var(--bg)}.seg.sm button{padding:6px 2px}
+.xs{overflow-x:auto}.tbl.av td,.tbl.av th{text-align:center;padding:5px 2px;font-size:12px}
+.tbl.av tr.sav td{border-top:2px solid var(--line)}.hi{color:#2e8b57}.lo{color:#c0392b}
+.bar{position:relative;height:8px;background:var(--soft);border-radius:6px;margin:4px 0 8px}.bar i{display:block;height:100%;border-radius:6px}.bar u{position:absolute;top:-2px;width:2px;height:12px;background:var(--mute)}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .tbl td,.tbl tr:nth-child(even) td{background:var(--soft)}
 .tbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -149,6 +155,11 @@ const T={
   chartKey:"Chart key",asc:"Asc",
   place:"Birth place (any place in India)",placePh:"Type village, town or city…",pickPlace:"Please pick your birth place from the list",
   noPlace:"No place found – try another spelling, or enter latitude,longitude",searching:"Searching…",pd:"Pratyantardasha",now:"Running now",
+  tInfo:"Info",tDasha:"Dasha",tAv:"Ashtakavarga",tBala:"Bala",vimsh:"Vimshottari",yogini:"Yogini",
+  yoginiFull:"Yogini Dasha (36-year cycle) – tap to open inner periods",
+  avTitle:"Ashtakavarga",avNote:"Bindus (points) each planet gets in every sign. Sarva row = total of all seven. 28+ is strong, below 25 is weak.",sav:"Sarva",
+  balaTitle:"Shadbala – planetary strength",balaNote:"Six-fold strength in virupas (60 virupas = 1 rupa). Ratio 1.0 or more means the planet meets its required strength.",
+  rupas:"Rupas (got / needed)",ratio:"Strength ratio",b_sthana:"Position (Sthana)",b_dig:"Direction (Dig)",b_kala:"Time (Kala)",b_cheshta:"Motion (Cheshta)",b_naisargika:"Natural (Naisargika)",b_drik:"Aspects (Drik)",b_total:"Total virupas",
   dashaFull:"Vimshottari Dasha – tap to open Antardasha, Pratyantar, Sookshma, Prana",age:"Age",
   nvl:"Navamsa lagna",satin:"Saturn now in",frm:"House from Moon",
   exalted:"Exalted",debilitated:"Debilitated",own:"Own sign",retro:"Retrograde",combust:"Combust",
@@ -183,6 +194,11 @@ const T={
   chartKey:"ಗ್ರಹ ಸಂಕೇತ",asc:"ಲ",
   place:"ಜನ್ಮ ಸ್ಥಳ (ಭಾರತದ ಯಾವುದೇ ಸ್ಥಳ)",placePh:"ಹಳ್ಳಿ, ಊರು ಅಥವಾ ನಗರ ಟೈಪ್ ಮಾಡಿ…",pickPlace:"ಪಟ್ಟಿಯಿಂದ ಜನ್ಮ ಸ್ಥಳ ಆರಿಸಿ",
   noPlace:"ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ – ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅಕ್ಷಾಂಶ,ರೇಖಾಂಶ ನೀಡಿ",searching:"ಹುಡುಕುತ್ತಿದೆ…",pd:"ಪ್ರತ್ಯಂತರ ದಶಾ",now:"ಈಗ ನಡೆಯುತ್ತಿದೆ",
+  tInfo:"ಮಾಹಿತಿ",tDasha:"ದಶಾ",tAv:"ಅಷ್ಟಕವರ್ಗ",tBala:"ಬಲ",vimsh:"ವಿಂಶೋತ್ತರಿ",yogini:"ಯೋಗಿನಿ",
+  yoginiFull:"ಯೋಗಿನಿ ದಶಾ (36 ವರ್ಷ ಚಕ್ರ) – ಒಳ ದಶಾ ನೋಡಲು ಒತ್ತಿ",
+  avTitle:"ಅಷ್ಟಕವರ್ಗ",avNote:"ಪ್ರತಿ ರಾಶಿಯಲ್ಲಿ ಪ್ರತಿ ಗ್ರಹಕ್ಕೆ ಸಿಗುವ ಬಿಂದುಗಳು. ಸರ್ವ ಸಾಲು = ಏಳೂ ಗ್ರಹಗಳ ಒಟ್ಟು. 28+ ಬಲಿಷ್ಠ, 25ಕ್ಕಿಂತ ಕಡಿಮೆ ದುರ್ಬಲ.",sav:"ಸರ್ವ",
+  balaTitle:"ಷಡ್ಬಲ – ಗ್ರಹಬಲ",balaNote:"ಆರು ಬಗೆಯ ಬಲ, ವಿರೂಪದಲ್ಲಿ (60 ವಿರೂಪ = 1 ರೂಪ). ಅನುಪಾತ 1.0 ಅಥವಾ ಹೆಚ್ಚು ಇದ್ದರೆ ಗ್ರಹ ಬೇಕಾದ ಬಲ ಹೊಂದಿದೆ.",
+  rupas:"ರೂಪ (ಇರುವುದು / ಬೇಕಾದದ್ದು)",ratio:"ಬಲ ಅನುಪಾತ",b_sthana:"ಸ್ಥಾನ ಬಲ",b_dig:"ದಿಕ್ ಬಲ",b_kala:"ಕಾಲ ಬಲ",b_cheshta:"ಚೇಷ್ಟಾ ಬಲ",b_naisargika:"ನೈಸರ್ಗಿಕ ಬಲ",b_drik:"ದೃಕ್ ಬಲ",b_total:"ಒಟ್ಟು ವಿರೂಪ",
   dashaFull:"ವಿಂಶೋತ್ತರಿ ದಶಾ – ಅಂತರ್ದಶಾ, ಪ್ರತ್ಯಂತರ, ಸೂಕ್ಷ್ಮ, ಪ್ರಾಣ ನೋಡಲು ಒತ್ತಿ",age:"ವಯಸ್ಸು",
   nvl:"ನವಾಂಶ ಲಗ್ನ",satin:"ಶನಿ ಈಗ",frm:"ಚಂದ್ರನಿಂದ ಭಾವ",
   exalted:"ಉಚ್ಚ",debilitated:"ನೀಚ",own:"ಸ್ವಕ್ಷೇತ್ರ",retro:"ವಕ್ರಿ",combust:"ಅಸ್ತ",
@@ -342,21 +358,27 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const p2=n=>String(n).padStart(2,'0');
 const pms=s=>{const m=s.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)/);return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])};
 function fmtD(ms,withTime){const d=new Date(ms);return `${p2(d.getUTCDate())} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`+(withTime?` ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`:'')}
+const YOG=[['Mangala',7*0+1,'ಮಂಗಲಾ'],['Pingala',2,'ಪಿಂಗಲಾ'],['Dhanya',3,'ಧಾನ್ಯಾ'],['Bhramari',4,'ಭ್ರಾಮರೀ'],['Bhadrika',5,'ಭದ್ರಿಕಾ'],['Ulka',6,'ಉಲ್ಕಾ'],['Siddha',7,'ಸಿದ್ಧಾ'],['Sankata',8,'ಸಂಕಟಾ']];
+const SYS={
+  vim:{ord:DORD,total:120,nm:(i,ab)=>ab?ABB[DORD[i][0]][lang==='kn'?1:0]:(lang==='kn'?DKN[DORD[i][0]]:DORD[i][0])},
+  yog:{ord:YOG,total:36,nm:(i,ab)=>ab?(lang==='kn'?YOG[i][2].slice(0,2):YOG[i][0].slice(0,3)):(lang==='kn'?YOG[i][2]:YOG[i][0])}
+};
 let DT=null;
 function dKids(lvl,chain,fs,fe){
   // lvl = level of the children (1=antar ... 4=prana); chain = array of lord indexes; fs/fe = FULL span of the parent
   const tIdx=chain[chain.length-1];
   const span=fe-fs;let cur=fs,html='';
-  for(let j=0;j<9;j++){
-    const li=(tIdx+j)%9,len=span*DORD[li][1]/120,s=cur,e=cur+len;cur=e;
+  const O=DT.sys.ord,N=O.length;
+  for(let j=0;j<N;j++){
+    const li=(tIdx+j)%N,len=span*O[li][1]/DT.sys.total,s=cur,e=cur+len;cur=e;
     if(e<=DT.birth)continue;
     html+=dNode(lvl,[...chain,li],s,e);
   }
   return html;
 }
 function dNode(lvl,chain,fs,fe){
-  const s=Math.max(fs,DT.birth),L=lang==='kn'?1:0,full=i=>lang==='kn'?DKN[DORD[i][0]]:DORD[i][0];
-  const name=lvl>=2?chain.map((i,k)=>k===chain.length-1?full(i):ABB[DORD[i][0]][L]).join('-'):chain.map(full).join(' – ');
+  const s=Math.max(fs,DT.birth),full=i=>DT.sys.nm(i,false);
+  const name=lvl>=2?chain.map((i,k)=>k===chain.length-1?full(i):DT.sys.nm(i,true)).join('-'):chain.map(full).join(' – ');
   const isNow=DT.now>=s&&DT.now<fe,tm=lvl>=3;
   let age='';if(lvl===0)age=`<br><small class="mute">${t('age')} ${Math.round((s-DT.birth)/YMS)}–${Math.round((fe-DT.birth)/YMS)}</small>`;
   const open=isNow&&lvl<4;
@@ -366,18 +388,18 @@ function dNode(lvl,chain,fs,fe){
   if(lvl===4)return `<div class="kv pdr${isNow?' now':''}"><span>${name}${isNow?' ⭐':''}</span><b>${dates}</b></div>`;
   return `<details class="dn l${lvl}${isNow?' now':''}" data-l="${lvl}" data-c="${chain.join(',')}" data-fs="${fs}" data-fe="${fe}" ${open?'open':''}><summary><span>${lbl}${isNow?' ⭐':''}</span><b>${dates}</b></summary>${body}</details>`;
 }
-function dashaTree(dasha){
+function dashaTree(dasha,sysKey='vim',id='dtree'){
   const birth=pms(dasha.birth_dt),n=new Date(),now=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds());
-  DT={birth,now};
+  const sys=SYS[sysKey];DT={birth,now,sys};
   const html=dasha.mahadasha.map(m=>{
-    const idx=DORD.findIndex(x=>x[0]===m.key);
+    const idx=sysKey==='vim'?DORD.findIndex(x=>x[0]===m.key):+m.key;
     return dNode(0,[idx],pms(m.start_dt),pms(m.end_dt));
   }).join('');
-  setTimeout(()=>{const root=document.getElementById('dtree');if(!root)return;
-    root.addEventListener('toggle',ev=>{const d=ev.target;if(!d.open||!d.dataset||d.dataset.l===undefined||d.dataset.done)return;
+  setTimeout(()=>{const root=document.getElementById(id);if(!root)return;
+    root.addEventListener('toggle',ev=>{DT.sys=sys;const d=ev.target;if(!d.open||!d.dataset||d.dataset.l===undefined||d.dataset.done)return;
       if(d.querySelector(':scope>details,:scope>.kv'))return;
       d.dataset.done=1;d.insertAdjacentHTML('beforeend',dKids(+d.dataset.l+1,d.dataset.c.split(',').map(Number),+d.dataset.fs,+d.dataset.fe))},true)},0);
-  return `<div id="dtree">${html}</div>`;
+  return `<div id="${id}">${html}</div>`;
 }
 
 /* ---------------- Person form ---------------- */
@@ -463,6 +485,51 @@ function report(j){
   <div class="card"><h2>${t('rep_cur')}</h2>${cd}</div>
   <div class="card"><h2>${t('rep_ss')}</h2>${kv('satin',s.saturn_now_in)}${kv('frm',s.from_moon)}${kv('rep_ss',t(ssk))}</div>`;
 }
+function avView(av){
+  const R=lang==='kn'?RASI_SHORT_KN:RASI_SHORT_EN,P=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+  const head=`<tr><th></th>${R.map(x=>`<th>${x}</th>`).join('')}<th>Σ</th></tr>`;
+  const rows=P.map(p=>`<tr><td><b>${ABB[p][lang==='kn'?1:0]}</b></td>${av.bav[p].map(v=>`<td>${v}</td>`).join('')}<td><b>${av.bav[p].reduce((a,b)=>a+b,0)}</b></td></tr>`).join('');
+  const sav=`<tr class="sav"><td><b>${t('sav')}</b></td>${av.sav.map(v=>`<td><b class="${v>=28?'hi':v<25?'lo':''}">${v}</b></td>`).join('')}<td><b>${av.total}</b></td></tr>`;
+  return `<div class="card"><h2>${t('avTitle')}</h2><div class="mute">${t('avNote')}</div><div class="xs"><table class="tbl av">${head}${rows}${sav}</table></div></div>`;
+}
+function balaView(sb){
+  const nm=p=>lang==='kn'?{Sun:'ಸೂರ್ಯ',Moon:'ಚಂದ್ರ',Mars:'ಕುಜ',Mercury:'ಬುಧ',Jupiter:'ಗುರು',Venus:'ಶುಕ್ರ',Saturn:'ಶನಿ'}[p]:p;
+  const f=v=>v.toFixed(1);
+  const cards=sb.rows.map(r=>{
+    const pct=Math.min(100,r.ratio/2*100),ok=r.ratio>=1;
+    return `<div class="card bl"><h2>${nm(r.planet)} <span class="mute">#${r.rank}</span></h2>
+      <div class="bar"><i style="width:${pct}%;background:${ok?'var(--ok)':'var(--bad)'}"></i><u style="left:50%"></u></div>
+      <div class="kv"><span>${t('rupas')}</span><b>${r.rupas.toFixed(2)} / ${r.required.toFixed(2)}</b></div>
+      <div class="kv"><span>${t('ratio')}</span><b>${r.ratio.toFixed(2)} ${ok?'✔':'✖'}</b></div>
+      <div class="kv"><span>${t('b_sthana')}</span><b>${f(r.sthana)}</b></div>
+      <div class="kv"><span>${t('b_dig')}</span><b>${f(r.dig)}</b></div>
+      <div class="kv"><span>${t('b_kala')}</span><b>${f(r.kala)}</b></div>
+      <div class="kv"><span>${t('b_cheshta')}</span><b>${f(r.cheshta)}</b></div>
+      <div class="kv"><span>${t('b_naisargika')}</span><b>${f(r.naisargika)}</b></div>
+      <div class="kv"><span>${t('b_drik')}</span><b>${f(r.drik)}</b></div>
+      <div class="kv"><span>${t('b_total')}</span><b>${f(r.total)}</b></div></div>`}).join('');
+  return `<div class="card"><h2>${t('balaTitle')}</h2><div class="mute">${t('balaNote')}</div></div>${cards}`;
+}
+const RASI_SHORT_EN=['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'];
+const RASI_SHORT_KN=['ಮೇ','ವೃ','ಮಿ','ಕ','ಸಿಂ','ಕನ್ಯಾ','ತು','ವೃಶ್','ಧ','ಮ','ಕುಂ','ಮೀ'];
+function chartTabs(j){
+  const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
+  return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button></div>
+  <div class="cp" id="cp-info">${report(j)}</div>
+  <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
+    <div id="dv-vim"><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
+    <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
+  <div class="cp" id="cp-av" hidden>${avView(j.ashtakavarga)}</div>
+  <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>`;
+}
+function wireChartTabs(root){
+  root.querySelector('#ctabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    root.querySelectorAll('#ctabs button').forEach(x=>x.classList.toggle('on',x===b));
+    root.querySelectorAll('.cp').forEach(x=>x.hidden=x.id!=='cp-'+b.dataset.p)};
+  root.querySelector('#dtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    root.querySelectorAll('#dtabs button').forEach(x=>x.classList.toggle('on',x===b));
+    root.querySelector('#dv-vim').hidden=b.dataset.d!=='vim';root.querySelector('#dv-yog').hidden=b.dataset.d!=='yog'};
+}
 /* ---------------- Chart ---------------- */
 function rChart(){
   const el=$('#s-chart');
@@ -484,13 +551,11 @@ function rChart(){
         const r=pos[i];const isL=r===j.lagna.rasi_no;const lt=isL?`<b class="pa">${t('asc')}</b> `:'';
         g+=`<div class="${isL?'lg':''}"><small>${r}${isL?' ⟡':''}</small>${lt}${(by[r]||[]).map(x=>`<b class="pa">${x}</b>`).join(' ')}</div>`}
       const rows=j.planets.map(p=>`<tr><td>${p.planet}${p.retrograde?' ℞':''}</td><td>${p.rasi} ${p.degree_in_sign.toFixed(2)}°</td><td>${p.nakshatra}-${p.pada}</td><td>${p.house}</td></tr>`).join('');
-      const md=dashaTree(j.dasha);
       res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div>
       <div class="mute" style="margin-top:8px"><b>${t('chartKey')}:</b> ${j.planets.map(p=>`<b>${ABB[p.key][lang==='kn'?1:0]}</b> = ${p.planet}`).join(' · ')}</div></div>
-      ${report(j)}
-      <div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${md}</div>
+      ${chartTabs(j)}
       <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
-      res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';
+      res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';wireChartTabs(res);
     }catch(e){res.innerHTML=err(e)}
   };
 }

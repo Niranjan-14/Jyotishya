@@ -66,6 +66,38 @@ def vimshottari(moon_lon: float, birth: datetime, lang="en", years=120):
             "birth_dt": birth.replace(tzinfo=None).isoformat(timespec="seconds"), "mahadasha": out}
 
 
+YOGINI = [("Mangala", "ಮಂಗಲಾ", 1, "Moon"), ("Pingala", "ಪಿಂಗಲಾ", 2, "Sun"), ("Dhanya", "ಧಾನ್ಯಾ", 3, "Jupiter"),
+          ("Bhramari", "ಭ್ರಾಮರೀ", 4, "Mars"), ("Bhadrika", "ಭದ್ರಿಕಾ", 5, "Mercury"), ("Ulka", "ಉಲ್ಕಾ", 6, "Saturn"),
+          ("Siddha", "ಸಿದ್ಧಾ", 7, "Venus"), ("Sankata", "ಸಂಕಟಾ", 8, "Rahu")]
+
+
+def yogini(moon_lon: float, birth: datetime, lang="en", years=120):
+    """Yogini dasha (36-year cycle). Starting yogini = (nakshatra number + 3) mod 8."""
+    seg = 360 / 27
+    nak = int(moon_lon // seg)
+    frac_elapsed = (moon_lon % seg) / seg
+    i0 = (nak + 1 + 3) % 8
+    i0 = 8 if i0 == 0 else i0
+    i0 -= 1
+    balance = (1 - frac_elapsed) * YOGINI[i0][2]
+    start = birth - timedelta(days=(YOGINI[i0][2] - balance) * YEAR_DAYS)
+    out, k = [], 0
+    while True:
+        idx = (i0 + k) % 8
+        name_en, name_kn, yrs, lord = YOGINI[idx]
+        end = start + timedelta(days=yrs * YEAR_DAYS)
+        out.append({"lord": name_en if lang == "en" else name_kn, "key": str(idx), "years": yrs,
+                    "planet": lord, "start": start.date().isoformat(), "end": end.date().isoformat(),
+                    "start_dt": start.replace(tzinfo=None).isoformat(timespec="seconds"),
+                    "end_dt": end.replace(tzinfo=None).isoformat(timespec="seconds")})
+        start = end
+        k += 1
+        if (end - birth).days / YEAR_DAYS > years:
+            break
+    return {"balance_at_birth_years": round(balance, 3),
+            "birth_dt": birth.replace(tzinfo=None).isoformat(timespec="seconds"), "mahadasha": out}
+
+
 def birth_chart(dt: datetime, lat: float, lon_: float, lang="en"):
     jd = A.to_jd(dt)
     asc = A.ascendant(jd, lat, lon_)
