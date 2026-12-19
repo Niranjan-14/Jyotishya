@@ -71,6 +71,15 @@ label+*{width:100%}
 .plist{border:1px solid var(--line);border-radius:10px;background:var(--surf);margin-top:4px;max-height:220px;overflow:auto}
 .plist:empty{display:none}
 .pi{padding:9px 11px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.pi:last-child{border:0}.pi:active{background:var(--soft)}
+details.dn.l0{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:2px 10px;background:var(--surf)}
+details.dn.l1,details.dn.l2,details.dn.l3{margin:2px 0 4px 6px;padding:0 6px;border-left:3px solid var(--line)}
+details.dn.l1>summary,details.dn.l2>summary,details.dn.l3>summary{font-weight:500;padding:6px 0;font-size:14px}
+details.dn.l3>summary,details.dn.l2>summary{font-size:13px;flex-direction:column;gap:0}
+details.dn.l2>summary b,details.dn.l3>summary b,.pdr b{font-size:12px}
+details.dn.l2,details.dn.l3{margin-left:2px;padding:0 0 0 5px}
+.pdr{display:block}.pdr b{display:block;text-align:left;white-space:normal}.pdr{padding:5px 0 5px 4px}
+details.dn.now{border-color:var(--accent)}
+details.dn.l0.now{background:var(--hl)}
 details.md{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:2px 10px;background:var(--surf)}
 details.md.now{border-color:var(--accent);background:var(--hl)}
 details>summary{display:flex;justify-content:space-between;gap:8px;padding:9px 0;cursor:pointer;font-weight:600;list-style:none}
@@ -140,7 +149,7 @@ const T={
   chartKey:"Chart key",asc:"Asc",
   place:"Birth place (any place in India)",placePh:"Type village, town or city…",pickPlace:"Please pick your birth place from the list",
   noPlace:"No place found – try another spelling, or enter latitude,longitude",searching:"Searching…",pd:"Pratyantardasha",now:"Running now",
-  dashaFull:"Vimshottari Dasha – tap to see Antardasha",
+  dashaFull:"Vimshottari Dasha – tap to open Antardasha, Pratyantar, Sookshma, Prana",age:"Age",
   nvl:"Navamsa lagna",satin:"Saturn now in",frm:"House from Moon",
   exalted:"Exalted",debilitated:"Debilitated",own:"Own sign",retro:"Retrograde",combust:"Combust",
   ss12:"Sade Sati – rising phase",ss1:"Sade Sati – peak phase",ss2:"Sade Sati – setting phase",ss8:"Ashtama Shani",ss4:"Ardhashtama Shani",ssn:"None at present",
@@ -174,7 +183,7 @@ const T={
   chartKey:"ಗ್ರಹ ಸಂಕೇತ",asc:"ಲ",
   place:"ಜನ್ಮ ಸ್ಥಳ (ಭಾರತದ ಯಾವುದೇ ಸ್ಥಳ)",placePh:"ಹಳ್ಳಿ, ಊರು ಅಥವಾ ನಗರ ಟೈಪ್ ಮಾಡಿ…",pickPlace:"ಪಟ್ಟಿಯಿಂದ ಜನ್ಮ ಸ್ಥಳ ಆರಿಸಿ",
   noPlace:"ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ – ಬೇರೆ ಕಾಗುಣಿತ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಅಕ್ಷಾಂಶ,ರೇಖಾಂಶ ನೀಡಿ",searching:"ಹುಡುಕುತ್ತಿದೆ…",pd:"ಪ್ರತ್ಯಂತರ ದಶಾ",now:"ಈಗ ನಡೆಯುತ್ತಿದೆ",
-  dashaFull:"ವಿಂಶೋತ್ತರಿ ದಶಾ – ಅಂತರ್ದಶಾ ನೋಡಲು ಒತ್ತಿ",
+  dashaFull:"ವಿಂಶೋತ್ತರಿ ದಶಾ – ಅಂತರ್ದಶಾ, ಪ್ರತ್ಯಂತರ, ಸೂಕ್ಷ್ಮ, ಪ್ರಾಣ ನೋಡಲು ಒತ್ತಿ",age:"ವಯಸ್ಸು",
   nvl:"ನವಾಂಶ ಲಗ್ನ",satin:"ಶನಿ ಈಗ",frm:"ಚಂದ್ರನಿಂದ ಭಾವ",
   exalted:"ಉಚ್ಚ",debilitated:"ನೀಚ",own:"ಸ್ವಕ್ಷೇತ್ರ",retro:"ವಕ್ರಿ",combust:"ಅಸ್ತ",
   ss12:"ಸಾಡೇಸಾತಿ – ಆರಂಭ ಹಂತ",ss1:"ಸಾಡೇಸಾತಿ – ಮಧ್ಯ ಹಂತ",ss2:"ಸಾಡೇಸಾತಿ – ಕೊನೆಯ ಹಂತ",ss8:"ಅಷ್ಟಮ ಶನಿ",ss4:"ಅರ್ಧಾಷ್ಟಮ ಶನಿ",ssn:"ಸದ್ಯ ಇಲ್ಲ",
@@ -324,20 +333,51 @@ function readPlace(id){
   const p=picked[id];if(!p)throw new Error(t('pickPlace'));
   return p.city?{city:p.city}:{lat:p.lat,lon:p.lon,tz:p.tz||'Asia/Kolkata'};
 }
-/* ---------------- Dasha tree ---------------- */
-const fd=s=>s.split('-').reverse().join('-');
+/* ---------------- Dasha tree (from birth, down to Prana) ---------------- */
+const DORD=[['Ketu',7],['Venus',20],['Sun',6],['Moon',10],['Mars',7],['Rahu',18],['Jupiter',16],['Saturn',19],['Mercury',17]];
+const DKN={Ketu:'ಕೇತು',Venus:'ಶುಕ್ರ',Sun:'ಸೂರ್ಯ',Moon:'ಚಂದ್ರ',Mars:'ಕುಜ',Rahu:'ರಾಹು',Jupiter:'ಗುರು',Saturn:'ಶನಿ',Mercury:'ಬುಧ'};
+const DLVL=['md','ad','pd','sd','pr'];
+const YMS=365.25*86400000;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const p2=n=>String(n).padStart(2,'0');
+const pms=s=>{const m=s.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)/);return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])};
+function fmtD(ms,withTime){const d=new Date(ms);return `${p2(d.getUTCDate())} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`+(withTime?` ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`:'')}
+let DT=null;
+function dKids(lvl,chain,fs,fe){
+  // lvl = level of the children (1=antar ... 4=prana); chain = array of lord indexes; fs/fe = FULL span of the parent
+  const tIdx=chain[chain.length-1];
+  const span=fe-fs;let cur=fs,html='';
+  for(let j=0;j<9;j++){
+    const li=(tIdx+j)%9,len=span*DORD[li][1]/120,s=cur,e=cur+len;cur=e;
+    if(e<=DT.birth)continue;
+    html+=dNode(lvl,[...chain,li],s,e);
+  }
+  return html;
+}
+function dNode(lvl,chain,fs,fe){
+  const s=Math.max(fs,DT.birth),L=lang==='kn'?1:0,full=i=>lang==='kn'?DKN[DORD[i][0]]:DORD[i][0];
+  const name=lvl>=2?chain.map((i,k)=>k===chain.length-1?full(i):ABB[DORD[i][0]][L]).join('-'):chain.map(full).join(' – ');
+  const isNow=DT.now>=s&&DT.now<fe,tm=lvl>=3;
+  let age='';if(lvl===0)age=`<br><small class="mute">${t('age')} ${Math.round((s-DT.birth)/YMS)}–${Math.round((fe-DT.birth)/YMS)}</small>`;
+  const open=isNow&&lvl<4;
+  const body=open?dKids(lvl+1,chain,fs,fe):'';
+  const lbl=lvl===0?`${name}${age}`:name;
+  const dates=`${fmtD(s,tm)} – ${fmtD(fe,tm)}`;
+  if(lvl===4)return `<div class="kv pdr${isNow?' now':''}"><span>${name}${isNow?' ⭐':''}</span><b>${dates}</b></div>`;
+  return `<details class="dn l${lvl}${isNow?' now':''}" data-l="${lvl}" data-c="${chain.join(',')}" data-fs="${fs}" data-fe="${fe}" ${open?'open':''}><summary><span>${lbl}${isNow?' ⭐':''}</span><b>${dates}</b></summary>${body}</details>`;
+}
 function dashaTree(dasha){
-  const now=new Date().toISOString().slice(0,10);
-  const cur=(a)=>a.start<=now&&now<a.end;
-  return dasha.mahadasha.map((m,i)=>{
-    const mc=cur(m);
-    const ads=m.antardasha.map(a=>{
-      const ac=cur(a);
-      const pds=a.pratyantar.map(p=>`<div class="kv pdr${cur(p)?' now':''}"><span>${p.lord}${cur(p)?' ⭐':''}</span><b>${fd(p.start)} → ${fd(p.end)}</b></div>`).join('');
-      return `<details class="ad${ac?' now':''}" ${ac?'open':''}><summary><span>${a.lord}${ac?' ⭐':''}</span><b>${fd(a.start)} → ${fd(a.end)}</b></summary>
-        <div class="mute" style="margin:4px 0 2px 8px">${t('pd')}</div>${pds}</details>`}).join('');
-    return `<details class="md${mc?' now':''}" ${mc?'open':''}><summary><span>${m.lord} (${m.years} ${t('yrs')})${mc?' ⭐':''}</span><b>${fd(m.start)} → ${fd(m.end)}</b></summary>${ads}</details>`;
+  const birth=pms(dasha.birth_dt),n=new Date(),now=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds());
+  DT={birth,now};
+  const html=dasha.mahadasha.map(m=>{
+    const idx=DORD.findIndex(x=>x[0]===m.key);
+    return dNode(0,[idx],pms(m.start_dt),pms(m.end_dt));
   }).join('');
+  setTimeout(()=>{const root=document.getElementById('dtree');if(!root)return;
+    root.addEventListener('toggle',ev=>{const d=ev.target;if(!d.open||!d.dataset||d.dataset.l===undefined||d.dataset.done)return;
+      if(d.querySelector(':scope>details,:scope>.kv'))return;
+      d.dataset.done=1;d.insertAdjacentHTML('beforeend',dKids(+d.dataset.l+1,d.dataset.c.split(',').map(Number),+d.dataset.fs,+d.dataset.fe))},true)},0);
+  return `<div id="dtree">${html}</div>`;
 }
 
 /* ---------------- Person form ---------------- */

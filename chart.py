@@ -54,12 +54,16 @@ def vimshottari(moon_lon: float, birth: datetime, lang="en", years=120):
             ads.append({"lord": dasha_label(an, lang), "start": a_start.date().isoformat(),
                         "end": a_end.date().isoformat(), "pratyantar": pds})
             a_start = a_end
-        out.append({"lord": dasha_label(name, lang), "years": yrs, "start": start.date().isoformat(),
-                    "end": end.date().isoformat(), "antardasha": ads})
+        out.append({"lord": dasha_label(name, lang), "key": name, "years": yrs,
+                    "start": start.date().isoformat(), "end": end.date().isoformat(),
+                    "start_dt": start.replace(tzinfo=None).isoformat(timespec="seconds"),
+                    "end_dt": end.replace(tzinfo=None).isoformat(timespec="seconds"),
+                    "antardasha": ads})
         start = end
         if (end - birth).days / YEAR_DAYS > years:
             break
-    return {"balance_at_birth_years": round(balance, 3), "mahadasha": out}
+    return {"balance_at_birth_years": round(balance, 3),
+            "birth_dt": birth.replace(tzinfo=None).isoformat(timespec="seconds"), "mahadasha": out}
 
 
 def birth_chart(dt: datetime, lat: float, lon_: float, lang="en"):
