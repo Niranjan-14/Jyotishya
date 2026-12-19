@@ -171,6 +171,26 @@ def _events():
 EVENTS = _events()
 
 
+ASTA_BLOCK = {"vivaha", "vadhupravesha", "upanayana", "griharambha", "griha_pravesha"}
+
+
+def asta(day: date, tz_name: str):
+    """Guru / Shukra asta (combust). Standard limits are Jupiter 11 deg and Venus 10 deg (8 deg retrograde), but the
+    Ontikoppal book (Surya Siddhanta positions) shows narrower windows (about 8 and 6 deg), so each planet gets
+    2 = inside both (treated as asta), 1 = only inside the standard limit (warn, confirm with the book), 0 = clear."""
+    import astro as _A
+    jd = _A.to_jd(datetime(day.year, day.month, day.day, 12, 0, tzinfo=ZoneInfo(tz_name)))
+    su = _A.lon(_A.SUN, jd)
+    out = {}
+    for key, body, lim, core in (("guru", _A.JUPITER, 11.0, 8.0), ("shukra", _A.VENUS, 10.0, 6.5)):
+        lo, sp = _A.lon_speed(body, jd)
+        d = abs((lo - su + 180) % 360 - 180)
+        if key == "shukra" and sp < 0:
+            lim = 8.0
+        out[key] = 2 if d < core else (1 if d < lim else 0)
+    return out
+
+
 def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
     cfg = EVENTS[event]
     results = []
@@ -187,8 +207,11 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
         ok_tithi = k in cfg["tithi"] and tnum != 30
         ok_vara = wd in cfg["vara"]
         score = sum([ok_masa, ok_nak, ok_tithi, ok_vara])
-        if score >= 3 and ok_masa:
+        ast = asta(d, tz_name)
+        blocked = event in ASTA_BLOCK and (ast["guru"] == 2 or ast["shukra"] == 2)
+        if score >= 3 and ok_masa and not blocked:
             card = day_card(d, lat, lon, tz_name, lang)
+            card["asta"] = ast
             card["match"] = {"month": ok_masa, "nakshatra": ok_nak, "tithi": ok_tithi, "weekday": ok_vara,
                              "score": score, "of": 4}
             card["rahu_kala"] = c["rahu_kala"]
@@ -196,6 +219,7 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
             results.append(card)
         d += timedelta(days=1)
     return {"event": cfg["label"][1 if lang == "kn" else 0], "days": results,
-            "disclaimer": "Indicative only: checks month, nakshatra, tithi and weekday. Lagna shuddhi, "
-                          "Guru/Shukra asta, personal tara/chandra bala and local custom must be confirmed "
+            "disclaimer": "Indicative only: checks month, nakshatra, tithi and weekday, and skips Guru/Shukra asta for marriage, "
+                          "upanayana and house works. Lagna shuddhi, "
+                          "personal tara/chandra bala and local custom must be confirmed "
                           "with a qualified purohit."}

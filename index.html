@@ -962,9 +962,9 @@ function rChart(){
 
 /* ---------------- Muhurta ---------------- */
 let MUH_LANG=null;let MUH_EVENTS=[['vivaha',t('vivaha')],['griha_pravesha',t('griha_pravesha')],['upanayana',t('upanayana')],['vahana',t('vahana')]];
-async function rMuhurta(){
+async function muhBody(el){
+  const L=(a,b)=>lang==='kn'?a:b;
   if(MUH_LANG!==lang){try{MUH_LANG=lang;const i=await get('/api/info',{lang});MUH_EVENTS=i.works.map(w=>[w.key,w.name]);MUH_EVENTS.push(['vahana',t('vahana')])}catch(e){}}
-  const el=$('#s-muhurta');
   const a=new Date(),b=new Date();b.setDate(b.getDate()+90);
   el.innerHTML=`<div class="card"><label>${t('event')}</label><select id="ev">${MUH_EVENTS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>
    <div class="two"><div><label>${t('from')}</label><input type="date" id="f" value="${iso(a)}"></div><div><label>${t('to')}</label><input type="date" id="to" value="${iso(b)}"></div></div>
@@ -975,9 +975,71 @@ async function rMuhurta(){
       const j=await get('/api/muhurta',{event:$('#ev').value,start:$('#f').value,end:$('#to').value,city,lang,system:sysm});
       res.innerHTML=j.days.length?j.days.map(x=>`<div class="card"><b>${x.date} · ${x.weekday}</b><div>${x.tithi} (${x.paksha}) · ${x.nakshatra} · ${x.masa}</div>
         <div class="mute">${t('rahu')} ${x.rahu_kala.start}–${x.rahu_kala.end}${x.abhijit?` · ${t('abhijit')} ${x.abhijit.start}–${x.abhijit.end}`:''}</div>
-        <span class="pill ${x.match.score===4?'f':''}">${x.match.score}/4</span></div>`).join('')+`<div class="note">${j.disclaimer}</div>`:`<div class="card">${t('none')}</div>`;
+        <span class="pill ${x.match.score===4?'f':''}">${x.match.score}/4</span>${[['month',L('ಮಾಸ','Month')],['nakshatra',L('ನಕ್ಷತ್ರ','Star')],['tithi',L('ತಿಥಿ','Tithi')],['weekday',L('ವಾರ','Weekday')]].map(([k,n])=>`<span class="pill ${x.match[k]?'f':'e'}">${x.match[k]?'✓':'✗'} ${n}</span>`).join('')}${x.asta&&x.asta.guru?`<span class="pill e">${L('ಗುರು ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Guru asta (edge) – check the book')}</span>`:''}${x.asta&&x.asta.shukra?`<span class="pill e">${L('ಶುಕ್ರ ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Shukra asta (edge) – check the book')}</span>`:''}</div>`).join('')+`<div class="note">${j.disclaimer}</div>`:`<div class="card">${t('none')}</div>`;
     }catch(e){res.innerHTML=err(e)}
   };
+}
+
+
+let MSUB='muh';
+function rMuhurta(){
+  const el=$('#s-muhurta'),L=(a,b)=>lang==='kn'?a:b;
+  const subs=[['muh',L('ಮುಹೂರ್ತ','Muhurta')],['sank',L('ಸಂಕಲ್ಪ','Sankalpa')],['shr',L('ಶ್ರಾದ್ಧ','Shraddha')],['rem',L('ಜ್ಞಾಪಕ','Reminders')]];
+  el.innerHTML=`<div class="tabs" id="msub">${subs.map(([k,n])=>`<button type="button" data-k="${k}" class="${MSUB===k?'on':''}">${n}</button>`).join('')}</div><div id="msbody"></div>`;
+  el.querySelectorAll('#msub button').forEach(b=>b.onclick=()=>{MSUB=b.dataset.k;rMuhurta()});
+  const body=$('#msbody');({muh:muhBody,sank:sankBody,shr:shrBody,rem:remBody})[MSUB](body);
+}
+function sankBody(el){
+  const L=(a,b)=>lang==='kn'?a:b,now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const P=[['general',L('ಸಾಮಾನ್ಯ (ಕಾರ್ಯ ಬರೆಯಿರಿ)','General (type the work)')],['satyanarayana',L('ಸತ್ಯನಾರಾಯಣ ಪೂಜೆ','Satyanarayana puja')],['ganapati',L('ಗಣಪತಿ ಪೂಜೆ','Ganapati puja')],['vastu',L('ಗೃಹ ಪ್ರವೇಶ – ವಾಸ್ತು ಶಾಂತಿ','Griha pravesha – vastu shanti')],['navagraha',L('ನವಗ್ರಹ ಶಾಂತಿ','Navagraha shanti')]];
+  el.innerHTML=`<div class="card"><div class="two"><div><label>${L('ದಿನಾಂಕ','Date')}</label><input type="date" id="sd" value="${iso(now)}"></div><div><label>${L('ಸಮಯ','Time')}</label><input type="time" id="st" value="${hm}"></div></div>
+   <label>${L('ಸ್ಥಳದ ಹೆಸರು (ಕ್ಷೇತ್ರ)','Place name')}</label><input id="sp" value="${city}">
+   <div class="two"><div><label>${L('ಗೋತ್ರ','Gotra')}</label><input id="sg"></div><div><label>${L('ಹೆಸರು','Name')}</label><input id="sn"></div></div>
+   <label>${L('ಕಾರ್ಯ','Purpose')}</label><select id="spp">${P.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>
+   <input id="sc" placeholder="${L('ಕಾರ್ಯದ ಹೆಸರು (ಉದಾ: ... ಪೂಜಾಂ ಕರಿಷ್ಯೇ)','Work, e.g. ... pujam karishye')}" style="margin-top:6px">
+   <button class="btn" id="sgo">${L('ಸಂಕಲ್ಪ ರಚಿಸಿ','Generate sankalpa')}</button></div><div id="sres"></div>`;
+  const tog=()=>{$('#sc').style.display=$('#spp').value==='general'?'':'none'};$('#spp').onchange=tog;tog();
+  $('#sgo').onclick=async()=>{
+    const res=$('#sres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
+    try{
+      const j=await get('/api/sankalpa',{date:$('#sd').value,time:$('#st').value,city,lang,system:sysm,place_name:$('#sp').value,gotra:$('#sg').value,name:$('#sn').value,purpose:$('#spp').value,custom:$('#sc').value});
+      const p=j.parts,kv2=(a,b)=>`<span class="pill">${a}: ${b}</span>`;
+      res.innerHTML=`<div class="card"><div>${[kv2(L('ಸಂವತ್ಸರ','Samvatsara'),p.samvatsara),kv2(L('ಆಯನ','Ayana'),p.ayana),kv2(L('ಋತು','Ritu'),p.ritu),kv2(L('ಮಾಸ','Masa'),p.masa),kv2(L('ಪಕ್ಷ','Paksha'),p.paksha),kv2(L('ತಿಥಿ','Tithi'),p.tithi),kv2(L('ವಾರ','Vara'),p.vara),kv2(L('ನಕ್ಷತ್ರ','Nakshatra'),p.nakshatra),kv2(L('ಯೋಗ','Yoga'),p.yoga),kv2(L('ಕರಣ','Karana'),p.karana)].join('')}</div>
+        <label style="margin-top:8px">${L('ಸಂಕಲ್ಪ (ತಿದ್ದಬಹುದು)','Sankalpa (editable)')}</label><textarea id="stx" rows="12" style="width:100%;font-size:16px;line-height:1.5">${j.text}</textarea>
+        <button class="btn" id="scp" type="button">${L('ನಕಲಿಸಿ','Copy')}</button>
+        <div class="note">${j.note}</div>${j.system_used!==j.system_requested?`<div class="note">${t('sysFall')}</div>`:''}</div>`;
+      $('#scp').onclick=async()=>{const x=$('#stx');try{await navigator.clipboard.writeText(x.value)}catch(e){x.select();document.execCommand('copy')}$('#scp').textContent=L('ನಕಲಿಸಲಾಗಿದೆ','Copied')};
+    }catch(e){res.innerHTML=err(e)}
+  };
+}
+function shrBody(el){
+  const L=(a,b)=>lang==='kn'?a:b,now=new Date();
+  el.innerHTML=`<div class="card"><label>${L('ನಿಧನ ದಿನಾಂಕ','Date of death')}</label><input type="date" id="shr_dd">
+   <label>${L('ನಿಧನ ಸಮಯ (ಅಂದಾಜು)','Time of death (approx.)')}</label><input type="time" id="shr_dt" value="12:00">
+   <label>${L('ಲೆಕ್ಕಾಚಾರ','Rule')}</label><select id="shr_dr"><option value="chandra">${L('ಚಾಂದ್ರಮಾನ (ಮಾಸ + ತಿಥಿ)','Chandramana (month + tithi)')}</option><option value="saura">${L('ಸೌರಮಾನ (ಸೌರ ಮಾಸ + ತಿಥಿ)','Souramana (solar month + tithi)')}</option></select>
+   <label>${L('ಎಷ್ಟು ವರ್ಷ','Years to list')}</label><select id="shr_dy"><option>5</option><option selected>8</option><option>12</option></select>
+   <button class="btn" id="shr_dg">${L('ಶ್ರಾದ್ಧ ದಿನಾಂಕ ಹುಡುಕಿ','Find shraddha dates')}</button></div><div id="shr_dres"></div>`;
+  $('#shr_dg').onclick=async()=>{
+    if(!$('#shr_dd').value){$('#shr_dres').innerHTML=`<div class="err">${L('ನಿಧನ ದಿನಾಂಕ ಆರಿಸಿ','Pick the date of death')}</div>`;return}
+    const res=$('#shr_dres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
+    try{
+      const j=await get('/api/shraddha',{death_date:$('#shr_dd').value,death_time:$('#shr_dt').value,city,lang,system:sysm,rule:$('#shr_dr').value,years:$('#shr_dy').value});
+      const d=j.death;
+      res.innerHTML=`<div class="card"><b>${L('ನಿಧನ ತಿಥಿ','Death tithi')}: ${d.masa} ${d.paksha} ${d.tithi_name}</b><div class="mute">${d.date}</div></div>`+
+       j.dates.map(x=>`<div class="card"><b>${x.date} · ${x.weekday}</b><div>${x.masa} · ${x.tithi}</div>${x.note==='both'?`<span class="pill e">${L('ತಿಥಿ ಎರಡು ದಿನ ಅಪರಾಹ್ನ ಸ್ಪರ್ಶ – ಪುರೋಹಿತರೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿ','Tithi touches aparahna on two days – confirm with your purohit')}</span>`:''}${x.note==='kshaya'?`<span class="pill e">${L('ಕ್ಷಯ ತಿಥಿ – ಅಪರಾಹ್ನದಲ್ಲಿ ಇಲ್ಲ; ಪುರೋಹಿತರೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿ','Kshaya tithi – not present at aparahna; confirm with your purohit')}</span>`:''}</div>`).join('')+
+       `<div class="note">${L('ನಿಧನದ ಮಾಸ, ಪಕ್ಷ, ತಿಥಿಯನ್ನು ಪ್ರತಿ ವರ್ಷ ಅಪರಾಹ್ನ ಕಾಲದಲ್ಲಿ (ಹಗಲಿನ 5 ಭಾಗಗಳಲ್ಲಿ 4ನೇ ಭಾಗ) ಇರುವ ದಿನ ಹುಡುಕಲಾಗಿದೆ. ಅಧಿಕ ಮಾಸವನ್ನು ಬಿಡಲಾಗಿದೆ. ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗದ 2025-26 ಶ್ರಾದ್ಧ ತಿಥಿ ಪಟ್ಟಿಯೊಂದಿಗೆ ಹೋಲಿಸಿ ಪರೀಕ್ಷಿಸಲಾಗಿದೆ.','The death month, paksha and tithi are repeated each year, on the day the tithi prevails in aparahna (the 4th of 5 parts of the daytime). Adhika months are skipped. The method was checked against the Ontikoppal 2025-26 shraddha tithi table.')}</div>`;
+    }catch(e){res.innerHTML=err(e)}
+  };
+}
+function remBody(el){
+  const L=(a,b)=>lang==='kn'?a:b;
+  el.innerHTML=`<div class="card"><b>${L('ದೈನಿಕ ಪಂಚಾಂಗ ಜ್ಞಾಪಕ','Daily panchanga reminders')}</b>
+   <div class="mute" style="margin:6px 0">${L('ಪ್ರತಿ ದಿನ ಬೆಳಿಗ್ಗೆ 6 ಗಂಟೆಗೆ ತಿಥಿ, ನಕ್ಷತ್ರ, ರಾಹುಕಾಲ, ಹಬ್ಬದ ಜ್ಞಾಪಕ ನಿಮ್ಮ ಫೋನ್ ಕ್ಯಾಲೆಂಡರ್‌ನಲ್ಲಿ ಬರುತ್ತದೆ. ಫೈಲ್ ತೆರೆದು ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಿ.','A 6 AM reminder each day with tithi, nakshatra, Rahu kala and festivals in your phone calendar. Open the file and add it to your calendar.')}</div>
+   <label>${L('ಎಷ್ಟು ದಿನ','Days')}</label><select id="rd"><option>30</option><option>60</option><option>90</option><option>120</option></select>
+   <a class="btn" id="rl" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="#">${L('ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (.ics)','Download (.ics)')}</a>
+   <div class="note">${L('ಜ್ಞಾಪಕ ಮುಗಿದ ನಂತರ ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ. ಕ್ಯಾಲೆಂಡರ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆ ಅನುಮತಿ ಇರಬೇಕು. ಇದು ನೀವು ಈಗ ಆರಿಸಿದ ಊರು ಮತ್ತು ಭಾಷೆಯಲ್ಲಿ ಇರುತ್ತದೆ.','Download again when it runs out. Your calendar app needs notification permission. It uses the city and language selected now.')}</div></div>`;
+  const upd=()=>{$('#rl').href=API+'/api/reminders.ics?'+new URLSearchParams({city,lang,system:sysm,days:$('#rd').value})};
+  $('#rd').onchange=upd;upd();
 }
 
 /* ---------------- boot ---------------- */

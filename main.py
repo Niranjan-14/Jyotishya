@@ -12,6 +12,9 @@ from pydantic import BaseModel
 import astro as A
 import dashaphala
 import dashareading
+import reminders
+import sankalpa
+import shraddha
 import ssmodel
 import ashtaka, bala, cal, chart, gunagrid, match, matchreport, panchang, ref, report
 import names as N
@@ -107,6 +110,59 @@ def get_info(lang: str = "en"):
     d["gowli"] = ref.gowli(lang_of(lang))
     d["rasi_lucky"] = [ref.rasi_lucky(i, lang_of(lang)) for i in range(12)]
     return d
+
+
+@app.get("/api/sankalpa")
+def get_sankalpa(date_: Optional[date] = Query(None, alias="date"), time: Optional[str] = None,
+                 city: Optional[str] = None, lat: Optional[float] = None, lon: Optional[float] = None,
+                 tz: Optional[str] = None, lang: str = "kn", system: str = "ontikoppal", place_name: str = "",
+                 gotra: str = "", name: str = "", purpose: str = "general", custom: str = ""):
+    la, lo, tzn = place(city, lat, lon, tz)
+    z = ZoneInfo(tzn)
+    now = datetime.now(z)
+    d = date_ or now.date()
+    try:
+        hh, mm = ([int(x) for x in time.split(":")[:2]] if time else ([now.hour, now.minute] if d == now.date() else [8, 0]))
+        dt = datetime(d.year, d.month, d.day, hh, mm, tzinfo=z)
+    except Exception:
+        raise HTTPException(400, "time must be HH:MM")
+    if purpose not in sankalpa.PURPOSE:
+        raise HTTPException(400, f"purpose must be one of {list(sankalpa.PURPOSE)}")
+    out = sankalpa.build(dt, la, lo, tzn, lang_of(lang), _sys(system, d), place_name or (city or ""), gotra, name, purpose, custom)
+    out["system_requested"] = _sys(system)
+    out["system_used"] = _sys(system, d)
+    out["purposes"] = list(sankalpa.PURPOSE)
+    return out
+
+
+@app.get("/api/shraddha")
+def get_shraddha(death_date: date, death_time: str = "12:00", city: Optional[str] = None, lat: Optional[float] = None,
+                 lon: Optional[float] = None, tz: Optional[str] = None, lang: str = "en", system: str = "ontikoppal",
+                 rule: str = "chandra", years: int = Query(8, ge=1, le=15)):
+    if rule not in ("chandra", "saura"):
+        raise HTTPException(400, "rule must be chandra or saura")
+    la, lo, tzn = place(city, lat, lon, tz)
+    try:
+        hh, mm = [int(x) for x in death_time.split(":")[:2]]
+        dt = datetime(death_date.year, death_date.month, death_date.day, hh, mm, tzinfo=ZoneInfo(tzn))
+    except Exception:
+        raise HTTPException(400, "death_time must be HH:MM")
+    return shraddha.find(dt, la, lo, tzn, years, rule, _sys(system, death_date), lang_of(lang),
+                         sy_for=lambda d: _sys(system, d))
+
+
+from fastapi.responses import Response
+
+
+@app.get("/api/reminders.ics")
+def get_reminders(city: Optional[str] = None, lat: Optional[float] = None, lon: Optional[float] = None,
+                  tz: Optional[str] = None, lang: str = "kn", system: str = "ontikoppal",
+                  start: Optional[date] = None, days: int = Query(30, ge=1, le=120)):
+    la, lo, tzn = place(city, lat, lon, tz)
+    s = start or datetime.now(ZoneInfo(tzn)).date()
+    body = reminders.build(s, days, la, lo, tzn, lang_of(lang), lambda d: _sys(system, d), city or "")
+    return Response(body, media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="panchanga.ics"'})
 
 
 @app.get("/api/muhurta")
