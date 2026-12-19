@@ -877,7 +877,7 @@ function chartTabs(j){
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
   <div class="cp" id="cp-info">${report(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
-    <div id="dv-vim">${eventsCard(j)}${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
+    <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${avView(j.ashtakavarga)}</div>
   <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>
