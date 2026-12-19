@@ -301,7 +301,6 @@ def post_match(r: MatchReq):
     problems = []
     if f["crit"]: problems.append("ರಜ್ಜು/ವೇಧ" if kn else "Rajju/Vedha")
     if f["unresolved"]: problems.append(", ".join(f["unresolved"]))
-    if bgk["flag"] == "b": problems.append("ಒಂಟಿಕೊಪ್ಪಲ್ ಕೋಷ್ಟಕದಲ್ಲಿ ಈ ಜೋಡಿಗೆ ಅಶುಭ ಗುರುತು" if kn else "Ontikoppal table marks this pair as inauspicious")
     if unbal: problems.append("ಕುಜ ದೋಷ ಅಸಮತೋಲನ" if kn else "Kuja dosha not balanced")
     low = bsc < 18
     consult = bool(problems) or low
@@ -319,7 +318,7 @@ def post_match(r: MatchReq):
         head = "Consult a purohit" if consult else ("A favourable match" if bsc >= 25 else "An acceptable (moderate) match")
     out["verdict"] = {"head": head, "text": t, "consult": consult}
     # make the book (panchanga table) score the headline of the overall summary
-    hard = bool(f["crit"] or f["unresolved"] or bgk["flag"] == "b" or bsc < 18)
+    hard = bool(f["crit"] or f["unresolved"] or bsc < 18)
     if hard:
         grade = "bad"
     elif consult:

@@ -729,7 +729,6 @@ function matchView(j){
    <div class="card" style="border-left:6px solid var(--${gcol})"><h2>${L('ಒಟ್ಟು ಫಲಿತಾಂಶ','Overall result')}</h2>
      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center"><div><div class="score" style="color:var(--${lb.ok?'ok':'bad'})">${lb.total}<small> / 36</small></div><div class="mute">${L('ಗುಣ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ ಕೋಷ್ಟಕ)','Guna (Ghatitartha Chandrika table)')}</div><b style="font-size:14px">${lb.band}</b></div>
        <div><div class="score">${f.matched}<small> / 10</small></div><div class="mute">${L('ದಶಕೂಟ','Dashakoota')}</div></div></div>
-     <div class="note" style="margin-top:8px">${L('ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗದ ಪಟ್ಟಿಯಲ್ಲಿ ಈ ಜೋಡಿಗೆ','Ontikoppal panchanga table for this pair')}: <b>${bg.score} / 36</b></div>
      <p style="font-size:17px;font-weight:700;margin:10px 0 6px;color:var(--${gcol})">${f.summary.text}</p>
      ${f.summary.lines.map(x=>`<div class="pt">• ${x}</div>`).join('')}</div>`;
   const bi=j.births||{},B=bi.bride,G=bi.groom,mth=x=>x?(x.method==='ontikoppal'?L('ಒಂಟಿಕೊಪ್ಪಲ್','Ontikoppal'):L('ದೃಕ್ (ನಿಖರ)','Drik (exact)')):'—';
@@ -772,7 +771,7 @@ function matchView(j){
    <h3>${L('ವಧು–ವರರ ವಿವರ','Details of bride and groom')}</h3>
    <table class="pd-t cp"><tr><th></th><th>${bn}</th><th>${gn}</th></tr>${pdrows.map(r=>`<tr><td class="k">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
    <h3>${L('ಒಂಟಿಕೊಪ್ಪಲ್ ವಿವಾಹ ಘಟಿತಾರ್ಥ ಗುಣ','Ontikoppal marriage guna table')}</h3>
-   <div class="pd-book"><div class="pd-bigl" style="color:${bg.ok?'#2e7d4f':'#b3261e'}">${bg.score} / 36</div><div><b>${bg.verdict}</b><br>${bg.bride_slot.join(' / ')} ✕ ${bg.groom_slot.join(' / ')}<br><span class="pd-note">${t('bookGn')}</span></div></div>
+   <div class="pd-book"><div class="pd-bigl" style="color:${lb.ok?'#2e7d4f':'#b3261e'}">${lb.total} / 36</div><div><b>${lb.band}</b><br>${lb.bride_slot.join(' / ')} ✕ ${lb.groom_slot.join(' / ')}<br><span class="pd-note">${L('ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ ಕೋಷ್ಟಕ','Ghatitartha Chandrika table')}</span></div></div>
    <h3>${L('ದೋಷ ಪರಿಶೀಲನೆ ಮತ್ತು ಪರಿಹಾರ','Dosha check and cancellations')}</h3>
    <table class="pd-t">${f.doshas.map(x=>`<tr><td class="k">${x.name}</td><td style="width:24mm"><span class="pd-pill ${dstP[x.status][0]}">${dstP[x.status][1]}</span></td><td>${x.text}</td></tr>`).join('')}</table>
    <h3>${L('ದಶಕೂಟ (ದಕ್ಷಿಣ ಭಾರತ ಪೊರುತ್ತಂ)','Dashakoota (South Indian poruthams)')}</h3>
@@ -791,7 +790,7 @@ function matchView(j){
   </td></tr></tbody></table>`;
   const method=`<div class="note">${L('ಲೆಕ್ಕ ವಿಧಾನ: ಒಂಟಿಕೊಪ್ಪಲ್ ಅಂದರೆ ಪಂಚಾಂಗದ ಸೂರ್ಯಸಿದ್ಧಾಂತ ಲೆಕ್ಕ (2025–26ಕ್ಕೆ ಮಾತ್ರ ಹೊಂದಿಸಿದ್ದು); ಉಳಿದ ದಿನಾಂಕಗಳಿಗೆ ದೃಕ್ (ನಿಖರ ಖಗೋಳ) ಸ್ಥಾನಗಳನ್ನು ಬಳಸಲಾಗಿದೆ. ಪಂಚಾಂಗ ಗುಣ ಕೋಷ್ಟಕದ ಸಂಖ್ಯೆಗಳನ್ನು ಪುಸ್ತಕದ ಸ್ಕ್ಯಾನ್‌ನಿಂದ ಓದಿ ಸೇರಿಸಲಾಗಿದೆ; ಮುದ್ರಿತ ಪುಸ್ತಕದೊಂದಿಗೆ ಹೋಲಿಸಿ ನೋಡಿ.','Method: "Ontikoppal" is the panchanga Surya Siddhanta calculation (fitted to 2025–26 only); other dates use exact astronomical (Drik) positions. The panchanga guna table values were read from a scan of the book, so compare with the printed book.')}</div>`;
   const sign=`<div class="card sign"><div class="two"><div>${L('ಪರಿಶೀಲಿಸಿದವರು (ಪುರೋಹಿತರು)','Reviewed by (purohit)')}<div class="sl"></div></div><div>${L('ದಿನಾಂಕ','Date')}<div class="sl"></div></div></div></div>`;
-  return pd+`<table class="rep"><thead><tr><td>${ph}</td></tr></thead><tbody><tr><td>`+head+prof+book+dos+dash+ash+same+mg+method+(j.fallback?`<div class="note">${t('sysFall')}</div>`:'')+`<div class="note">${j.disclaimer}</div>`+sign+`</td></tr></tbody></table>
+  return pd+`<table class="rep"><thead><tr><td>${ph}</td></tr></thead><tbody><tr><td>`+head+prof+dos+dash+ash+same+mg+method+(j.fallback?`<div class="note">${t('sysFall')}</div>`:'')+`<div class="note">${j.disclaimer}</div>`+sign+`</td></tr></tbody></table>
     <button class="btn noprint" id="pdfBtn">${L('PDF ಆಗಿ ಉಳಿಸಿ / ಹಂಚಿ','Save / share as PDF')}</button><div class="note noprint">${L('ತೆರೆಯುವ ಮುದ್ರಣ ಪರದೆಯಲ್ಲಿ “PDF ಆಗಿ ಉಳಿಸಿ” ಆರಿಸಿ.','On the print screen that opens, choose “Save as PDF”.')}</div>`;
 }
 
