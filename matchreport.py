@@ -255,5 +255,5 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None):
     else:
         grade, gtxt = "bad", ("ಗುಣ ಕಡಿಮೆ; ಶಿಫಾರಸು ಇಲ್ಲ." if kn else "Too few points; not recommended.")
     return {"profile": profile, "ashtakoota": ash, "total": total, "verdict": a["verdict"], "doshas": dos, "dashakoota": dash,
-            "matched": good, "summary": {"lines": lines, "grade": grade, "text": gtxt},
+            "matched": good, "crit": bool(crit), "unresolved": unresolved, "summary": {"lines": lines, "grade": grade, "text": gtxt},
             "bride_head": f"{pb['nak']} · {pb['rasi']}", "groom_head": f"{pg['nak']} · {pg['rasi']}"}

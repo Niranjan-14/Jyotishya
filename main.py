@@ -217,6 +217,40 @@ def post_match(r: MatchReq):
         out["manglik_note"] = ("ಕುಜ ದೋಷಕ್ಕೆ ಇಬ್ಬರ ಜನ್ಮ ದಿನಾಂಕ, ಸಮಯ, ಸ್ಥಳ ಬೇಕು." if kn else "Manglik needs full birth details (date, time, place) for both.")
     out["fallback"] = any(p.birth and _sys(r.system, p.birth.date) != _sys(r.system) for p in (r.bride, r.groom))
     out["full"] = matchreport.build(bm, gm, lang_of(r.lang), mline)
+    f = out["full"]
+    # birth details block (only for people given with full birth data)
+    def binfo(p):
+        if not p.birth:
+            return None
+        dt, la, lo = birth_dt(p.birth)
+        sy = _sys(r.system, p.birth.date)
+        c = chart.birth_chart(dt, la, lo, lang_of(r.lang), sy)
+        lg = c["lagna"]
+        return {"date": p.birth.date.strftime("%d-%m-%Y"), "time": p.birth.time, "place": p.birth.city or f"{la:.3f}, {lo:.3f}",
+                "lagna": f"{lg['rasi']} {lg['degree_in_sign']:.1f}°", "method": sy}
+    out["births"] = {"bride": binfo(r.bride), "groom": binfo(r.groom)}
+    bgk = out["book_guna"]
+    tot = f["total"]
+    unbal = out.get("manglik") is not None and not out["manglik"]["balanced"]
+    problems = []
+    if f["crit"]: problems.append("ರಜ್ಜು/ವೇಧ" if kn else "Rajju/Vedha")
+    if f["unresolved"]: problems.append(", ".join(f["unresolved"]))
+    if unbal: problems.append("ಕುಜ ದೋಷ ಅಸಮತೋಲನ" if kn else "Kuja dosha not balanced")
+    low = (bgk["flag"] == "b") or (bgk["score"] < 18 and bgk["flag"] != "h") or tot < 18
+    consult = bool(problems) or low
+    if kn:
+        bk = "ಕನಿಷ್ಠ ಮಿತಿ" if bgk["score"] == 18 else ("ಮಿತಿಗಿಂತ ಹೆಚ್ಚು" if bgk["score"] > 18 else "ಮಿತಿಗಿಂತ ಕಡಿಮೆ")
+        t = (f"ಪಂಚಾಂಗ ಕೋಷ್ಟಕದಲ್ಲಿ {bgk['score']}/36 ({bk}); ಅಷ್ಟಕೂಟ ಲೆಕ್ಕದಲ್ಲಿ {tot:g}/36; ದಶಕೂಟ {f['matched']}/10. ")
+        t += ("ಗಮನಿಸಬೇಕಾದದ್ದು: " + "; ".join(problems) + ". " if problems else "ರಜ್ಜು, ವೇಧ, ನಾಡಿ, ಭಕೂಟ ಮತ್ತು ಕುಜ ದೋಷದಲ್ಲಿ ಪರಿಹಾರವಾಗದ ದೋಷ ಕಂಡುಬಂದಿಲ್ಲ. ")
+        t += "ಗುಣ ಸಂಖ್ಯೆಗಿಂತ ರಜ್ಜು, ವೇಧ, ನಾಡಿ, ಕುಜ ದೋಷ ಹೆಚ್ಚು ಮುಖ್ಯ."
+        head = "ಪುರೋಹಿತರ ಸಲಹೆ ಪಡೆಯಿರಿ" if consult else "ಒಪ್ಪಬಹುದಾದ ಹೊಂದಾಣಿಕೆ"
+    else:
+        bk = "at the minimum" if bgk["score"] == 18 else ("above the minimum" if bgk["score"] > 18 else "below the minimum")
+        t = f"Panchanga table {bgk['score']}/36 ({bk}); Ashtakoota {tot:g}/36; Dashakoota {f['matched']}/10. "
+        t += ("Points to note: " + "; ".join(problems) + ". " if problems else "No uncancelled dosha in Rajju, Vedha, Nadi, Bhakoot or Kuja. ")
+        t += "Rajju, Vedha, Nadi and Kuja matter more than the total."
+        head = "Consult a purohit" if consult else "An acceptable match"
+    out["verdict"] = {"head": head, "text": t, "consult": consult}
     out["bride_name"], out["groom_name"] = r.bride.name or "", r.groom.name or ""
     out["disclaimer"] = ("ಗುಣಮೇಲನ ಒಂದು ಸಾಂಪ್ರದಾಯಿಕ ಮಾರ್ಗದರ್ಶನ; ಅಂತಿಮ ತೀರ್ಮಾನವಲ್ಲ. ಅರ್ಹ ಜ್ಯೋತಿಷಿ/ಪುರೋಹಿತರೊಂದಿಗೆ ದೃಢಪಡಿಸಿಕೊಳ್ಳಿ."
                          if kn else "Matching is a traditional aid, not a verdict on a relationship. Confirm with a qualified astrologer/purohit.")
