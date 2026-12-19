@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import astro as A
-import ashtaka, bala, cal, chart, match, panchang, report
+import ashtaka, bala, cal, chart, match, panchang, ref, report
 import names as N
 from cities import CITIES
 
@@ -88,6 +88,14 @@ def get_calendar(year: int = Query(..., ge=1900, le=2100), month: int = Query(..
     return {"year": year, "month": month, "days": cal.month_calendar(year, month, la, lo, tzn, lang_of(lang), _sys(system))}
 
 
+@app.get("/api/info")
+def get_info(lang: str = "en"):
+    d = ref.info(lang_of(lang))
+    d["gochara"] = ref.gochara_table(lang_of(lang))
+    d["events"] = list(cal.EVENTS)
+    return d
+
+
 @app.get("/api/muhurta")
 def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
                 lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,
@@ -137,6 +145,7 @@ def post_chart(r: ChartReq):
     c["ashtakavarga"] = ashtaka.compute(lons, lag)
     retro = {p["key"]: p["retrograde"] for p in c["planets"]}
     c["shadbala"] = bala.compute(dt, la, lo, dt.tzinfo.key, lons, lag, retro)
+    c["gochara"] = ref.transits(A.rasi_of(lons["Moon"]), lag, datetime.now(dt.tzinfo), sy, lang_of(r.lang))
     c.pop("_lons"), c.pop("_lagna")
     return c
 

@@ -154,36 +154,21 @@ def month_calendar(year: int, month: int, lat, lon, tz_name, lang="en", system="
 
 
 # ---- indicative muhurta ------------------------------------------------------------------------
-EVENTS = {
-    "vivaha": {
-        "label": ("Marriage (Vivaha)", "ವಿವಾಹ"),
-        "nak": {3, 4, 9, 11, 12, 14, 16, 18, 21, 25, 26},   # 0-indexed: Rohini, Mrigashira, Magha ...
-        "masa": {1, 2, 7, 8, 10, 11},                      # Vaishakha, Jyeshtha, Kartika, Margashira, Magha, Phalguna
-        "tithi": {2, 3, 5, 7, 10, 11, 13},
-        "vara": {1, 3, 4, 5},
-    },
-    "griha_pravesha": {
-        "label": ("Griha Pravesha (house-warming)", "ಗೃಹ ಪ್ರವೇಶ"),
-        "nak": {3, 4, 7, 11, 13, 16, 20, 22, 23, 25, 26},
-        "masa": {1, 4, 7, 8, 10, 11},                      # Vaishakha, Shravana, Kartika, Margashira, Magha, Phalguna
-        "tithi": {2, 3, 5, 7, 10, 11, 13},
-        "vara": {1, 3, 4, 5},
-    },
-    "upanayana": {
-        "label": ("Upanayana (thread ceremony)", "ಉಪನಯನ"),
-        "nak": {0, 4, 6, 7, 11, 12, 14, 16, 20, 21, 22, 25, 26},
-        "masa": {0, 1, 2, 9, 10, 11},
-        "tithi": {2, 3, 5, 7, 10, 11, 12, 13},
-        "vara": {1, 3, 4, 5},
-    },
-    "vahana": {
+def _events():
+    import ref
+    ev = {}
+    for w in ref.WORKS:
+        ev[w["key"]] = {"label": (w["en"], w["kn"]), "nak": set(w["nak"]), "masa": set(w["masa"] or range(12)),
+                        "tithi": set(w["tithi"]), "vara": set(w["vara"]) | set(w["vara_mid"])}
+    ev["vahana"] = {   # not tabulated in the book: classical indicative rules
         "label": ("Vehicle purchase (Vahana)", "ವಾಹನ ಖರೀದಿ"),
-        "nak": {0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 21, 22, 26},
-        "masa": set(range(12)),
-        "tithi": {2, 3, 5, 7, 10, 11, 13, 15},
-        "vara": {1, 3, 4, 5},
-    },
-}
+        "nak": {0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 21, 22, 26}, "masa": set(range(12)),
+        "tithi": {2, 3, 5, 7, 10, 11, 13, 15}, "vara": {1, 3, 4, 5}}
+    return ev
+
+
+# Muhurta rules for 21 works from the Ontikoppal panchanga's general-information pages (see ref.py).
+EVENTS = _events()
 
 
 def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en", system="ontikoppal"):

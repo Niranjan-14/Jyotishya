@@ -49,7 +49,7 @@ nav button.on{color:var(--brand);font-weight:700}
 .seg{display:flex;gap:4px;margin:8px 0;background:var(--soft);padding:3px;border-radius:12px}
 .seg button{flex:1;border:0;background:transparent;color:var(--mute);padding:8px 2px;border-radius:9px;font-size:13px;font-weight:600}
 .seg button.on{background:var(--brand);color:var(--bg)}.seg.sm button{padding:6px 2px}
-.xs{overflow-x:auto}.tbl.av td,.tbl.av th{text-align:center;padding:5px 2px;font-size:12px}
+.g-ok{color:var(--ok)}.g-bad{color:var(--bad)}.xs{overflow-x:auto}.tbl.av td,.tbl.av th{text-align:center;padding:5px 2px;font-size:12px}
 .tbl.av tr.sav td{border-top:2px solid var(--line)}.hi{color:#2e8b57}.lo{color:#c0392b}
 .bar{position:relative;height:8px;background:var(--soft);border-radius:6px;margin:4px 0 8px}.bar i{display:block;height:100%;border-radius:6px}.bar u{position:absolute;top:-2px;width:2px;height:12px;background:var(--mute)}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -119,6 +119,7 @@ details.ad>summary{font-weight:500;padding:6px 0}
   <section class="sec" id="s-match"></section>
   <section class="sec" id="s-chart"></section>
   <section class="sec" id="s-muhurta"></section>
+  <section class="sec" id="s-info"></section>
 </main>
 <nav id="nav"></nav>
 
@@ -127,7 +128,7 @@ const API = (localStorage.getItem('api') || '');
 const NAKS_EN=["Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha","Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha","Mula","Purvashadha","Uttarashadha","Shravana","Dhanishta","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati"];
 const NAKS_KN=["ಅಶ್ವಿನಿ","ಭರಣಿ","ಕೃತ್ತಿಕಾ","ರೋಹಿಣಿ","ಮೃಗಶಿರ","ಆರಿದ್ರಾ","ಪುನರ್ವಸು","ಪುಷ್ಯ","ಆಶ್ಲೇಷಾ","ಮಘಾ","ಪೂರ್ವ ಫಲ್ಗುಣಿ","ಉತ್ತರ ಫಲ್ಗುಣಿ","ಹಸ್ತ","ಚಿತ್ತಾ","ಸ್ವಾತಿ","ವಿಶಾಖಾ","ಅನುರಾಧಾ","ಜ್ಯೇಷ್ಠಾ","ಮೂಲಾ","ಪೂರ್ವಾಷಾಢ","ಉತ್ತರಾಷಾಢ","ಶ್ರವಣ","ಧನಿಷ್ಠಾ","ಶತಭಿಷಾ","ಪೂರ್ವಾಭಾದ್ರಪದ","ಉತ್ತರಾಭಾದ್ರಪದ","ರೇವತಿ"];
 const T={
- en:{today:"Panchanga",cal:"Calendar",match:"Match",chart:"Horoscope",muhurta:"Muhurta",
+ en:{info:"Info",tGoch:"Transits",infoMuh:"Muhurta rules",infoGoch:"Gochara",gochTitle:"Current transits from your Moon sign",gochNote:"Results as printed in the Ontikoppal panchanga (Gochara phala), counted from the birth Moon sign. Overall mood now:",gochTbl:"Gochara results by house from the Moon",fromMoon:"House from Moon",result:"Result",avoidT:"Avoid",bestN:"Best",medN:"Medium",lagnaT:"Lagna",tithiT:"Tithis",varaT:"Weekdays",nakT:"Nakshatras",timeT:"Time / period",noteT:"Notes",infoSrc:"Rules summarised from the Ontikoppal Mysuru Panchanga 2025-26 (general information pages), re-worded. Confirm with your purohit.",gScore:"net",gGood:"mostly favourable",gBad:"mostly unfavourable",gMix:"mixed",bhSh:"from lagna",workT:"Work",cal:"Calendar",match:"Match",chart:"Horoscope",muhurta:"Muhurta",
   tithi:"Tithi",nak:"Nakshatra",yoga:"Yoga",karana:"Karana",vara:"Vara",upto:"upto",ghati:"ghati",
   sunrise:"Sunrise",sunset:"Sunset",moonrise:"Moonrise",moonset:"Moonset",dinamana:"Dinamana",
   rahu:"Rahu Kala",yama:"Yamaganda",gulika:"Gulika",abhijit:"Abhijit Muhurta",varjyam:"Varjyam",brahma:"Brahma Muhurta",
@@ -172,7 +173,7 @@ const T={
   exalted:"Exalted",debilitated:"Debilitated",own:"Own sign",retro:"Retrograde",combust:"Combust",
   ss12:"Sade Sati – rising phase",ss1:"Sade Sati – peak phase",ss2:"Sade Sati – setting phase",ss8:"Ashtama Shani",ss4:"Ardhashtama Shani",ssn:"None at present",
   disc:"Traditional aid only. Confirm important decisions with a qualified purohit/astrologer."},
- kn:{today:"ಪಂಚಾಂಗ",cal:"ಕ್ಯಾಲೆಂಡರ್",match:"ಗುಣಮೇಲನ",chart:"ಜಾತಕ",muhurta:"ಮುಹೂರ್ತ",
+ kn:{info:"ಮಾಹಿತಿ",tGoch:"ಗೋಚಾರ",infoMuh:"ಮುಹೂರ್ತ ನಿಯಮ",infoGoch:"ಗೋಚಾರ",gochTitle:"ನಿಮ್ಮ ಚಂದ್ರರಾಶಿಯಿಂದ ಈಗಿನ ಗೋಚಾರ",gochNote:"ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗದ ಗೋಚಾರಫಲದಂತೆ, ಜನ್ಮ ಚಂದ್ರರಾಶಿಯಿಂದ ಲೆಕ್ಕ. ಈಗಿನ ಒಟ್ಟು ಸ್ಥಿತಿ:",gochTbl:"ಚಂದ್ರನಿಂದ ಭಾವವಾರು ಗೋಚಾರ ಫಲ",fromMoon:"ಚಂದ್ರನಿಂದ ಭಾವ",result:"ಫಲ",avoidT:"ವರ್ಜ್ಯ",bestN:"ಉತ್ತಮ",medN:"ಮಧ್ಯಮ",lagnaT:"ಲಗ್ನ",tithiT:"ತಿಥಿ",varaT:"ವಾರ",nakT:"ನಕ್ಷತ್ರ",timeT:"ಕಾಲ",noteT:"ವಿಶೇಷ",infoSrc:"ಒಂಟಿಕೊಪ್ಪಲ್ ಮೈಸೂರು ಪಂಚಾಂಗ 2025-26 ರ ಸಾಮಾನ್ಯ ಮಾಹಿತಿ ಪುಟಗಳ ನಿಯಮಗಳ ಸಾರ (ಮರುಬರೆದದ್ದು). ಪುರೋಹಿತರೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",gScore:"ಒಟ್ಟು",gGood:"ಹೆಚ್ಚಾಗಿ ಅನುಕೂಲ",gBad:"ಹೆಚ್ಚಾಗಿ ಪ್ರತಿಕೂಲ",gMix:"ಮಿಶ್ರ",bhSh:"ಲಗ್ನದಿಂದ",workT:"ಕಾರ್ಯ",cal:"ಕ್ಯಾಲೆಂಡರ್",match:"ಗುಣಮೇಲನ",chart:"ಜಾತಕ",muhurta:"ಮುಹೂರ್ತ",
   tithi:"ತಿಥಿ",nak:"ನಕ್ಷತ್ರ",yoga:"ಯೋಗ",karana:"ಕರಣ",vara:"ವಾರ",upto:"ವರೆಗೆ",ghati:"ಘಟಿ",
   sunrise:"ಸೂರ್ಯೋದಯ",sunset:"ಸೂರ್ಯಾಸ್ತ",moonrise:"ಚಂದ್ರೋದಯ",moonset:"ಚಂದ್ರಾಸ್ತ",dinamana:"ದಿನಮಾನ",
   rahu:"ರಾಹುಕಾಲ",yama:"ಯಮಗಂಡ",gulika:"ಗುಳಿಕ",abhijit:"ಅಭಿಜಿತ್ ಮುಹೂರ್ತ",varjyam:"ವರ್ಜ್ಯ",brahma:"ಬ್ರಾಹ್ಮೀ ಮುಹೂರ್ತ",
@@ -237,12 +238,12 @@ const err=e=>`<div class="err">${t('err')}<br><small>${e.message||e}</small></di
 const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
 
 function buildNav(){
-  const items=[['today','☀️'],['cal','📅'],['match','💞'],['chart','🪐'],['muhurta','🕉️']];
+  const items=[['today','☀️'],['cal','📅'],['match','💞'],['chart','🪐'],['muhurta','🕉️'],['info','📖']];
   $('#nav').innerHTML=items.map(([k,i])=>`<button data-t="${k}" class="${tab===k?'on':''}"><span class="i">${i}</span>${t(k)}</button>`).join('');
   document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 }
 function show(k){tab=k;document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));buildNav();render()}
-function render(){({today:rToday,cal:rCal,match:rMatch,chart:rChart,muhurta:rMuhurta})[tab]()}
+function render(){({today:rToday,cal:rCal,match:rMatch,chart:rChart,muhurta:rMuhurta,info:rInfo})[tab]()}
 
 /* ---------------- Today ---------------- */
 async function rToday(){
@@ -531,13 +532,14 @@ const RASI_SHORT_EN=['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'
 const RASI_SHORT_KN=['ಮೇ','ವೃ','ಮಿ','ಕ','ಸಿಂ','ಕನ್ಯಾ','ತು','ವೃಶ್','ಧ','ಮ','ಕುಂ','ಮೀ'];
 function chartTabs(j){
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
-  return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button></div>
+  return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
   <div class="cp" id="cp-info">${report(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim"><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${avView(j.ashtakavarga)}</div>
-  <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>`;
+  <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>
+  <div class="cp" id="cp-goch" hidden>${gochView(j.gochara)}</div>`;
 }
 function wireChartTabs(root){
   root.querySelector('#ctabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -546,6 +548,38 @@ function wireChartTabs(root){
   root.querySelector('#dtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     root.querySelectorAll('#dtabs button').forEach(x=>x.classList.toggle('on',x===b));
     root.querySelector('#dv-vim').hidden=b.dataset.d!=='vim';root.querySelector('#dv-yog').hidden=b.dataset.d!=='yog'};
+}
+function gochView(g){
+  const sc=g.score,mood=sc>=2?t('gGood'):sc<=-2?t('gBad'):t('gMix');
+  const rows=g.rows.map(r=>`<tr><td><b>${r.planet}${r.retro&&r.key!=='Rahu'&&r.key!=='Ketu'?' ℞':''}</b></td><td>${r.rasi}</td><td>${r.from_moon}</td><td class="${r.nature>0?'g-ok':r.nature<0?'g-bad':''}">${r.result}</td></tr>`).join('');
+  return `<div class="card"><h2>${t('gochTitle')}</h2><div class="mute">${t('gochNote')} <b>${mood}</b> (${t('gScore')} ${sc>0?'+':''}${sc})</div>
+   <div class="mute">${g.as_of.replace('T',' ')}</div>
+   <table class="tbl"><tr><th>${t('planet')}</th><th>${t('rasi')}</th><th>${t('fromMoon')}</th><th>${t('result')}</th></tr>${rows}</table></div>`;
+}
+/* ---------------- Info / reference ---------------- */
+let INFO=null;
+async function rInfo(){
+  const el=$('#s-info');
+  el.innerHTML=`<div class="loading">${t('loading')}</div>`;
+  try{INFO=await get('/api/info',{lang})}catch(e){el.innerHTML=err(e);return}
+  const works=INFO.works;
+  el.innerHTML=`<div class="seg" id="itabs"><button data-p="muh" class="on">${t('infoMuh')}</button><button data-p="goch">${t('infoGoch')}</button></div>
+   <div id="ip-muh"><div class="card"><label>${t('workT')}</label><select id="iw">${works.map(w=>`<option value="${w.key}">${w.name}</option>`).join('')}</select></div><div id="iwres"></div></div>
+   <div id="ip-goch" hidden></div><div class="note">${t('infoSrc')}</div>`;
+  const showW=()=>{const w=works.find(x=>x.key===$('#iw').value);
+    const nm=(a,m)=>`<b>${t('bestN')}:</b> ${a.join(', ')||'–'}${m&&m.length?`<br><b>${t('medN')}:</b> ${m.join(', ')}`:''}`;
+    $('#iwres').innerHTML=`<div class="card"><h2>${w.name}</h2>
+      ${kv(t('varaT'),nm(w.vara,w.vara_mid))}${kv(t('tithiT'),w.tithi.join(', '))}${kv(t('nakT'),nm(w.nak,w.nak_mid))}
+      ${kv(t('lagnaT'),nm(w.lagna,w.lagna_mid))}${w.kala!=='-'?kv(t('timeT'),w.kala):''}${kv(t('noteT'),w.note)}
+      <div class="mute" style="margin-top:8px">${t('avoidT')}: ${INFO.avoid}</div></div>`};
+  $('#iw').onchange=showW;showW();
+  const P=['Sun','Moon','Mars','Mercury','Jupiter','Venus'],pn={Sun:['Sun','ಸೂರ್ಯ'],Moon:['Moon','ಚಂದ್ರ'],Mars:['Mars/Saturn/Rahu/Ketu','ಕುಜ/ಶನಿ/ರಾಹು/ಕೇತು'],Mercury:['Mercury','ಬುಧ'],Jupiter:['Jupiter','ಗುರು'],Venus:['Venus','ಶುಕ್ರ']};
+  let gh=`<tr><th>${t('fromMoon')}</th>${P.map(p=>`<th>${pn[p][lang==='kn'?1:0]}</th>`).join('')}</tr>`;
+  for(let h=1;h<=12;h++)gh+=`<tr><td><b>${h}</b></td>${P.map(p=>{const c=INFO.gochara[p][h];return `<td class="${c.n>0?'g-ok':c.n<0?'g-bad':''}">${c.t}</td>`}).join('')}</tr>`;
+  $('#ip-goch').innerHTML=`<div class="card"><h2>${t('gochTbl')}</h2><div class="xs"><table class="tbl av">${gh}</table></div></div>`;
+  $('#itabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    document.querySelectorAll('#itabs button').forEach(x=>x.classList.toggle('on',x===b));
+    $('#ip-muh').hidden=b.dataset.p!=='muh';$('#ip-goch').hidden=b.dataset.p!=='goch'};
 }
 /* ---------------- Chart ---------------- */
 function rChart(){
@@ -579,10 +613,12 @@ function rChart(){
 }
 
 /* ---------------- Muhurta ---------------- */
-function rMuhurta(){
+let MUH_LANG=null;let MUH_EVENTS=[['vivaha',t('vivaha')],['griha_pravesha',t('griha_pravesha')],['upanayana',t('upanayana')],['vahana',t('vahana')]];
+async function rMuhurta(){
+  if(MUH_LANG!==lang){try{MUH_LANG=lang;const i=await get('/api/info',{lang});MUH_EVENTS=i.works.map(w=>[w.key,w.name]);MUH_EVENTS.push(['vahana',t('vahana')])}catch(e){}}
   const el=$('#s-muhurta');
   const a=new Date(),b=new Date();b.setDate(b.getDate()+90);
-  el.innerHTML=`<div class="card"><label>${t('event')}</label><select id="ev">${['vivaha','griha_pravesha','upanayana','vahana'].map(k=>`<option value="${k}">${t(k)}</option>`).join('')}</select>
+  el.innerHTML=`<div class="card"><label>${t('event')}</label><select id="ev">${MUH_EVENTS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>
    <div class="two"><div><label>${t('from')}</label><input type="date" id="f" value="${iso(a)}"></div><div><label>${t('to')}</label><input type="date" id="to" value="${iso(b)}"></div></div>
    <button class="btn" id="mg">${t('find')}</button></div><div id="mres"></div>`;
   $('#mg').onclick=async()=>{

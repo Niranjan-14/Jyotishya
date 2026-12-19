@@ -1,0 +1,176 @@
+"""Reference data (muhurta rules for 21 samskaras/works and gochara results) transcribed as facts
+from the Ontikoppal Mysuru Panchanga 2025-26 general-information pages (printed pp. 101-102),
+re-expressed in our own wording. Sets are 0-indexed: nakshatra 0=Ashwini..26=Revati,
+lagna/rasi 0=Mesha..11=Meena, vara 0=Sunday..6=Saturday, tithi 1..15 (paksha-relative)."""
+from datetime import datetime
+import astro as A
+import ssmodel as SS
+import names as N
+
+MON, WED, THU, FRI = 1, 3, 4, 5
+_ALL_LUCKY = {2, 3, 5, 7, 10, 13}
+
+
+def _w(key, en, kn, vara, tithi, nak, lagna, kala_en, kala_kn, note_en, note_kn, vara_mid=(), nak_mid=(), lagna_mid=(), masa=None):
+    return dict(key=key, en=en, kn=kn, vara=sorted(vara), vara_mid=sorted(vara_mid), tithi=sorted(tithi),
+                nak=sorted(nak), nak_mid=sorted(nak_mid), lagna=sorted(lagna), lagna_mid=sorted(lagna_mid),
+                kala_en=kala_en, kala_kn=kala_kn, note_en=note_en, note_kn=note_kn, masa=masa)
+
+
+WORKS = [
+    _w("nisheka", "Nisheka", "ನಿಷೇಕ", {1, 3, 4, 5}, {2, 3, 5, 7, 10}, {0, 3, 11, 12, 14, 16, 18, 20, 21, 23, 25, 26},
+       {1, 2, 3, 5, 6, 8, 10, 11}, "Night; after the first 4 nights of the cycle, avoiding the 11th and 13th, up to the 16th night",
+       "ರಾತ್ರಿ; ಋತುವಾದ ಮೊದಲ 4 ರಾತ್ರಿ, 11 ಮತ್ತು 13ನೇ ರಾತ್ರಿ ಬಿಟ್ಟು 16ನೇ ರಾತ್ರಿವರೆಗೆ", "Lagna shuddhi.", "ಲಗ್ನಶುದ್ಧಿ."),
+    _w("garbhadhana", "Garbhadhana", "ಗರ್ಭಾಧಾನ", {1, 3, 4, 5}, {2, 3, 5, 7, 10}, {3, 11, 12, 14, 16, 20, 21, 23, 25},
+       {1, 2, 3, 4, 5, 6, 8, 11}, "Night; after the first 4 nights of the cycle, avoiding 11 and 13, up to the 16th",
+       "ರಾತ್ರಿ; ಋತುವಾದ ಮೊದಲ 4, 11, 13ನೇ ರಾತ್ರಿ ಬಿಟ್ಟು 16ರವರೆಗೆ", "Lagna shuddhi.", "ಲಗ್ನಶುದ್ಧಿ."),
+    _w("pumsavana", "Pumsavana", "ಪುಂಸವನ", {1, 3, 5}, {2, 3, 5, 7, 10}, {0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 18, 20, 21, 22, 23, 25, 26},
+       {0, 8, 11}, "3rd month of the first pregnancy", "ಮೊದಲ ಗರ್ಭದ 3ನೇ ತಿಂಗಳು", "Navama (9th) shuddhi.", "ನವಮಶುದ್ಧಿ."),
+    _w("simanta", "Simantonnayana", "ಸೀಮಂತ", {1, 3, 5}, {2, 3, 5, 7, 10}, {0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 18, 20, 21, 22, 23, 25, 26},
+       {0, 8, 11}, "4th, 6th or 8th month of the first pregnancy", "ಮೊದಲ ಗರ್ಭದ 4, 6, 8ನೇ ತಿಂಗಳು",
+       "Navama shuddhi; neither Moon nor malefics in the 1st, 4th, 8th, 9th, 12th.", "ನವಮಶುದ್ಧಿ; 1, 4, 8, 9, 12ರಲ್ಲಿ ಚಂದ್ರ ಮತ್ತು ಪಾಪಗ್ರಹರು ಇರಬಾರದು."),
+    _w("namakarana", "Namakarana (naming)", "ನಾಮಕರಣ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 3, 4, 6, 7, 9, 11, 12, 14, 16, 20, 21, 22, 23, 25, 26},
+       {1, 4, 7, 10}, "11th, 12th, 16th, 20th or 22nd day after birth", "ಜನನವಾದ 11, 12, 16, 20, 22ನೇ ದಿನ", "Ashtama shuddhi.", "ಅಷ್ಟಮಶುದ್ಧಿ."),
+    _w("vastra", "First new clothes", "ಶಿಶುವಿಗೆ ಹೊಸ ವಸ್ತ್ರಧಾರಣೆ", {3, 4, 5}, {3, 5, 10, 13}, {0, 7, 11, 12, 13, 14, 16, 20, 25, 26},
+       {1, 2, 3, 5, 6, 8, 11}, "-", "-", "Benefics in the 1st, 4th, 5th, 7th, 9th, 10th; forenoon.", "1, 4, 5, 7, 9, 10ರಲ್ಲಿ ಶುಭಗ್ರಹರು; ಪೂರ್ವಾಹ್ನ."),
+    _w("toggle", "Placing the baby in the cradle", "ತೊಟ್ಟಿಲು ತೂಗಿಸುವುದು", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 3, 4, 6, 12, 13, 14, 15, 16, 17, 18, 20, 25, 26},
+       {1, 2, 3, 5, 8, 11}, "1st, 3rd or 5th month", "1, 3, 5ನೇ ತಿಂಗಳು", "Ashtama shuddhi.", "ಅಷ್ಟಮಶುದ್ಧಿ."),
+    _w("annaprashana", "Annaprashana (first rice)", "ಅನ್ನಪ್ರಾಶನ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 21, 22, 23, 25, 26},
+       {1, 2, 3, 8, 11}, "6th, 8th, 10th or 12th month for a boy; 5th, 7th, 9th or 11th for a girl; Shukla paksha, daytime",
+       "ಗಂಡು ಮಗುವಿಗೆ 6, 8, 10, 12ನೇ ತಿಂಗಳು; ಹೆಣ್ಣಿಗೆ 5, 7, 9, 11ನೇ ತಿಂಗಳು; ಶುಕ್ಲಪಕ್ಷ, ಹಗಲು",
+       "Dasama shuddhi; Mercury, Jupiter, Venus or full Moon in lagna is good; no Shukra asta.", "ದಶಮಶುದ್ಧಿ; ಲಗ್ನದಲ್ಲಿ ಬುಧ, ಗುರು, ಶುಕ್ರ, ಪೂರ್ಣಚಂದ್ರ ಶುಭ; ಶುಕ್ರಾಸ್ತ ಕೂಡದು."),
+    _w("karnavedha", "Karnavedha (ear piercing)", "ಕರ್ಣವೇಧನ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {4, 5, 6, 7, 11, 12, 13, 20, 21, 22, 25, 26},
+       {1, 2, 3, 5, 8, 11}, "12th or 16th day, or 6th, 7th, 8th month; daytime forenoon", "12, 16ನೇ ದಿನ, ಅಥವಾ 6, 7, 8ನೇ ತಿಂಗಳು; ಹಗಲು ಪೂರ್ವಾಹ್ನ",
+       "Ashtama shuddhi.", "ಅಷ್ಟಮಶುದ್ಧಿ."),
+    _w("chaula", "Chaulakarma (first haircut)", "ಚೌಲ (ಚೂಡಾಕರ್ಮ)", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 4, 6, 7, 12, 13, 21, 22},
+       {1, 2, 3, 5, 8, 11}, "3rd or 5th year; Uttarayana, even months; forenoon", "3, 5ನೇ ವರ್ಷ; ಉತ್ತರಾಯಣ, ಸಮಮಾಸ; ಪೂರ್ವಾಹ್ನ",
+       "Ashtama shuddhi; benefics in 1, 4, 5, 7, 9, 10, 11. Not while the mother is pregnant.", "ಅಷ್ಟಮಶುದ್ಧಿ; ತಾಯಿ ಗರ್ಭಿಣಿಯಾಗಿರುವಾಗ ಚೌಲ ಕೂಡದು.",
+       nak_mid={3, 11, 14, 16, 20, 25}),
+    _w("aksharabhyasa", "Aksharabhyasa", "ಅಕ್ಷರಾಭ್ಯಾಸ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 5, 6, 12, 13, 14, 16, 21, 26},
+       {1, 2, 4, 5, 7, 8, 10, 11}, "5th year, 5th month; Uttarayana; forenoon", "5ನೇ ವರ್ಷ, 5ನೇ ಮಾಸ; ಉತ್ತರಾಯಣ; ಪೂರ್ವಾಹ್ನ",
+       "Ashtama shuddhi; Purna-chandra period (Shukla 5 to Krishna 5).", "ಅಷ್ಟಮಶುದ್ಧಿ; ಪೂರ್ಣಚಂದ್ರಕಾಲ (ಶುಕ್ಲ 5 ರಿಂದ ಕೃಷ್ಣ 5)."),
+    _w("vidyarambha", "Vidyarambha", "ವಿದ್ಯಾರಂಭ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 4, 6, 7, 12, 13, 14, 18, 24, 26},
+       {0, 3, 6, 9}, "Daytime", "ಹಗಲು", "Anadhyayana tithis are inauspicious.", "ಅನಧ್ಯಯನ ತಿಥಿಗಳು ಅಶುಭ."),
+    _w("upanayana", "Upanayana", "ಉಪನಯನ", {3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 21, 22, 23, 25},
+       {0, 1, 2, 3, 4, 10, 11}, "7th to 11th year; Uttarayana; Shukla 5 to Krishna 5; forenoon", "7 ರಿಂದ 11ನೇ ವರ್ಷ; ಉತ್ತರಾಯಣ; ಶುಕ್ಲ 5 ರಿಂದ ಕೃಷ್ಣ 5 ರವರೆಗೆ; ಪೂರ್ವಾಹ್ನ",
+       "Ashtama shuddhi; no malefics in 1, 4, 8, 10 and no Moon in lagna; not on anadhyayana days; not while the mother is pregnant.",
+       "ಅಷ್ಟಮಶುದ್ಧಿ; 1, 4, 8, 10ರಲ್ಲಿ ಪಾಪಗ್ರಹ ಮತ್ತು ಲಗ್ನದಲ್ಲಿ ಚಂದ್ರ ಕೂಡದು; ಅನಧ್ಯಯನ ದಿನ ಕೂಡದು.", vara_mid={1},
+       masa={0, 1, 2, 9, 10, 11}),
+    _w("vivaha", "Vivaha (marriage)", "ವಿವಾಹ", {3, 4, 5}, {2, 3, 5, 7, 10}, {3, 4, 9, 11, 12, 14, 16, 18, 20, 26},
+       {1, 2, 3, 5, 6, 8, 11}, "Uttarayana", "ಉತ್ತರಾಯಣ", "Saptama shuddhi.", "ಸಪ್ತಮಶುದ್ಧಿ.", vara_mid={1}, masa={1, 2, 7, 8, 10, 11}),
+    _w("vadhupravesha", "Vadhu Pravesha", "ವಧೂ ಪ್ರವೇಶ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 17, 20, 21, 23, 25},
+       {1, 2, 3, 5, 6, 8, 11}, "6th, 8th, 10th, 12th, 14th or 16th day after the wedding (even without panchanga shuddhi)",
+       "ವಿವಾಹ ದಿನದಿಂದ 6, 8, 10, 12, 14, 16ನೇ ದಿನ", "Dvadasha shuddhi; night is good.", "ದ್ವಾದಶಶುದ್ಧಿ; ರಾತ್ರಿ ಶುಭ."),
+    _w("hosabatte", "Wearing new clothes", "ಹೊಸ ಬಟ್ಟೆ ಧರಿಸುವುದು", {3, 4, 5}, {2, 3, 5, 7, 10, 13}, {3, 6, 7, 11, 12, 13, 14, 16, 20, 23, 25, 26},
+       {1, 2, 3, 5, 6, 8, 11}, "-", "-", "Tritiya shuddhi.", "ತೃತೀಯಶುದ್ಧಿ."),
+    _w("prayana", "Journey (Prayana)", "ಪ್ರಯಾಣ ಯಾತ್ರೆ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {0, 4, 6, 7, 11, 12, 16, 18, 20, 21, 22, 26},
+       {0, 1, 3, 6, 8, 9, 11}, "Shukla paksha", "ಶುಕ್ಲಪಕ್ಷ", "Ashtama shuddhi; avoid Vara-shoola, Yogini and Dik-shoola directions.", "ಅಷ್ಟಮಶುದ್ಧಿ; ವಾರಶೂಲೆ, ಯೋಗಿನಿ, ದಿಕ್ಶೂಲ ದಿಕ್ಕುಗಳಿಗೆ ಹೋಗಬಾರದು."),
+    _w("koopa", "Koopa (digging a well)", "ಕೂಪಾರಂಭ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {3, 7, 9, 12, 16, 21, 25, 26},
+       {3, 9, 11}, "-", "-", "Good with Moon in lagna and Venus in the 7th. A well in the east, west or north is auspicious.",
+       "ಲಗ್ನದಲ್ಲಿ ಚಂದ್ರ ಶುಕ್ರರಿದ್ದರೆ ಶುಭ; ಪೂರ್ವ, ಪಶ್ಚಿಮ, ಉತ್ತರ ದಿಕ್ಕುಗಳಲ್ಲಿ ಬಾವಿ ತೆಗೆದರೆ ಶುಭ."),
+    _w("griharambha", "Griharambha (foundation)", "ಗೃಹಾರಂಭ", {3, 4, 5}, {3, 5, 7, 10, 13}, {0, 3, 4, 7, 11, 12, 13, 20, 21, 25},
+       {1, 4, 10}, "Months: Chaitra, Vaishakha, Shravana, Kartika, Magha (not in an adhika or kshaya masa)",
+       "ಚೈತ್ರ, ವೈಶಾಖ, ಶ್ರಾವಣ, ಕಾರ್ತಿಕ, ಮಾಘ", "Chaturtha and Ashtama shuddhi. Lagna: Vrishabha, Simha, Kumbha best; Mesha, Karka, Tula medium.",
+       "ಚತುರ್ಥ ಮತ್ತು ಅಷ್ಟಮಶುದ್ಧಿ. ಲಗ್ನ: ವೃಷಭ, ಸಿಂಹ, ಕುಂಭ ಉತ್ತಮ; ಮೇಷ, ಕರ್ಕ, ತುಲಾ ಮಧ್ಯಮ.", lagna_mid={0, 3, 6}, masa={0, 1, 4, 7, 10}),
+    _w("griha_pravesha", "Griha Pravesha (house-warming)", "ಗೃಹಪ್ರವೇಶ", {1, 3, 4, 5}, {2, 3, 5, 7, 10, 13}, {3, 4, 11, 13, 16, 20, 22, 23, 25, 26},
+       {1, 4, 10}, "Uttarayana: Magha, Phalguna, Vaishakha, Jyeshtha", "ಉತ್ತರಾಯಣ: ಮಾಘ, ಫಾಲ್ಗುಣ, ವೈಶಾಖ, ಜ್ಯೇಷ್ಠ",
+       "Dvadasha shuddhi; day entry avoids Karka, Simha, Kanya, Tula, Vrischika, Dhanus, Kumbha masas. The entry lagna must not be the 8th from the owner's janma lagna or rasi.",
+       "ದ್ವಾದಶಶುದ್ಧಿ; ಯಜಮಾನನ ಜನ್ಮಲಗ್ನ ಮತ್ತು ಜನ್ಮರಾಶಿಗೆ ಪ್ರವೇಶ ಲಗ್ನವು ಅಷ್ಟಮವಾಗಬಾರದು.", masa={10, 11, 1, 2}),
+    _w("beejavapana", "Beejavapana (sowing)", "ಬೀಜಾವಾಪನ", {0, 1, 3, 4, 5}, {5, 7, 13, 15}, {0, 3, 4, 7, 9, 11, 12, 13, 14, 16, 18, 20, 21, 22, 25, 26},
+       {1, 2, 3, 5, 7, 8, 11}, "-", "-", "Saptama shuddhi.", "ಸಪ್ತಮಶುದ್ಧಿ."),
+]
+BY_KEY = {w["key"]: w for w in WORKS}
+AVOID_YOGAS_EN = "Guru/Shukra asta, Vishkambha, Parigha, Vyatipata, Vaidhriti, days of tithi-nakshatra overlap, and the 21 maha-doshas are to be avoided for all auspicious works."
+AVOID_YOGAS_KN = "ಗುರು/ಶುಕ್ರ ಅಸ್ತ, ವಿಷ್ಕಂಭ, ಪರಿಘ, ವ್ಯತೀಪಾತ, ವೈಧೃತಿ, ತಿಥಿ-ನಕ್ಷತ್ರ ಉಪರಿ ದಿನಗಳು ಮತ್ತು ಏಕವಿಂಶತಿ ಮಹಾದೋಷಗಳ ದಿನಗಳು ಶುಭಕಾರ್ಯಗಳಿಗೆ ವರ್ಜ್ಯ."
+
+
+def info(lang="en"):
+    kn = lang == "kn"
+    out = []
+    for w in WORKS:
+        out.append({
+            "key": w["key"], "name": w["kn"] if kn else w["en"],
+            "vara": [N.pick(N.VARA_EN, N.VARA_KN, i, lang) for i in w["vara"]],
+            "vara_mid": [N.pick(N.VARA_EN, N.VARA_KN, i, lang) for i in w["vara_mid"]],
+            "tithi": w["tithi"],
+            "nak": [N.pick(N.NAK_EN, N.NAK_KN, i, lang) for i in w["nak"]],
+            "nak_mid": [N.pick(N.NAK_EN, N.NAK_KN, i, lang) for i in w["nak_mid"]],
+            "lagna": [N.pick(N.RASI_EN, N.RASI_KN, i, lang) for i in w["lagna"]],
+            "lagna_mid": [N.pick(N.RASI_EN, N.RASI_KN, i, lang) for i in w["lagna_mid"]],
+            "kala": w["kala_kn"] if kn else w["kala_en"], "note": w["note_kn"] if kn else w["note_en"],
+        })
+    return {"works": out, "avoid": AVOID_YOGAS_KN if kn else AVOID_YOGAS_EN}
+
+
+# ---- Gochara (transit results counted from the natal Moon sign) ---------------------------------
+# (english, kannada, nature +1 good / 0 mixed / -1 bad); houses 1..12. Groups follow the book's columns:
+# Sun, Moon, Mars/Saturn/Rahu/Ketu (one shared column), Mercury, Jupiter, Venus.
+def _g(rows):
+    return {i + 1: r for i, r in enumerate(rows)}
+
+_T = {
+    "ill": ("Illness", "ವ್ಯಾಧಿ", -1), "anx": ("Anxiety", "ವ್ಯಾಕುಲ", -1), "aus": ("Auspicious", "ಶುಭ", 1),
+    "enm": ("Fear of enemies", "ಶತ್ರುಭಯ", -1), "dis": ("Disease", "ರೋಗ", -1), "gain": ("Monetary gain", "ದ್ರವ್ಯಲಾಭ", 1),
+    "bodyc": ("Bodily comfort", "ದೇಹಸೌಖ್ಯ", 1), "wloss": ("Loss of wealth", "ಧನಹಾನಿ", -1), "disf": ("Fear of disease", "ರೋಗಭಯ", -1),
+    "obs": ("Obstacles and changes in work", "ಕಾರ್ಯವಿಕಲ್ಪ", -1), "joy": ("Contentment", "ಸಂತೋಷ", 1), "disp": ("Displacement", "ಸ್ಥಾನಚಲನೆ", -1),
+    "comg": ("Growth of comfort", "ಸೌಖ್ಯವೃದ್ಧಿ", 1), "illg": ("Worsening of illness", "ರೋಗವೃದ್ಧಿ", -1), "lazy": ("Delay and inertia in work", "ಕಾರ್ಯತಾಮಸ", -1),
+    "wish": ("Fulfilment of wishes", "ಇಷ್ಟಾರ್ಥಸಿದ್ಧಿ", 1), "exp": ("Expenses", "ಧನವ್ಯಯ", -1), "mind": ("Mental distress", "ಬುದ್ಧಿಕ್ಲೇಶ", -1),
+    "opp": ("Opposition", "ವಿರೋಧ", -1), "hard": ("Hardship", "ಕಷ್ಟಪ್ರಾಪ್ತಿ", -1), "pros": ("Prosperity", "ಲಕ್ಷ್ಮೀಕರ", 1),
+    "fear": ("Fear and quarrels", "ಭಯ, ಕಲಹ", -1), "death": ("Fear of grave danger", "ಮೃತ್ಯುಭಯ", -1), "fail": ("Fear of failure in work", "ಕಾರ್ಯನಷ್ಟ ಭಯ", -1),
+    "mloss": ("Loss of money", "ದ್ರವ್ಯನಷ್ಟ", -1), "feast": ("Pleasant meals", "ಸುಖಭೋಜನ", 1), "ploss": ("Loss of position", "ಸ್ಥಾನನಾಶ", -1),
+    "wl": ("Loss of wealth", "ಧನನಾಶ", -1), "news": ("Good news", "ಪ್ರಿಯವಾರ್ತೆ", 1), "grief": ("Grief", "ಶೋಕ", -1),
+    "fav": ("Favourable", "ಅನುಕೂಲ", 1), "wife": ("Comfort from spouse", "ಸ್ತ್ರೀ ಸೌಖ್ಯ", 1), "trav": ("Travel", "ಪ್ರಯಾಣ", 0),
+    "know": ("Growth of knowledge", "ಜ್ಞಾನವೃದ್ಧಿ", 1), "frl": ("Loss of friendship", "ಸ್ನೇಹನಾಶ", -1), "rel": ("Comfort from relatives", "ಬಂಧು ಸೌಖ್ಯ", 1),
+    "dish": ("Disrepute", "ಅಪಕೀರ್ತಿ", -1), "pain": ("Mental pain", "ಮನೋವ್ಯಥೆ", -1), "wlth": ("Wealth", "ಸಂಪತ್ತು", 1),
+    "hloss": ("Heavy loss", "ಆತಿನಷ್ಟ", -1), "bodyp": ("Bodily affliction", "ಶರೀರಪೀಡೆ", -1), "wgain": ("Gain of wealth", "ಧನಲಾಭ", 1),
+    "grow": ("Growth of auspicious things", "ಶುಭವೃದ್ಧಿ", 1), "outg": ("Outgo of money", "ದ್ರವ್ಯವ್ಯಯ", -1), "sgain": ("Auspicious gain", "ಶುಭಲಾಭ", 1),
+    "shat": ("Disease and fear of enemies", "ವ್ಯಾಧಿ, ಶತ್ರುಭಯ", -1), "loss": ("Loss", "ನಷ್ಟ", -1),
+}
+_COLS = {
+    "Sun":      ["ill", "anx", "aus", "enm", "dis", "gain", "disp", "bodyp", "fear", "wgain", "grow", "exp"],
+    "Moon":     ["bodyc", "wloss", "gain", "disf", "obs", "joy", "comg", "illg", "lazy", "bodyc", "wish", "exp"],
+    "Mars":     ["mind", "shat", "gain", "opp", "hard", "pros", "fear", "death", "fail", "mloss", "gain", "enm"],
+    "Mercury":  ["trav", "aus", "mind", "know", "dish", "gain", "grief", "fav", "loss", "pros", "joy", "hloss"],
+    "Jupiter":  ["pain", "gain", "ill", "frl", "gain", "disf", "wife", "anx", "wlth", "ploss", "wgain", "outg"],
+    "Venus":    ["comg", "pros", "comg", "rel", "gain", "ploss", "ill", "news", "gain", "wl", "feast", "sgain"],
+}
+_COLS["Moon"][9] = "wgain"   # 10th from Moon: comfort of position (book: sthana-saukhya)
+_T["sthsau"] = ("Comfort of position", "ಸ್ಥಾನಸೌಖ್ಯ", 1)
+_COLS["Moon"][9] = "sthsau"
+_COLS["Sun"][9] = "wgain"
+for _p in ("Saturn", "Rahu", "Ketu"):
+    _COLS[_p] = _COLS["Mars"]
+GOCHARA = {p: _g([_T[k] for k in c]) for p, c in _COLS.items()}
+TRANSIT_PLANETS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
+
+
+def transits(moon_rasi: int, lagna: int, when: datetime, system="ontikoppal", lang="en"):
+    """Current (at `when`) sidereal rasi of each graha, its house from the natal Moon, and the book's result."""
+    import chart as C
+    jd = A.to_jd(when)
+    kn = lang == "kn"
+    lons = {}
+    for name, body in C.BODIES:
+        l, spd = A.lon_speed(body, jd)
+        if name == "Moon" and system == "ontikoppal":
+            l = SS.moon_lon(jd)
+        lons[name] = (l, spd < 0 and name not in ("Sun", "Moon"))
+    r = A.rahu_lon(jd)
+    lons["Rahu"], lons["Ketu"] = (r, True), ((r + 180) % 360, True)
+    rows, score = [], 0
+    for p in TRANSIT_PLANETS:
+        l, retro = lons[p]
+        rs = A.rasi_of(l)
+        h = (rs - moon_rasi) % 12 + 1
+        en, knx, nat = GOCHARA[p][h]
+        score += nat
+        rows.append({"planet": C._label(p, lang), "key": p, "rasi": N.pick(N.RASI_EN, N.RASI_KN, rs, lang),
+                     "deg": round(l % 30, 2), "retro": retro, "from_moon": h, "from_lagna": (rs - lagna) % 12 + 1,
+                     "result": knx if kn else en, "nature": nat})
+    return {"as_of": when.replace(tzinfo=None).isoformat(timespec="minutes"), "rows": rows, "score": score}
+
+
+def gochara_table(lang="en"):
+    kn = lang == "kn"
+    return {p: {h: {"t": v[1] if kn else v[0], "n": v[2]} for h, v in GOCHARA[p].items()}
+            for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus")}
