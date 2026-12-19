@@ -120,6 +120,7 @@ def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
 
 
 class Birth(BaseModel):
+    place: Optional[str] = None
     date: date
     time: str  # HH:MM (24h, local)
     city: Optional[str] = None
@@ -226,7 +227,7 @@ def post_match(r: MatchReq):
         sy = _sys(r.system, p.birth.date)
         c = chart.birth_chart(dt, la, lo, lang_of(r.lang), sy)
         lg = c["lagna"]
-        return {"date": p.birth.date.strftime("%d-%m-%Y"), "time": p.birth.time, "place": p.birth.city or f"{la:.3f}, {lo:.3f}",
+        return {"date": p.birth.date.strftime("%d-%m-%Y"), "time": p.birth.time, "place": p.birth.place or p.birth.city or f"{la:.3f}, {lo:.3f}",
                 "lagna": f"{lg['rasi']} {lg['degree_in_sign']:.1f}°", "method": sy}
     out["births"] = {"bride": binfo(r.bride), "groom": binfo(r.groom)}
     bgk = out["book_guna"]
@@ -243,13 +244,13 @@ def post_match(r: MatchReq):
         t = (f"ಪಂಚಾಂಗ ಕೋಷ್ಟಕದಲ್ಲಿ {bgk['score']}/36 ({bk}); ಅಷ್ಟಕೂಟ ಲೆಕ್ಕದಲ್ಲಿ {tot:g}/36; ದಶಕೂಟ {f['matched']}/10. ")
         t += ("ಗಮನಿಸಬೇಕಾದದ್ದು: " + "; ".join(problems) + ". " if problems else "ರಜ್ಜು, ವೇಧ, ನಾಡಿ, ಭಕೂಟ ಮತ್ತು ಕುಜ ದೋಷದಲ್ಲಿ ಪರಿಹಾರವಾಗದ ದೋಷ ಕಂಡುಬಂದಿಲ್ಲ. ")
         t += "ಗುಣ ಸಂಖ್ಯೆಗಿಂತ ರಜ್ಜು, ವೇಧ, ನಾಡಿ, ಕುಜ ದೋಷ ಹೆಚ್ಚು ಮುಖ್ಯ."
-        head = "ಪುರೋಹಿತರ ಸಲಹೆ ಪಡೆಯಿರಿ" if consult else "ಒಪ್ಪಬಹುದಾದ ಹೊಂದಾಣಿಕೆ"
+        head = "ಪುರೋಹಿತರ ಸಲಹೆ ಪಡೆಯಿರಿ" if consult else ("ಶುಭ ಹೊಂದಾಣಿಕೆ" if bgk["score"] >= 25 else "ಒಪ್ಪಬಹುದಾದ (ಮಧ್ಯಮ) ಹೊಂದಾಣಿಕೆ")
     else:
         bk = "at the minimum" if bgk["score"] == 18 else ("above the minimum" if bgk["score"] > 18 else "below the minimum")
         t = f"Panchanga table {bgk['score']}/36 ({bk}); Ashtakoota {tot:g}/36; Dashakoota {f['matched']}/10. "
         t += ("Points to note: " + "; ".join(problems) + ". " if problems else "No uncancelled dosha in Rajju, Vedha, Nadi, Bhakoot or Kuja. ")
         t += "Rajju, Vedha, Nadi and Kuja matter more than the total."
-        head = "Consult a purohit" if consult else "An acceptable match"
+        head = "Consult a purohit" if consult else ("A favourable match" if bgk["score"] >= 25 else "An acceptable (moderate) match")
     out["verdict"] = {"head": head, "text": t, "consult": consult}
     # make the book (panchanga table) score the headline of the overall summary
     hard = bool(f["crit"] or f["unresolved"] or bgk["flag"] == "b" or (bgk["score"] < 18 and bgk["flag"] != "h"))
