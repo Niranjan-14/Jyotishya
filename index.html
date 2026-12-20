@@ -580,6 +580,14 @@ function pdBlock(md,ad){
    ${e.good.length?`<div>${e.good.join(' · ')}</div>`:''}${e.care.length?`<div class="mute">⚑ ${e.care.join(' · ')}</div>`:''}
    <small class="mute">[${e.source}] · ${L('ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಹೇಳಿಕೆ, ಜಾತಕದ ಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಅಲ್ಲ','a general statement, not adjusted to this chart')}</small>`;
 }
+function reflectQs(rating){
+  const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const Q={great:[L('ಈ ಅವಧಿ ಬೆಂಬಲಿಸುವ ಯಾವ ಕೆಲಸವನ್ನು ನೀವು ಮುಂದೂಡುತ್ತಿದ್ದೀರಿ?','What are you putting off that this period supports?'),L('ಈಗ ಆರಂಭಿಸಿದರೆ ಒಂದು ವರ್ಷದ ನಂತರ ನಿಮಗೆ ಏನು ಸಿಗುತ್ತದೆ?','If you start now, what will you have a year from now?')],
+   mixed:[L('ಯಾವ ನಿರ್ಧಾರವನ್ನು ಕೆಲವು ತಿಂಗಳು ತಡೆಯಬಹುದು?','Which decision can wait a few months?'),L('ಈ ವಿಷಯದಲ್ಲಿ ಯಾರ ಸಲಹೆ ಕೇಳಿದ್ದೀರಿ?','Whose advice have you asked on this?')],
+   hard:[L('ಈ ಅವಧಿಯಲ್ಲಿ ಯಾವ ಅಪಾಯವನ್ನು ತಪ್ಪಿಸಬಹುದು?','Which risk can you avoid in this period?'),L('ಮುಖ್ಯ ನಿರ್ಧಾರದ ಮೊದಲು ಯಾರ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯುವಿರಿ?','Whose guidance will you take before a big decision?')]};
+  Q.good=Q.great;return Q[rating]||Q.mixed;
+}
+function reflectNote(){const L=(a,b)=>lang==='kn'?a:b;return L('ಒಂದು ಭುಕ್ತಿ ಒಂದರಿಂದ ಮೂರು ವರ್ಷ ಇರಬಹುದು. ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಘಟನೆಗಳ ಭವಿಷ್ಯವಲ್ಲ.','A sub-period can last one to three years. These are tendencies, not predictions of events.')}
 function sumBlock(md,ad){
   const j=SUMJ,P=j.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b,nm=P.names;
   const v=ad?P.pairs[md][ad]:P.lords[md];
@@ -593,7 +601,8 @@ function sumBlock(md,ad){
     if(!rows.length)rows.push(`<div class="mute" style="font-size:13px">${L('ಈ ಗ್ರಹದ ಬಗ್ಗೆ ಗ್ರಂಥದಲ್ಲಿ ವಿಶೇಷ ಫಲ ಹೇಳಿಲ್ಲ','The book gives no specific result for this planet in this condition')}</div>`);
     return `<div style="margin-top:8px"><b>${title}</b></div>${rows.join('')}`};
   const body=ad?one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`)+one(ad,`${nm[ad]} ${L('ಭುಕ್ತಿ','antardasha')}`):one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`);
-  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${body}${ad?jpBlock(md,ad)+pdBlock(md,ad):''}`;
+  const rq=`<div class="card" style="margin-top:8px"><b>${L('ಯೋಚಿಸಿ','Reflect')}</b><ul style="margin:4px 0 4px 18px">${reflectQs(v.rating).map(q=>`<li>${q}</li>`).join('')}</ul><small class="mute">${reflectNote()}</small></div>`;
+  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${body}${ad?jpBlock(md,ad)+pdBlock(md,ad):''}${rq}`;
 }
 function sumPick(kind,md,ad,a,b){
   const el=document.getElementById('sumsel');if(!el)return;
@@ -1047,7 +1056,7 @@ function summaryPdf(j){
    <h4>${L('ಈ ಅವಧಿಯ ಶುಭ ಫಲ','What this period favours')}</h4><ul>${li(u(best).slice(0,4))||'<li>—</li>'}</ul>
    <h4>${L('ಎಚ್ಚರ ವಹಿಸಬೇಕಾದದ್ದು','What needs care')}</h4><ul>${li(u(care).slice(0,6))||'<li>—</li>'}${health.length?`<li>${L('ಆರೋಗ್ಯ — ಗಮನ: ','Health — watch: ')}${u(health).join('; ')}</li>`:''}</ul>
    <h4>${L('ಮಾಡಬೇಕಾದದ್ದು (ಒಂಟಿಕೊಪ್ಪಲ್ ನವಗ್ರಹ ವಿಚಾರ)','What to do (Ontikoppal Navagraha Vichara)')}</h4><ul>${li(doL)}</ul>${jd?`<h4>${L('ಜನ್ಮ ಕಾಲದ ದೋಷ ಶಾಂತಿ','Birth-time dosha rites')}</h4><ul>${jd}</ul>`:''}
-   <h4>${L('ಮಾಡಬಾರದ್ದು','What not to do')}</h4><ul>${li(dontL)}</ul>
+   <h4>${L('ಮಾಡಬಾರದ್ದು','What not to do')}</h4><ul>${li(dontL)}</ul><h4>${L('ಯೋಚಿಸಿ','Reflect')}</h4><ul>${li(reflectQs((P.pairs&&P.pairs[md.key]&&P.pairs[md.key][ak]||{}).rating||'mixed'))}</ul>
    <p class="js-n">${L('ಇವು ಗ್ರಂಥಗಳ (ಫಲದೀಪಿಕಾ, ಬೃಹತ್ ಪರಾಶರ) ಸಾಮಾನ್ಯ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು; ದಿನಾಂಕ ಅಥವಾ ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಗ್ರಹ ಪರಿಹಾರದ ಸಮಿತ್, ನೈವೇದ್ಯ, ದಾನ, ದಿನ ಮತ್ತು ಜಪ ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗದ ನವಗ್ರಹ ವಿಚಾರದಿಂದ; ಜನ್ಮದೋಷ ಶಾಂತಿ ಬೃಹತ್ ಪರಾಶರದಿಂದ; ದೇವತೆ ಸಾಂಪ್ರದಾಯಿಕ. ಪುರೋಹಿತರ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಮಾಡಿ.','These are tendencies from the classical texts (Phaladeepika, Brihat Parashara), not a prediction of dates or events. Planet remedies (samit, naivedya, charity, start day, japa) are from the Ontikoppal panchanga (Navagraha Vichara table); birth-dosha rites are from Brihat Parashara; the deity is traditional. Have the rites done under a purohit.')}</p>`;
   document.body.appendChild(el);document.body.classList.add('psum');
   const done=()=>{document.body.classList.remove('psum');el.remove();window.removeEventListener('afterprint',done)};
