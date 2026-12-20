@@ -921,9 +921,10 @@ function bbalaCard(j){
 }
 function bjNakCard(j){
   const n=j.bj_nakshatra;if(!n)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
-  return `<div class="card"><h2>${L('ಜನ್ಮ ನಕ್ಷತ್ರ ಫಲ (ಬೃಹಜ್ಜಾತಕ)','Birth nakshatra (Brihat Jataka)')}: ${n.nakshatra}</h2>
+  return `<div class="card"><h2>${L('ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಚಂದ್ರ ರಾಶಿ ಫಲ (ಬೃಹಜ್ಜಾತಕ)','Birth nakshatra and Moon sign (Brihat Jataka)')}: ${n.nakshatra}</h2>
    ${n.good?`<div style="margin:6px 0">${n.good}</div>`:''}${n.care?`<div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.care}</div>`:''}
    <small class="mute">[${n.source}]</small>
+   ${n.rasi?`<div style="margin-top:10px"><b>${L('ಚಂದ್ರ','Moon in')} ${n.rasi.rasi}${L(' ರಾಶಿಯಲ್ಲಿ',' ')}</b></div><div style="margin:6px 0">${n.rasi.good}</div><div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.rasi.care}</div><small class="mute">[${n.rasi.source}]</small>`:''}
    <div class="note" style="margin-top:8px">${L('ಚಂದ್ರನ ನಕ್ಷತ್ರದ ಸಾಮಾನ್ಯ ಫಲ; ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಇಡೀ ಜಾತಕದೊಂದಿಗೆ ಓದಿ.','The general result of the Moon\'s nakshatra. These are tendencies; read them with the whole chart.')}</div></div>`;
 }
 function karmaCard(j){
