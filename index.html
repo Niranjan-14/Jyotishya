@@ -869,6 +869,17 @@ function balaView(sb){
 }
 const RASI_SHORT_EN=['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'];
 const RASI_SHORT_KN=['ಮೇ','ವೃ','ಮಿ','ಕ','ಸಿಂ','ಕನ್ಯಾ','ತು','ವೃಶ್','ಧ','ಮ','ಕುಂ','ಮೀ'];
+function bheshaCard(j){
+  if(!j.bhavesha||!j.bhavesha.length)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const HN=kn?['ತನು (ಲಗ್ನ)','ಧನ','ಸಹಜ','ಸುಖ','ಸುತ','ರಿಪು','ಜಾಯಾ','ಆಯುಷ್ಯ','ಭಾಗ್ಯ','ಕರ್ಮ','ಲಾಭ','ವ್ಯಯ']:['Self (lagna)','Wealth','Courage and siblings','Home and comfort','Children and learning','Opponents','Marriage and partners','Longevity','Fortune','Career','Gains','Expenses'];
+  const ST={strong:L('ಬಲಿಷ್ಠ','Strong'),medium:L('ಮಧ್ಯಮ','Medium'),weak:L('ಬಲಹೀನ','Weak')};
+  const NOTE={strong:L('ಫಲ ಪೂರ್ಣವಾಗಿ ಕಾಣುವುದು','results show in full'),medium:L('ಫಲ ಅರ್ಧ ಮಾತ್ರ','results show about half'),weak:L('ಫಲ ಕಾಲು ಭಾಗ ಮಾತ್ರ','results show only a quarter')};
+  const rows=j.bhavesha.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${HN[b.house-1]}</b> — ${L('ಭಾವೇಶ','lord')} ${b.lord} ${L('ಭಾವ','in house')} ${b.in_house} · ${ST[b.strength]}</summary>
+    ${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}
+    <small class="mute">${NOTE[b.strength]} · [${b.source}]</small></details>`).join('');
+  return `<div class="card"><h2>${L('ಭಾವೇಶರ ಫಲ (ಬೃಹತ್ ಪರಾಶರ ಹೋರಾಶಾಸ್ತ್ರ)','House lords (Brihat Parashara Hora Shastra)')}</h2>${rows}
+   <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಗ್ರಹ ಬಲಿಷ್ಠವಾದರೆ ಪೂರ್ಣ, ಮಧ್ಯಮವಾದರೆ ಅರ್ಧ, ಬಲಹೀನವಾದರೆ ಕಾಲು ಭಾಗ ಫಲ (ಶ್ಲೋ 92–94). ಮರಣ, ಘಟನೆಯ ಕಾಲ ಮತ್ತು ವೈಯಕ್ತಿಕ ನಿಂದನೆಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಸೇರಿಸಿಲ್ಲ.','These are tendencies from the book. A strong planet gives full results, a medium one half, a weak one a quarter (v.92-94). Verses on death, timing of events and personal slurs are left out on purpose.')}</div></div>`;
+}
 function yogaCard(j){
   if(!j.yogas)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const cls={dhana:'f',raja:'f',care:'e'};
@@ -880,7 +891,7 @@ function chartTabs(j){
   DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
-  <div class="cp" id="cp-info">${report(j)}${yogaCard(j)}</div>
+  <div class="cp" id="cp-info">${report(j)}${yogaCard(j)}${bheshaCard(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
