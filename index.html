@@ -529,6 +529,13 @@ function jpBlock(md,ad){
    ${e.good.length?`<div>${e.good.join(' · ')}</div>`:''}${e.care.length?`<div class="mute">⚑ ${e.care.join(' · ')}</div>`:''}
    <small class="mute">[${e.source}] · ${L('ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಹೇಳಿಕೆ, ಜಾತಕದ ಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಅಲ್ಲ','a general statement, not adjusted to this chart')}</small>`;
 }
+function pdBlock(md,ad){
+  const P=SUMJ&&SUMJ.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const e=P&&P.pd&&P.pd[md]&&P.pd[md][ad];if(!e)return '';
+  return `<div style="margin:8px 0 2px"><b>${L('ಫಲದೀಪಿಕಾ — ಈ ದಶೆ-ಭುಕ್ತಿಗೆ ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಫಲ','Phaladeepika: the book\'s general result for this dasha and bhukti')}</b></div>
+   ${e.good.length?`<div>${e.good.join(' · ')}</div>`:''}${e.care.length?`<div class="mute">⚑ ${e.care.join(' · ')}</div>`:''}
+   <small class="mute">[${e.source}] · ${L('ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಹೇಳಿಕೆ, ಜಾತಕದ ಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಅಲ್ಲ','a general statement, not adjusted to this chart')}</small>`;
+}
 function sumBlock(md,ad){
   const j=SUMJ,P=j.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b,nm=P.names;
   const v=ad?P.pairs[md][ad]:P.lords[md];
@@ -542,7 +549,7 @@ function sumBlock(md,ad){
     if(!rows.length)rows.push(`<div class="mute" style="font-size:13px">${L('ಈ ಗ್ರಹದ ಬಗ್ಗೆ ಗ್ರಂಥದಲ್ಲಿ ವಿಶೇಷ ಫಲ ಹೇಳಿಲ್ಲ','The book gives no specific result for this planet in this condition')}</div>`);
     return `<div style="margin-top:8px"><b>${title}</b></div>${rows.join('')}`};
   const body=ad?one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`)+one(ad,`${nm[ad]} ${L('ಭುಕ್ತಿ','antardasha')}`):one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`);
-  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${body}${ad?jpBlock(md,ad):''}`;
+  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${body}${ad?jpBlock(md,ad)+pdBlock(md,ad):''}`;
 }
 function sumPick(kind,md,ad,a,b){
   const el=document.getElementById('sumsel');if(!el)return;
