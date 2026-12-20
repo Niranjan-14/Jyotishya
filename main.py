@@ -16,7 +16,7 @@ import yogas
 import bhavesha
 import grahabhava
 import phalayoga
-import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svlagna, remedies
+import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svlagna, remedies, janmadosha
 import rajayoga
 import reminders
 import sankalpa
@@ -257,6 +257,7 @@ def post_chart(r: ChartReq):
     c["dasha_phala"]["jp"] = dashabhukti.compute(lang_of(r.lang))
     c["dasha_phala"]["pd"] = phalabhukti.compute(lang_of(r.lang))
     c["remedies"] = remedies.table(lang_of(r.lang))
+    c["janmadosha"] = janmadosha.compute(lons, lang_of(r.lang))
     c["dasha_reading"] = dashareading.compute(lons, lag, c["dasha_phala"]["lords"], lang_of(r.lang), retro)
     c["dasha_periods"] = dashareading.periods(lons, lag, c["dasha_phala"]["lords"], lang_of(r.lang), retro)
     c["yogas"] = yogas.compute(lons, lag, lang_of(r.lang)) + phalayoga.compute(lons, lag, lang_of(r.lang))

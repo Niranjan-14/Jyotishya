@@ -1,42 +1,42 @@
-"""Traditional Navagraha upasana: the deity, day, mantra, charity and conduct usually advised for each planet's period.
-This is general traditional practice (the graha-shanti tradition), not a verse tied to one chart; it is offered as
-gentle, safe observances only (worship, chanting, charity, conduct).  No gemstones, no rituals that need a priest."""
+"""Planet remedies from Brihat Parashara Hora Shastra ch. 84 (R. Santhanam's translation, Vol. 2, sl. 3-25), checked against the
+page images (pp. 1004-1007): the idol metal, the colour of flowers and clothes, the number of mantra recitations, the havan wood,
+the rice dish to feed Brahmins, and the gift in charity for each planet.  Rahu's dish is left out (the scan is unclear).
+The deity and weekday are traditional practice, not from the chapter, and are marked as such in the app.
+Counts are the book's table (Mars 11,000 read from the page image; the text layer misread it).  The mantra openings are those printed in the chapter."""
 
+# planet: (metal_kn, metal_en, colour_kn, colour_en, count, wood_kn, wood_en, dish_kn, dish_en, gift_kn, gift_en,
+#          deity_kn, deity_en, day_kn, day_en, avoid_kn, avoid_en)
 R = {
- "Sun": ("ಸೂರ್ಯ (ಆದಿತ್ಯ)", "Surya (Aditya)", "ಭಾನುವಾರ", "Sunday", "ಓಂ ಸೂರ್ಯಾಯ ನಮಃ", "Om Suryaya Namah", "ಗೋಧಿ, ಬೆಲ್ಲ", "wheat, jaggery",
-         "ಬೆಳಗ್ಗೆ ಸೂರ್ಯನಿಗೆ ಅರ್ಘ್ಯ ಅಥವಾ ಆದಿತ್ಯ ಹೃದಯ ಪಠಣ; ತಂದೆ ಮತ್ತು ಹಿರಿಯರನ್ನು ಗೌರವಿಸಿ", "offer water to the Sun at dawn or recite Aditya Hridayam; honour father and elders",
-         "ಅಹಂಕಾರ ಮತ್ತು ಅಧಿಕಾರಿಗಳೊಂದಿಗೆ ವಾಗ್ವಾದ", "ego clashes and arguments with those in authority"),
- "Moon": ("ಚಂದ್ರ (ಶಿವ-ಪಾರ್ವತಿ)", "Chandra (Shiva-Parvati)", "ಸೋಮವಾರ", "Monday", "ಓಂ ಚಂದ್ರಾಯ ನಮಃ", "Om Chandraya Namah", "ಅಕ್ಕಿ, ಹಾಲು, ಬಿಳಿ ವಸ್ತ್ರ", "rice, milk, white cloth",
-          "ಸೋಮವಾರ ಶಿವನಿಗೆ ಅಭಿಷೇಕ ಅಥವಾ ಪ್ರಾರ್ಥನೆ; ತಾಯಿಯ ಸೇವೆ; ಮನಸ್ಸಿಗೆ ಶಾಂತಿ ಧ್ಯಾನ", "worship Shiva on Mondays; serve the mother; calm the mind with meditation",
-          "ತಡರಾತ್ರಿ ಎಚ್ಚರ ಮತ್ತು ಭಾವನೆಯ ಆತುರದ ನಿರ್ಧಾರ", "late nights and hasty decisions made on emotion"),
- "Mars": ("ಸುಬ್ರಹ್ಮಣ್ಯ (ಹನುಮಂತ)", "Subrahmanya (Hanuman)", "ಮಂಗಳವಾರ", "Tuesday", "ಓಂ ಅಂಗಾರಕಾಯ ನಮಃ", "Om Angarakaya Namah", "ತೊಗರಿ ಬೇಳೆ, ಬೆಲ್ಲ", "toor dal, jaggery",
-          "ಮಂಗಳವಾರ ಸುಬ್ರಹ್ಮಣ್ಯ ಅಥವಾ ಹನುಮಂತನ ಪೂಜೆ; ಸಹೋದರರೊಂದಿಗೆ ಸಾಮರಸ್ಯ", "worship Subrahmanya or Hanuman on Tuesdays; keep harmony with siblings",
-          "ಜಗಳ, ಆತುರ ಮತ್ತು ಅಪಾಯಕಾರಿ ಸಾಹಸ", "quarrels, haste and risky ventures"),
- "Mercury": ("ವಿಷ್ಣು", "Vishnu", "ಬುಧವಾರ", "Wednesday", "ಓಂ ಬುಧಾಯ ನಮಃ", "Om Budhaya Namah", "ಹೆಸರುಕಾಳು, ಹಸಿರು ವಸ್ತ್ರ", "green gram, green cloth",
-          "ಬುಧವಾರ ವಿಷ್ಣು ಸಹಸ್ರನಾಮ ಅಥವಾ ವಿಷ್ಣು ಪೂಜೆ; ದಾಖಲೆ ಮತ್ತು ಲೆಕ್ಕಪತ್ರ ಸರಿಯಾಗಿಡಿ", "Vishnu worship or Vishnu Sahasranama on Wednesdays; keep papers and accounts in order",
-          "ಅಸತ್ಯ ಮಾತು ಮತ್ತು ಅಜಾಗರೂಕ ದಾಖಲೆ", "untrue speech and careless paperwork"),
- "Jupiter": ("ಗುರು (ದಕ್ಷಿಣಾಮೂರ್ತಿ, ರಾಘವೇಂದ್ರ)", "Guru (Dakshinamurthy, Raghavendra)", "ಗುರುವಾರ", "Thursday", "ಓಂ ಗುರವೇ ನಮಃ", "Om Gurave Namah", "ಕಡಲೆ ಬೇಳೆ, ಅರಿಶಿನ, ಹಳದಿ ವಸ್ತ್ರ", "chana dal, turmeric, yellow cloth",
-             "ಗುರುವಾರ ಗುರು ದರ್ಶನ ಅಥವಾ ಪೂಜೆ; ಹಿರಿಯರು ಮತ್ತು ಗುರುಗಳ ಸೇವೆ; ವಿದ್ಯಾದಾನ", "visit or worship a guru on Thursdays; serve teachers and elders; support learning",
-             "ಗುರು-ಹಿರಿಯರ ಅಗೌರವ", "disrespect to teachers and elders"),
- "Venus": ("ಲಕ್ಷ್ಮಿ", "Lakshmi", "ಶುಕ್ರವಾರ", "Friday", "ಓಂ ಶುಕ್ರಾಯ ನಮಃ", "Om Shukraya Namah", "ಅಕ್ಕಿ, ಸಕ್ಕರೆ, ಬಿಳಿ ಹೂ", "rice, sugar, white flowers",
-           "ಶುಕ್ರವಾರ ಲಕ್ಷ್ಮಿ ಪೂಜೆ; ಮನೆಯ ಸ್ವಚ್ಛತೆ ಮತ್ತು ಪತ್ನಿ/ಮಹಿಳೆಯರಿಗೆ ಗೌರವ", "worship Lakshmi on Fridays; keep the home clean and honour the women of the family",
-           "ಅತಿ ಭೋಗ ಮತ್ತು ಅತಿ ಖರ್ಚು", "over-indulgence and extravagance"),
- "Saturn": ("ಶನೈಶ್ಚರ (ಹನುಮಂತ, ವೆಂಕಟೇಶ್ವರ)", "Shani (Hanuman, Venkateshwara)", "ಶನಿವಾರ", "Saturday", "ಓಂ ಶನೈಶ್ಚರಾಯ ನಮಃ", "Om Shanaishcharaya Namah", "ಎಳ್ಳು, ಕಪ್ಪು ವಸ್ತ್ರ, ಎಣ್ಣೆ", "sesame, black cloth, oil",
-            "ಶನಿವಾರ ಹನುಮಂತ ಅಥವಾ ವೆಂಕಟೇಶ್ವರ ಪೂಜೆ; ಕೆಲಸಗಾರರು ಮತ್ತು ಅಶಕ್ತರಿಗೆ ಸಹಾಯ", "worship Hanuman or Venkateshwara on Saturdays; help workers and the needy",
-            "ಕಠಿಣ ಮಾತು, ಕರ್ತವ್ಯ ಮುಂದೂಡುವುದು ಮತ್ತು ಕೆಳಗಿನವರ ಮೇಲೆ ಒತ್ತಡ", "harsh speech, delaying duties and pressing those under you"),
- "Rahu": ("ದುರ್ಗಾ", "Durga", "ಶನಿವಾರ ಅಥವಾ ಮಂಗಳವಾರ", "Saturday or Tuesday", "ಓಂ ರಾಹವೇ ನಮಃ", "Om Rahave Namah", "ಉದ್ದಿನ ಬೇಳೆ, ನೀಲಿ ವಸ್ತ್ರ", "urad dal, blue cloth",
-          "ದುರ್ಗಾ ಪೂಜೆ ಅಥವಾ ದುರ್ಗಾ ಸ್ತುತಿ; ಸರಳ ಮತ್ತು ಶಿಸ್ತಿನ ದಿನಚರಿ", "Durga worship or a Durga stotra; a simple and disciplined routine",
-          "ಅಡ್ಡದಾರಿ, ವಂಚನೆ, ಮಾದಕ ವಸ್ತು ಮತ್ತು ಆತುರದ ಅಪಾಯ", "shortcuts, deceit, intoxicants and impulsive risks"),
- "Ketu": ("ಗಣಪತಿ", "Ganesha", "ಮಂಗಳವಾರ", "Tuesday", "ಓಂ ಕೇತವೇ ನಮಃ", "Om Ketave Namah", "ಎಳ್ಳು, ಕಂಬಳಿ", "sesame, a blanket",
-          "ಗಣಪತಿ ಪೂಜೆ ಮತ್ತು ಜಪ-ಧ್ಯಾನ; ಏಕಾಂತದಲ್ಲಿ ಸ್ವಲ್ಪ ಸಮಯ", "Ganesha worship, japa and meditation; some quiet time each day",
-          "ಅನಗತ್ಯ ವಾದ ಮತ್ತು ಸಾಧನೆಯ ಅಲಕ್ಷ್ಯ", "needless arguments and neglect of one's practice"),
+ "Sun": ("ತಾಮ್ರ", "copper", "ಕೆಂಪು", "red", 7000, "ಎಕ್ಕ (ಅರ್ಕ)", "Arka (Aak)", "ಬೆಲ್ಲದ ಅನ್ನ", "rice cooked with jaggery", "ಕರುವಿನ ಸಹಿತ ಹಸು", "a cow with calf",
+         "ಸೂರ್ಯ", "Surya", "ಭಾನುವಾರ", "Sunday", "ಅಹಂಕಾರ ಮತ್ತು ಅಧಿಕಾರಿಗಳೊಂದಿಗೆ ವಾಗ್ವಾದ", "ego clashes and arguments with those in authority"),
+ "Moon": ("ಸ್ಫಟಿಕ", "crystal", "ಬಿಳಿ", "white", 11000, "ಮುತ್ತುಗ (ಪಲಾಶ)", "Palasha", "ಹಾಲಿನ ಪಾಯಸ ಅನ್ನ", "rice cooked in milk", "ಶಂಖ", "a conch",
+          "ಚಂದ್ರ (ಶಿವ-ಪಾರ್ವತಿ)", "Chandra (Shiva-Parvati)", "ಸೋಮವಾರ", "Monday", "ತಡರಾತ್ರಿ ಎಚ್ಚರ ಮತ್ತು ಭಾವನೆಯ ಆತುರದ ನಿರ್ಧಾರ", "late nights and hasty decisions made on emotion"),
+ "Mars": ("ಕೆಂಪು ಚಂದನ", "red sandalwood", "ಕೆಂಪು", "red", 11000, "ಖದಿರ", "Khadira", "ಹವಿಷ್ಯಾನ್ನ", "havishya (offering rice)", "ಎತ್ತು", "a bullock",
+          "ಸುಬ್ರಹ್ಮಣ್ಯ (ಹನುಮಂತ)", "Subrahmanya (Hanuman)", "ಮಂಗಳವಾರ", "Tuesday", "ಜಗಳ, ಆತುರ ಮತ್ತು ಅಪಾಯಕಾರಿ ಸಾಹಸ", "quarrels, haste and risky ventures"),
+ "Mercury": ("ಚಿನ್ನ", "gold", "ಹಸಿರು/ಹಳದಿ", "green or yellow", 9000, "ಉತ್ತರಾಣಿ (ಅಪಾಮಾರ್ಗ)", "Apamarga (Chirchiri)", "ಹಾಲಿನಲ್ಲಿ ಬೇಯಿಸಿದ ಭತ್ತದ ಅನ್ನ", "paddy-rice cooked in milk", "ಚಿನ್ನ", "gold",
+          "ವಿಷ್ಣು", "Vishnu", "ಬುಧವಾರ", "Wednesday", "ಅಸತ್ಯ ಮಾತು ಮತ್ತು ಅಜಾಗರೂಕ ದಾಖಲೆ", "untrue speech and careless paperwork"),
+ "Jupiter": ("ಚಿನ್ನ", "gold", "ಹಳದಿ", "yellow", 19000, "ಅರಳಿ (ಪಿಪ್ಪಲ)", "Pipal", "ಮೊಸರನ್ನ", "curd rice", "ವಸ್ತ್ರ", "robes",
+             "ಗುರು (ದಕ್ಷಿಣಾಮೂರ್ತಿ, ರಾಘವೇಂದ್ರ)", "Guru (Dakshinamurthy, Raghavendra)", "ಗುರುವಾರ", "Thursday", "ಗುರು-ಹಿರಿಯರ ಅಗೌರವ", "disrespect to teachers and elders"),
+ "Venus": ("ಬೆಳ್ಳಿ", "silver", "ಬಿಳಿ", "white", 16000, "ಅತ್ತಿ (ಔದುಂಬರ)", "Udumbara (Goolar)", "ತುಪ್ಪದ ಅನ್ನ", "rice with ghee", "ಕುದುರೆ", "a horse",
+           "ಲಕ್ಷ್ಮಿ", "Lakshmi", "ಶುಕ್ರವಾರ", "Friday", "ಅತಿ ಭೋಗ ಮತ್ತು ಅತಿ ಖರ್ಚು", "over-indulgence and extravagance"),
+ "Saturn": ("ಕಬ್ಬಿಣ", "iron", "ಕಪ್ಪು/ನೀಲಿ", "black or dark blue", 23000, "ಬನ್ನಿ (ಶಮೀ)", "Shami", "ಎಳ್ಳಿನ ಪುಡಿ ಬೆರೆಸಿದ ಅನ್ನ", "rice with powdered sesame", "ಕಪ್ಪು ಹಸು", "a black cow",
+            "ಶನೈಶ್ಚರ (ಹನುಮಂತ, ವೆಂಕಟೇಶ್ವರ)", "Shani (Hanuman, Venkateshwara)", "ಶನಿವಾರ", "Saturday", "ಕಠಿಣ ಮಾತು, ಕರ್ತವ್ಯ ಮುಂದೂಡುವುದು ಮತ್ತು ಕೆಳಗಿನವರ ಮೇಲೆ ಒತ್ತಡ", "harsh speech, delaying duties and pressing those under you"),
+ "Rahu": ("ಸೀಸ/ಗಾಜು", "glass", "ನೀಲಿ/ಕಪ್ಪು", "blue or black", 18000, "ದೂರ್ವಾ", "Durva grass", "", "", "ಕಬ್ಬಿಣದ ಆಯುಧಗಳು", "iron weapons",
+          "ದುರ್ಗಾ", "Durga", "ಶನಿವಾರ ಅಥವಾ ಮಂಗಳವಾರ", "Saturday or Tuesday", "ಅಡ್ಡದಾರಿ, ವಂಚನೆ, ಮಾದಕ ವಸ್ತು ಮತ್ತು ಆತುರದ ಅಪಾಯ", "shortcuts, deceit, intoxicants and impulsive risks"),
+ "Ketu": ("ಕಂಚು", "bell-metal", "ಹೊಗೆ ಬಣ್ಣ", "smoky grey", 17000, "ದರ್ಭೆ (ಕುಶ)", "Kusha grass", "ಖಿಚಡಿ", "khichdi (rice with mixed grains)", "ಆಡು", "a goat",
+          "ಗಣಪತಿ", "Ganesha", "ಮಂಗಳವಾರ", "Tuesday", "ಅನಗತ್ಯ ವಾದ ಮತ್ತು ಸಾಧನೆಯ ಅಲಕ್ಷ್ಯ", "needless arguments and neglect of one's practice"),
 }
-KEYS = ("deity", "day", "mantra", "dana", "do", "avoid")
+MANTRA = {"Sun": "आकृष्णेन रजसा", "Moon": "इमं देवा असपत्नं", "Mars": "अग्निर्मूर्धा दिवः ककुत्", "Mercury": "उद्बुध्यस्वाग्ने",
+          "Jupiter": "बृहस्पते अति यदर्यः", "Venus": "अन्नात् परिस्रुतो रसं", "Saturn": "शन्नो देवीरभीष्टये",
+          "Rahu": "कया नश्चित्र आभुवत्", "Ketu": "केतुं कृण्वन्नकेतवे"}
+for _k, _v in R.items():
+    assert len(_v) == 17, _k
 
 
 def table(lang="en"):
     i = 0 if lang == "kn" else 1
     out = {}
     for p, v in R.items():
-        out[p] = {"deity": v[0 + i], "day": v[2 + i], "mantra": v[4 + i], "dana": v[6 + i], "do": v[8 + i], "avoid": v[10 + i]}
+        out[p] = {"metal": v[0 + i], "colour": v[2 + i], "count": v[4], "wood": v[5 + i], "dish": v[7 + i], "gift": v[9 + i],
+                  "mantra": MANTRA[p], "deity": v[11 + i], "day": v[13 + i], "avoid": v[15 + i]}
     return out
