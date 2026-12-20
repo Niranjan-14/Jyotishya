@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0c22">
+<meta name="theme-color" content="#f2ebdf">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>Jyotish Panchanga</title>
@@ -207,6 +207,59 @@ select,input[type=date],input[type=time],input[type=number],input[type=text],.dn
  #jsum ul{margin:0;padding-left:4mm}#jsum .js-k{color:#7b6a5d;width:34%}#jsum small{font-size:7pt;color:#7b6a5d}#jsum .js-t tr{break-inside:avoid}#jsum li{margin:.5mm 0;break-inside:avoid}
  #jsum .js-n{margin-top:3mm;font-size:7pt;color:#7b6a5d;border-top:.5pt solid #d9921f;padding-top:1.5mm}
 }
+
+/* ---- Theme J: sage + sand, soft tiles (screen only) ---- */
+@media screen{
+:root{--bg:#f2ebdf;--card:#fbf7f0;--surf:#f6f0e4;--ink:#26352a;--mute:#6d7d70;--brand:#4f6b54;--brand2:#5f7a63;--accent:#c9795a;--ok:#2f7a4f;--bad:#b5503a;--line:#e6dccb;--soft:#e7eede;--okbg:rgba(47,122,79,.12);--badbg:rgba(201,121,90,.16);--hl:#e6ecdc;--shadow:0 6px 22px rgba(58,74,58,.09)}
+html{background:#f2ebdf;color-scheme:light}
+body{background:#f2ebdf;padding-bottom:104px}
+header{background:rgba(242,235,223,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:0;box-shadow:none}
+header h1{color:#3f5a45;text-shadow:none;font-size:22px}
+header select{background:#fbf7f0;color:#26352a;border:1px solid #e6dccb;border-radius:14px}header select option{color:#26352a;background:#fbf7f0}
+.lang{background:#5f7a63;color:#fff;border-radius:14px}
+.card{background:var(--card);border:0;border-radius:26px;box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none;padding:17px 18px}
+.card h2{color:#3f5a45;font-weight:700}
+.card h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#c9795a;margin-right:9px;font-size:0;vertical-align:middle}
+.hero h2::before{background:#fff}
+.hero{background:linear-gradient(145deg,#5f7a63,#7d9582);color:#fff;border:0;border-radius:30px;padding:20px 22px;box-shadow:0 10px 26px rgba(79,107,84,.28)}
+.hero h2,.hero .big{color:#fff}.hero .mute{color:#e3ecdf}.hero .chip{background:rgba(255,255,255,.18);border:0;color:#fff}
+.pill{color:#4f6b54;background:var(--hl);border:0}.pill.f{color:var(--ok);background:var(--okbg)}.pill.e{color:var(--bad);background:var(--badbg)}
+nav{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));border:0;border-radius:28px;background:rgba(251,247,240,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 34px rgba(58,74,58,.2);padding:6px;gap:2px}
+nav button{border-radius:22px;padding:7px 2px 5px;color:#7d8d80}
+nav button.on{background:#5f7a63;color:#fff;text-shadow:none;font-weight:600}
+nav button.on::before{display:none}nav button.on .i svg{filter:none}
+.seg{background:#e7eede;border:0;border-radius:18px}.seg button.on,.tabs button.on{background:#5f7a63;color:#fff;box-shadow:none}
+.seg button{border-radius:14px}
+.btn{background:#5f7a63;color:#fff;box-shadow:0 8px 20px rgba(79,107,84,.28);border-radius:18px}
+select,input[type=date],input[type=time],input[type=number],input[type=text],.dnav button,.tabs button{background:#fbf7f0;border:1px solid #e6dccb;color:#26352a;border-radius:14px}
+.cell{background:#fbf7f0;border-color:#e6dccb;border-radius:12px}.cell.t{outline:2px solid #c9795a;box-shadow:none}
+.tbl td,.tbl tr:nth-child(even) td{background:#f3eee2}
+.score{color:#4f6b54;text-shadow:none}
+.hi{color:#2f7a4f}.lo{color:#b5503a}
+.slot{border-left:0;border-radius:18px;background:#f3eee2;padding:12px 14px}
+.slot.f{background:#e3eddd}.slot.e{background:#f6e1d6}
+.slot .nm,.slot.f .nm{color:#2f5a3d}.slot.e .nm{color:#a2452f}
+.kv{border-bottom:1px solid #eadfcd}
+.koota,details.dn.l0,details.md,.pr,.dtl>summary{border-color:#e6dccb;border-radius:20px}
+.koota{background:#f6f0e4}
+details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
+.fold-btn{border:1.5px dashed #9db39f;color:#4f6b54;border-radius:16px}
+.dvd{background:#e7eede;color:#4f6b54;border-radius:12px}
+.sc .lg{background:#e6ecdc;border-color:#9db39f}
+.pi:active{background:#e7eede}
+.note,.mute{color:#6d7d70}
+/* Today bento */
+.tday{margin:4px 2px 12px}.tday .dn{font-size:13px;color:#5f7a63;font-weight:600}.tday .vn{font-family:var(--serif);font-size:34px;font-weight:700;color:#26352a;line-height:1.15;margin:2px 0}.tday .ms{font-size:14px;color:#6d7d70}
+.bento{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin:0 0 12px}
+.bt{border-radius:28px;padding:16px 17px;background:#fbf7f0;box-shadow:var(--shadow);min-width:0}
+.bt small{display:block;font-size:12px;color:#6d7d70;margin-bottom:2px}.bt b{font-family:var(--serif);font-size:21px;line-height:1.25;color:#26352a;display:block;overflow-wrap:anywhere}.bt .sb{font-size:12.5px;color:#6d7d70;margin-top:3px}
+.bt.th{grid-row:span 2;background:linear-gradient(150deg,#5f7a63,#7d9582);color:#fff;box-shadow:0 10px 26px rgba(79,107,84,.28);display:flex;flex-direction:column}
+.bt.th small,.bt.th .sb{color:#e3ecdf}.bt.th b{color:#fff;font-size:26px}.bt.th .mn{margin-top:auto;padding-top:12px}
+.bt.yk{background:#dfe8da}.bt.nx{grid-column:span 2;background:#c9795a;color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 24px rgba(201,121,90,.3)}
+.bt.nx small{color:#fbe6dc}.bt.nx b{color:#fff;font-size:20px}.bt.nx .tm2{font-size:28px;font-weight:700;white-space:nowrap;padding-left:10px}
+.bt.sm{padding:14px 16px}.bt.sm b{font-size:17px;font-family:system-ui,sans-serif;font-weight:700}
+.dnav input{border-radius:14px}
+}
 </style>
 </head>
 <body>
@@ -256,7 +309,7 @@ const T={
   vashya:"Vashya",rajju:"Rajju",ll:"Lagna lord",planet:"Planet",rasi:"Rasi",deg:"Degree",nk:"Nakshatra-pada",nkl:"Nak. lord",
   rl:"Rasi lord",nv:"Navamsa",st:"Status",bh:"House",lord:"Lord",lordin:"Lord in",pls:"Planets",md:"Mahadasha",ad:"Antardasha",
   best:"Best & worst times",bestT:"Best times",avoidT:"Avoid",chog:"Choghadiya",dayT:"Day",nightT:"Night",Amrit:"Amrit",Shubh:"Shubh",Labh:"Labh",Char:"Char",Udveg:"Udveg",Rog:"Rog",Kaal:"Kaal",
-  goodT:"Good time",badT:"Bad time – avoid",avgT:"Average",bestH:"Good times",avoidH:"Bad times – avoid these",
+  nextGood:"Next good time",firstGood:"First good time of the day",goodT:"Good time",badT:"Bad time – avoid",avgT:"Average",bestH:"Good times",avoidH:"Bad times – avoid these",
   d_brahma:"Best for prayer, study, meditation",d_abhijit:"Very good for any important work",
   d_rahu:"Avoid starting new or important work",d_yama:"Avoid auspicious or new work",d_gulika:"Avoid new beginnings",d_varjyam:"Avoid auspicious work",
   d_Amrit:"Excellent – good for all work",d_Shubh:"Good – favourable for auspicious work",d_Labh:"Good – gains, business, trade",d_Char:"Average – fine for travel",
@@ -301,7 +354,7 @@ const T={
   vashya:"ವಶ್ಯ",rajju:"ರಜ್ಜು",ll:"ಲಗ್ನಾಧಿಪತಿ",planet:"ಗ್ರಹ",rasi:"ರಾಶಿ",deg:"ಅಂಶ",nk:"ನಕ್ಷತ್ರ-ಪಾದ",nkl:"ನಕ್ಷ. ಅಧಿಪತಿ",
   rl:"ರಾಶ್ಯಾಧಿಪತಿ",nv:"ನವಾಂಶ",st:"ಸ್ಥಿತಿ",bh:"ಭಾವ",lord:"ಅಧಿಪತಿ",lordin:"ಅಧಿಪತಿ ಇರುವ ಭಾವ",pls:"ಗ್ರಹಗಳು",md:"ಮಹಾದಶಾ",ad:"ಅಂತರ್ದಶಾ",
   best:"ಶುಭ ಮತ್ತು ಅಶುಭ ಸಮಯ",bestT:"ಶುಭ ಸಮಯ",avoidT:"ವರ್ಜ್ಯ ಸಮಯ",chog:"ಚೌಘಡಿಯ",dayT:"ಹಗಲು",nightT:"ರಾತ್ರಿ",Amrit:"ಅಮೃತ",Shubh:"ಶುಭ",Labh:"ಲಾಭ",Char:"ಚರ",Udveg:"ಉದ್ವೇಗ",Rog:"ರೋಗ",Kaal:"ಕಾಲ",
-  goodT:"ಶುಭ ಸಮಯ",badT:"ಅಶುಭ ಸಮಯ",avgT:"ಮಧ್ಯಮ",bestH:"ಶುಭ ಸಮಯಗಳು",avoidH:"ಅಶುಭ ಸಮಯಗಳು",
+  nextGood:"ಮುಂದಿನ ಶುಭ ಸಮಯ",firstGood:"ಈ ದಿನದ ಮೊದಲ ಶುಭ ಸಮಯ",goodT:"ಶುಭ ಸಮಯ",badT:"ಅಶುಭ ಸಮಯ",avgT:"ಮಧ್ಯಮ",bestH:"ಶುಭ ಸಮಯಗಳು",avoidH:"ಅಶುಭ ಸಮಯಗಳು",
   d_brahma:"ಪೂಜೆ, ಅಧ್ಯಯನ, ಧ್ಯಾನಕ್ಕೆ ಉತ್ತಮ",d_abhijit:"ಎಲ್ಲ ಮುಖ್ಯ ಕಾರ್ಯಗಳಿಗೆ ಅತ್ಯಂತ ಶುಭ",
   d_rahu:"ನೂತನ ಅಥವಾ ಮುಖ್ಯ ಕಾರ್ಯಾರಂಭ ನಿಷಿದ್ಧ",d_yama:"ಶುಭ ಅಥವಾ ನೂತನ ಕಾರ್ಯ ನಿಷಿದ್ಧ",d_gulika:"ನೂತನ ಆರಂಭ ನಿಷಿದ್ಧ",d_varjyam:"ಶುಭ ಕಾರ್ಯ ನಿಷಿದ್ಧ",
   d_Amrit:"ಅತ್ಯುತ್ತಮ – ಎಲ್ಲ ಕಾರ್ಯಗಳಿಗೂ ಶುಭ",d_Shubh:"ಶುಭ – ಮಂಗಳ ಕಾರ್ಯಕ್ಕೆ ಅನುಕೂಲ",d_Labh:"ಶುಭ – ಲಾಭ, ವ್ಯಾಪಾರಕ್ಕೆ ಉತ್ತಮ",d_Char:"ಮಧ್ಯಮ – ಪ್ರಯಾಣಕ್ಕೆ ಯೋಗ್ಯ",
@@ -397,14 +450,25 @@ async function rToday(){
     ch.filter(x=>x.kind==='bad').forEach(x=>avoid.push([t(x.name),x.start+' – '+x.end,t('d_'+x.name)]));
     avoid.sort((p,q)=>p[1]<q[1]?-1:1);
     const row=(p,cls)=>`<div class="slot ${cls}"><div><span class="nm">${p[0]}</span><span class="ds">${p[2]}</span></div><div class="tm">${p[1]}</div></div>`;
+    const nowHM=(()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')})();
+    const isToday=iso(curDate)===iso(new Date());
+    const nxtP=best.find(x=>!isToday||x[1].split(' – ')[1]>nowHM)||best[0];
+    const nxt=nxtP?[nxtP[0],nxtP[1],nxtP[2],isToday?t('nextGood'):t('firstGood')]:null;
     const kindTxt={good:t('goodT'),bad:t('badT'),neutral:t('avgT')};
     const chRows=a=>a.map(x=>`<div class="kv"><span><span class="pill ${x.kind==='good'?'f':x.kind==='bad'?'e':''}">${t(x.name)}</span> <small class="mute">${kindTxt[x.kind]}</small></span><b>${x.start} – ${x.end}</b></div>`).join('');
     el.innerHTML=`
     <div class="dnav"><button id="pv">‹</button><input type="date" id="dt" value="${iso(curDate)}"><button id="nx">›</button><button id="td">${t('today_')}</button></div>
-    <div class="card hero"><div class="mute">${d.date}</div><div class="big">${d.vara.name}</div>
-      <div>${d.samvatsara} ${t('samvat')} · ${d.masa}${d.adhika_masa?' ('+t('adhika')+')':''} · ${d.tithi[0].paksha}</div>
-      <div class="mute">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div>
-      <div class="chips"><span class="chip">${t('tithi')}: ${d.tithi[0].name}</span><span class="chip">${t('nak')}: ${d.nakshatra[0].name}</span></div></div>
+    <div class="tday"><div class="dn">${d.date}</div><div class="vn">${d.vara.name}</div>
+      <div class="ms">${d.masa}${d.adhika_masa?' ('+t('adhika')+')':''} · ${d.tithi[0].paksha} · ${d.samvatsara} ${t('samvat')}</div>
+      <div class="ms">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div></div>
+    <div class="bento">
+      <div class="bt th"><small>${t('tithi')}</small><b>${d.tithi[0].name}</b><div class="sb">${t('upto')} ${d.tithi[0].end}</div><div class="mn">${moonSvg(d.tithi[0].number,48)}</div></div>
+      <div class="bt"><small>${t('nak')}</small><b>${d.nakshatra[0].name}</b><div class="sb">${t('upto')} ${d.nakshatra[0].end}</div></div>
+      <div class="bt yk"><small>${t('yoga')} · ${t('karana')}</small><b style="font-size:18px">${d.yoga[0].name}</b><div class="sb">${d.karana[0].name}</div></div>
+      ${nxt?`<div class="bt nx"><div><small>${nxt[3]}</small><b>${nxt[0]}</b></div><div class="tm2">${nxt[1].split(' – ')[0]}</div></div>`:''}
+      <div class="bt sm"><small>${t('sunrise')}</small><b>${d.sunrise}</b></div>
+      <div class="bt sm"><small>${t('sunset')}</small><b>${d.sunset}</b></div>
+    </div>
     <div class="seg sm" id="sysTabs"><button data-s="ontikoppal" class="${sysm==='ontikoppal'?'on':''}">${t('sysOnt')}</button><button data-s="modern" class="${sysm==='modern'?'on':''}">${t('sysMod')}</button></div>
     <div class="mute" style="margin:-2px 2px 8px;font-size:12px">${d.system==='ontikoppal'?t('sysOntNote'):(sysm==='ontikoppal'?t('sysFall'):t('sysModNote'))}</div>
     <div class="card"><h2>${t('bestH')}</h2>${best.map(x=>row(x,'f')).join('')}</div>
@@ -434,6 +498,15 @@ async function rToday(){
     $('#td').onclick=()=>{curDate=new Date();rToday()};
     $('#dt').onchange=e=>{if(e.target.value){const [y,m,dd]=e.target.value.split('-').map(Number);curDate=new Date(y,m-1,dd);rToday()}};
   }catch(e){el.innerHTML=err(e)}
+}
+
+function moonSvg(n,r){
+  const wax=n<=15,m=wax?n:n-15,k=n===30||n===15&&false?0:(wax?m/15:(15-m)/15);
+  const kk=n===15?1:(n===30?0:k),cx=r+2,cy=r+2,rx=r*Math.abs(2*kk-1);
+  let lit='';
+  if(kk>=.99)lit=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f7f1e1"/>`;
+  else if(kk>.01)lit=`<path d="M${cx} ${cy-r} A${r} ${r} 0 0 1 ${cx} ${cy+r} A${rx.toFixed(1)} ${r} 0 0 ${kk>.5?1:0} ${cx} ${cy-r}Z" fill="#f7f1e1"${wax?'':` transform="translate(${2*cx} 0) scale(-1 1)"`}/>`;
+  return `<svg width="${2*r+4}" height="${2*r+4}" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,.2)"/>${lit}</svg>`;
 }
 
 /* ---------------- Calendar ---------------- */
