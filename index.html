@@ -580,6 +580,23 @@ function pdBlock(md,ad){
    ${e.good.length?`<div>${e.good.join(' · ')}</div>`:''}${e.care.length?`<div class="mute">⚑ ${e.care.join(' · ')}</div>`:''}
    <small class="mute">[${e.source}] · ${L('ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಹೇಳಿಕೆ, ಜಾತಕದ ಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಅಲ್ಲ','a general statement, not adjusted to this chart')}</small>`;
 }
+function mergeBlock(md,ad){
+  const P=SUMJ&&SUMJ.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const e1=P&&P.jp&&P.jp[md]&&P.jp[md][ad],e2=P&&P.pd&&P.pd[md]&&P.pd[md][ad];if(!e1&&!e2)return '';
+  const atoms=a=>(a||[]).flatMap(t=>String(t).split(/\s*[,;·]\s*/)).map(x=>x.trim()).filter(Boolean);
+  const strip=x=>x.replace(/^[^:]{0,40}:\s*/,'');
+  const nrm=x=>x.toLowerCase().replace(/^(tendency to|tendency towards|comfort of|comfort from|inclined to)\s+/,'').replace(/^(a|the)\s+/,'').trim();
+  const m=new Map();
+  const add=(arr,tone,k)=>atoms(arr).forEach(a=>{const t=tone==='c'?strip(a):a,key=tone+nrm(t),o=m.get(key)||{t,tone,n:new Set()};o.n.add(k);m.set(key,o)});
+  add(e1&&e1.good,'g','jp');add(e2&&e2.good,'g','pd');add(e1&&e1.care,'c','jp');add(e2&&e2.care,'c','pd');
+  const all=[...m.values()].sort((a,b)=>b.n.size-a.n.size);
+  const fmt=a=>a.map(x=>x.t+(x.n.size>1?' ✓':'')).join(' · ');
+  const g=all.filter(x=>x.tone==='g'),c=all.filter(x=>x.tone==='c'),both=all.some(x=>x.n.size>1);
+  const src=[e1&&e1.source,e2&&e2.source].filter(Boolean).join(' · ');
+  return `<div style="margin:8px 0 2px"><b>${L('ಗ್ರಂಥಗಳ ಫಲ (ಜಾತಕ ಪಾರಿಜಾತ, ಫಲದೀಪಿಕಾ)','Book results (Jataka Parijata, Phaladeepika)')}</b></div>
+   ${g.length?`<div>${fmt(g)}</div>`:''}${c.length?`<div class="mute">⚑ ${fmt(c)}</div>`:''}
+   <small class="mute">${both?L('✓ = ಎರಡೂ ಗ್ರಂಥಗಳಲ್ಲಿ ಇದೆ · ','✓ = in both books · '):''}[${src}] · ${L('ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಹೇಳಿಕೆ, ಜಾತಕದ ಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಅಲ್ಲ','a general statement, not adjusted to this chart')}</small>`;
+}
 function reflectQs(rating){
   const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const Q={great:[L('ಈ ಅವಧಿ ಬೆಂಬಲಿಸುವ ಯಾವ ಕೆಲಸವನ್ನು ನೀವು ಮುಂದೂಡುತ್ತಿದ್ದೀರಿ?','What are you putting off that this period supports?'),L('ಈಗ ಆರಂಭಿಸಿದರೆ ಒಂದು ವರ್ಷದ ನಂತರ ನಿಮಗೆ ಏನು ಸಿಗುತ್ತದೆ?','If you start now, what will you have a year from now?')],
@@ -602,7 +619,7 @@ function sumBlock(md,ad){
     return `<div style="margin-top:8px"><b>${title}</b></div>${rows.join('')}`};
   const body=ad?one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`)+one(ad,`${nm[ad]} ${L('ಭುಕ್ತಿ','antardasha')}`):one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`);
   const rq=`<div class="card" style="margin-top:8px"><b>${L('ಯೋಚಿಸಿ','Reflect')}</b><ul style="margin:4px 0 4px 18px">${reflectQs(v.rating).map(q=>`<li>${q}</li>`).join('')}</ul><small class="mute">${reflectNote()}</small></div>`;
-  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${body}${ad?jpBlock(md,ad)+pdBlock(md,ad):''}${rq}`;
+  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${body}${ad?mergeBlock(md,ad):''}${rq}`;
 }
 function sumPick(kind,md,ad,a,b){
   const el=document.getElementById('sumsel');if(!el)return;
@@ -671,7 +688,7 @@ function dpRow(kind,md,ad,s,e,open){
   }else{
     const reasons=(v.note||'').split(' | ').filter(x=>x).map(x=>`<div class="kv"><b style="text-align:left;font-weight:500">${x}</b></div>`).join('');
     const full=(info.good.length||info.bad.length)?`<div style="margin:6px 0 2px"><b>${L('ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ಪ್ರಕಾರ ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುವ ಫಲ','Results that fit this chart (BPHS)')}</b> <small class="mute">[${info.refs.map(r=>(kn?'ಅ.':'ch.')+r).join(', ')}]</small></div>${info.good.length?`<div class="kv"><span class="pill f">＋</span><b style="text-align:left;font-weight:500">${info.good.join(', ')}</b></div>`:''}${info.bad.length?`<div class="kv"><span class="pill e">－</span><b style="text-align:left;font-weight:500">${info.bad.join(', ')}</b></div>`:''}${info.good.length&&info.bad.length?`<div class="note">${L('ಶುಭ ಮತ್ತು ಅಶುಭ ಎರಡೂ ಷರತ್ತುಗಳು ಹೊಂದುತ್ತವೆ; ಆದ್ದರಿಂದ ಮಿಶ್ರ ಫಲ.','Both favourable and unfavourable conditions hold, so the result is mixed.')}</div>`:''}`:`<div class="mute" style="font-size:13px;margin:6px 0">${L('ಈ ಜೋಡಿಗೆ ಗ್ರಂಥದ ಷರತ್ತುಗಳು ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುತ್ತಿಲ್ಲ; ಸಾಮಾನ್ಯ ಫಲ ಮಾತ್ರ ಕೆಳಗಿದೆ.','No condition of the book for this pair holds in this chart; only the general results are below.')}</div>`;
-    body=`<div style="padding:0 10px 10px">${full}${reasons}${dpPts(ad)}${dpPts(md)}${jpBlock(md,ad)}</div>`;
+    body=`<div style="padding:0 10px 10px">${full}${reasons}${mergeBlock(md,ad)}<details class="dtl"><summary>${L('ಈ ಎರಡು ಗ್ರಹಗಳ ಸಾಮಾನ್ಯ ಫಲ (ಪ್ರತಿ ಅವಧಿಯಲ್ಲಿ ಒಂದೇ)','General results of these two planets (the same in every period)')}</summary>${dpPts(ad)}${dpPts(md)}</details></div>`;
   }
   return `<details class="pr ${ad?'ad':''} ${st}" ${open?'open':''} data-s="${s}" data-e="${e}"><summary><div class="bar" style="background:${col}"></div><div class="pm">
    <div><b>${title}</b> <span class="dchip ${v.rating}">${v.label}</span> <small class="mute">${tag}</small></div>

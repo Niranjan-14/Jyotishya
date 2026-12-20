@@ -51,7 +51,7 @@ THREE = {
  (S, Ve, Sa): ("", "", "ಜಿಪುಣತನ, ಚಂಚಲತೆ ಮತ್ತು ಇತರರ ತಿರಸ್ಕಾರ — ಎಚ್ಚರ", "stinginess, fickleness and being shunned by others"),
  (Ma, Me, Ju): ("ಧರ್ಮನಿಷ್ಠ, ದೊಡ್ಡ ಕುಟುಂಬ ಮತ್ತು ಸಂತಾನ, ವಿದ್ಯಾವಂತ, ಧನವಂತ", "righteous, a large family and children, learning and wealth", "", ""),
  (Ma, Me, Ve): ("ಕಲೆಗಳಲ್ಲಿ ಆಸಕ್ತಿ, ಹೂಮಾಲೆ ಅಥವಾ ಚಿನ್ನದ ಕೆಲಸ, ಎಲ್ಲರಿಗೆ ಪ್ರಿಯ", "an interest in the arts, work with garlands or gold and being dear to all", "", ""),
- (Ma, Me, Sa): ("ಧರ್ಮ ಬುದ್ಧಿ", "a sense of dharma", "ನಿದ್ರೆಯ ಆಸಕ್ತಿ ಮತ್ತು ಕೆಟ್ಟ ನಡತೆಯ ಪ್ರವೃತ್ತಿ — ಎಚ್ಚರ", "a lean to oversleeping and poor conduct"),
+ (Ma, Me, Sa): ("ಧರ್ಮ ಬುದ್ಧಿ", "a sense of dharma", "ನಿದ್ರೆಯ ಆಸಕ್ತಿ ಮತ್ತು ದುರ್ನಡತೆಯ ಪ್ರವೃತ್ತಿ — ಎಚ್ಚರ", "a lean to oversleeping and poor conduct"),
  (Ma, Ju, Ve): ("ಧನವಂತ, ಪರಾಕ್ರಮಿ, ದೇವರು ಮತ್ತು ಬ್ರಾಹ್ಮಣರ ಪೂಜೆಯಲ್ಲಿ ಆಸಕ್ತಿ", "wealthy, valorous and devoted to honouring gods and the learned", "", ""),
  (Ma, Ju, Sa): ("", "", "ವಿದ್ಯೆ, ಧನ ಮತ್ತು ಆಪ್ತರ ಕೊರತೆ; ಸುಖ ಕಡಿಮೆ — ಎಚ್ಚರ", "a shortage of learning, means and close ones; little ease"),
  (Ma, Ve, Sa): ("ಮಂತ್ರಿ ಅಥವಾ ಶ್ರೇಷ್ಠ ಸ್ಥಾನ, ಧನವಂತ, ಅನೇಕ ವೃತ್ತಿಗಳು, ಇತರ ಮತಗಳಲ್ಲಿ ಆಸಕ್ತಿ", "a minister's or other eminent post, wealth, many professions and an interest in other faiths", "", ""),

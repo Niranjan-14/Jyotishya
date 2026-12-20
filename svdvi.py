@@ -31,7 +31,7 @@ P = {
    ("ಚಿನ್ನ, ಮಾಣಿಕ್ಯ, ಬೆಳ್ಳಿ, ಮುತ್ತು, ದೋಷರಹಿತ ಶರೀರ", "gold, rubies, silver, pearls and a sound body", "ತಂದೆಯೊಂದಿಗೆ ಮನಸ್ತಾಪ ಮತ್ತು ಕಾಮ ಪ್ರವೃತ್ತಿ — ಎಚ್ಚರ", "friction with the father and a lean to passion"),
    ("ಕೀರ್ತಿ, ಸುಖ, ಗೌರವ, ಧನ, ಅರಸನ ಸ್ಥಾನ", "fame, happiness, honour, wealth and a ruler-like standing", "")]),
  (S, Ve): (18, [
-   E[:2] + ("ಜಗಳ, ಅಸಭ್ಯತೆ, ಕೆಟ್ಟ ನಡತೆ, ಧನ ಮತ್ತು ಸ್ತ್ರೀ ಸುಖದ ಕೊರತೆ — ಎಚ್ಚರ", "quarrels, immodesty, poor conduct and a lack of means and companionship"),
+   E[:2] + ("ಜಗಳ, ಅಸಭ್ಯತೆ, ದುರ್ನಡತೆ, ಧನ ಮತ್ತು ಸ್ತ್ರೀ ಸುಖದ ಕೊರತೆ — ಎಚ್ಚರ", "quarrels, immodesty, poor conduct and a lack of means and companionship"),
    E[:2] + ("ಇತರರ ಸೇವೆ, ದ್ವೇಷ ಭಾವ, ಧನ ಕೊರತೆ — ಎಚ್ಚರ", "serving others, resentment and a shortage of means"),
    E[:2] + ("ಸ್ತ್ರೀಯರಿಂದ ಅವಮಾನ, ಧನ ಕೊರತೆ, ಬೆಟ್ಟ-ಕಾಡಿನಲ್ಲಿ ಅಲೆದಾಟ — ಎಚ್ಚರ", "slights from women, shortage of means and wandering in hills and forests"),
    ("ವ್ಯಾಪಾರ, ಅರಸನ ಮಂತ್ರಿ, ಶಾಸ್ತ್ರ-ಕಲೆಗಳಲ್ಲಿ ಕುಶಲ, ಧನ-ವಾಹನ ಸುಖ", "trade, a king's minister, skill in the shastras and arts, wealth and conveyances", "")]),
