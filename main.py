@@ -16,7 +16,7 @@ import yogas
 import bhavesha
 import grahabhava
 import phalayoga
-import conjunct, trigraha, dashabhukti
+import conjunct, trigraha, dashabhukti, nabhasa
 import rajayoga
 import reminders
 import sankalpa
@@ -259,6 +259,7 @@ def post_chart(r: ChartReq):
     c["dasha_periods"] = dashareading.periods(lons, lag, c["dasha_phala"]["lords"], lang_of(r.lang), retro)
     c["yogas"] = yogas.compute(lons, lag, lang_of(r.lang)) + phalayoga.compute(lons, lag, lang_of(r.lang))
     c["yogas"] += rajayoga.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
+    c["yogas"] += nabhasa.compute(lons, lag, lang_of(r.lang))
     c["bhavesha"] = bhavesha.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["grahabhava"] = grahabhava.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["conjunctions"] = conjunct.compute(lons, lag, lang_of(r.lang)) + trigraha.compute(lons, lag, lang_of(r.lang))
