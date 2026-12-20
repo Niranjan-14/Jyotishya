@@ -16,7 +16,7 @@ import yogas
 import bhavesha
 import grahabhava
 import phalayoga
-import conjunct
+import conjunct, trigraha
 import rajayoga
 import reminders
 import sankalpa
@@ -260,7 +260,7 @@ def post_chart(r: ChartReq):
     c["yogas"] += rajayoga.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["bhavesha"] = bhavesha.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["grahabhava"] = grahabhava.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
-    c["conjunctions"] = conjunct.compute(lons, lag, lang_of(r.lang))
+    c["conjunctions"] = conjunct.compute(lons, lag, lang_of(r.lang)) + trigraha.compute(lons, lag, lang_of(r.lang))
     c["gochara"] = ref.transits(A.rasi_of(lons["Moon"]), lag, datetime.now(dt.tzinfo), sy, lang_of(r.lang))
     c["lucky"] = ref.rasi_lucky(A.rasi_of(lons["Moon"]), lang_of(r.lang))
     c.pop("_lons"), c.pop("_lagna")
