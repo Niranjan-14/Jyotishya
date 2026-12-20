@@ -198,14 +198,14 @@ select,input[type=date],input[type=time],input[type=number],input[type=text],.dn
 #jsum{display:none}
 @media print{
  body.psum>*:not(#jsum){display:none!important}
- body.psum #jsum{display:block!important;color:#2b1d17;font-family:system-ui,'Noto Sans Kannada',sans-serif;font-size:10pt;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #jsum .js-ban{display:flex;justify-content:space-between;align-items:flex-end;background:#7a1f2b;color:#fff;border-bottom:2.5pt solid #d9921f;border-radius:3mm 3mm 0 0;padding:4mm 5mm}
- #jsum .js-br{font-size:19pt;color:#ffe3a6;font-family:var(--serif)}#jsum .js-r{font-size:9pt}
- #jsum .js-m{margin:3mm 0;font-size:9.5pt}
- #jsum .js-t{width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:2mm}#jsum .js-t th{background:#7a1f2b;color:#fff;text-align:left;padding:1.2mm 2mm}#jsum .js-t td{padding:1.4mm 2mm;border-bottom:.5pt solid #e5d6b4}
- #jsum h4{margin:3mm 0 1mm;font-size:10.5pt;color:#7a1f2b;border-bottom:.8pt solid #d9921f;padding-bottom:.6mm}
- #jsum ul{margin:0;padding-left:5mm}#jsum li{margin:.5mm 0;break-inside:avoid}
- #jsum .js-n{margin-top:3mm;font-size:8pt;color:#7b6a5d;border-top:.5pt solid #d9921f;padding-top:1.5mm}
+ body.psum #jsum{display:block!important;color:#2b1d17;font-family:system-ui,'Noto Sans Kannada',sans-serif;font-size:8.6pt;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #jsum .js-ban{display:flex;justify-content:space-between;align-items:flex-end;background:#7a1f2b;color:#fff;border-bottom:2.5pt solid #d9921f;border-radius:3mm 3mm 0 0;padding:3mm 3.5mm}
+ #jsum .js-br{font-size:15pt;color:#ffe3a6;font-family:var(--serif)}#jsum .js-r{font-size:8pt}
+ #jsum .js-m{margin:2.5mm 0;font-size:9pt}
+ #jsum .js-t{width:100%;border-collapse:collapse;font-size:8.2pt;margin-bottom:2mm}#jsum .js-t th{background:#7a1f2b;color:#fff;text-align:left;padding:1mm 1.5mm}#jsum .js-t td{padding:1mm 1.5mm;border-bottom:.5pt solid #e5d6b4}
+ #jsum h4{margin:3mm 0 1mm;font-size:9.6pt;break-after:avoid;color:#7a1f2b;border-bottom:.8pt solid #d9921f;padding-bottom:.6mm}
+ #jsum ul{margin:0;padding-left:4mm}#jsum .js-k{color:#7b6a5d;width:34%}#jsum small{font-size:7pt;color:#7b6a5d}#jsum .js-t tr{break-inside:avoid}#jsum li{margin:.5mm 0;break-inside:avoid}
+ #jsum .js-n{margin-top:3mm;font-size:7pt;color:#7b6a5d;border-top:.5pt solid #d9921f;padding-top:1.5mm}
 }
 </style>
 </head>
@@ -1046,10 +1046,25 @@ function summaryPdf(j){
     doL.push(`<b>${nm(p)}${i?L(' (ಭುಕ್ತಿ)',' (bhukti)'):L(' (ದಶೆ)',' (dasha)')}:</b> ${r.deity}; ${L('ಆರಂಭ','start')}: ${r.vara}${r.nak?', '+r.nak:''}; ${r.nama} ×${r.japa} ${L('ದಿನವೂ','daily')}, ${r.days} ${L('ದಿನ','days')}; ${L('ಸಮಿತ್','samit')}: ${r.samit}; ${L('ನೈವೇದ್ಯ','naivedya')}: ${r.food}; ${L('ದಾನ','charity')}: ${r.gift}.`);
     dontL.push(`<b>${nm(p)}:</b> ${L('ತಪ್ಪಿಸಿ','avoid')} — ${r.avoid}.`)});
   const jd=(j.janmadosha||[]).map(d=>`<li><b>${d.title}</b> — ${d.rite} [${d.source}]</li>`).join('');
+  const bp=(j.report||{}).birth_panchang||{},jn=(j.report||{}).janma||{};
+  const KV={deva:'ದೇವ',manushya:'ಮನುಷ್ಯ',rakshasa:'ರಾಕ್ಷಸ',adi:'ಆದಿ',madhya:'ಮಧ್ಯ',antya:'ಅಂತ್ಯ',brahmin:'ಬ್ರಾಹ್ಮಣ',kshatriya:'ಕ್ಷತ್ರಿಯ',vaishya:'ವೈಶ್ಯ',shudra:'ಶೂದ್ರ',
+    horse:'ಅಶ್ವ',elephant:'ಗಜ',sheep:'ಮೇಷ',goat:'ಮೇಷ',serpent:'ಸರ್ಪ',snake:'ಸರ್ಪ',dog:'ಶ್ವಾನ',cat:'ಮಾರ್ಜಾಲ',rat:'ಮೂಷಿಕ',cow:'ಗೋ',buffalo:'ಮಹಿಷ',tiger:'ವ್ಯಾಘ್ರ',deer:'ಮೃಗ',hare:'ಮೃಗ',monkey:'ವಾನರ',mongoose:'ನಕುಲ',lion:'ಸಿಂಹ',
+    chatushpada:'ಚತುಷ್ಪಾದ',manava:'ಮಾನವ',jalachara:'ಜಲಚರ',vanachara:'ವನಚರ',keeta:'ಕೀಟ',pada:'ಪಾದ',kati:'ಕಟಿ',nabhi:'ನಾಭಿ',kantha:'ಕಂಠ',shiro:'ಶಿರೋ',siro:'ಶಿರೋ',foot:'ಪಾದ',waist:'ಕಟಿ',navel:'ನಾಭಿ',neck:'ಕಂಠ',head:'ಶಿರಸ್ಸು'};
+  const kt=v=>!v||!kn?v:String(v).replace(/\(([^)]*)\)/g,'').split(/[\s,\/]+/).filter(Boolean).map(w=>KV[w.toLowerCase()]||w).filter((x,i,a)=>a.indexOf(x)===i).join(' ');
+  const kvr=a=>a.filter(x=>x[1]).map(x=>`<tr><td class="js-k">${x[0]}</td><td>${x[1]}</td></tr>`).join('');
+  const info=kvr([[L('ವಾರ','Weekday'),bp.weekday],[L('ತಿಥಿ','Tithi'),bp.tithi?bp.tithi+(bp.paksha?' ('+bp.paksha+')':''):''],[L('ನಕ್ಷತ್ರ','Nakshatra'),bp.nakshatra?bp.nakshatra+'-'+bp.pada:''],[L('ಯೋಗ','Yoga'),bp.yoga],[L('ಕರಣ','Karana'),bp.karana],
+    [L('ಜನ್ಮ ರಾಶಿ','Moon sign'),jn.janma_rasi?jn.janma_rasi+(jn.janma_rasi_lord?' ('+nm(jn.janma_rasi_lord)+')':''):''],[L('ನಾಮಾಕ್ಷರ','Name syllable'),jn.name_syllable],[L('ಗಣ / ಯೋನಿ','Gana / Yoni'),jn.gana&&jn.yoni?kt(jn.gana)+' / '+kt(jn.yoni):''],[L('ನಾಡಿ / ವರ್ಣ','Nadi / Varna'),jn.nadi&&jn.varna?kt(jn.nadi)+' / '+kt(jn.varna):''],[L('ವಶ್ಯ / ರಜ್ಜು','Vashya / Rajju'),jn.vashya&&jn.rajju?kt(jn.vashya)+' / '+kt(jn.rajju):'']]);
+  const plt=(j.planets||[]).map(p=>`<tr><td><b>${nm(p.key)}</b>${p.retrograde?' ℞':''}</td><td>${p.rasi}</td><td>${p.house}</td><td>${p.nakshatra}-${p.pada}</td></tr>`).join('');
+  const okY=(j.yogas||[]).filter(y=>y.kind==='raja'&&!/^(Saravali|ಸಾರಾವಳಿ)\s*·/.test(y.title)).slice(0,6),cY=(j.yogas||[]).filter(y=>y.kind==='care'&&!/^(Saravali|ಸಾರಾವಳಿ)\s*·/.test(y.title)).slice(0,4);
+  const yl=a=>a.map(y=>`<li>${y.title} <small>[${y.source}]</small></li>`).join('');
   const lg=j.lagna,mo=(j.planets||[]).find(p=>p.key==='Moon')||{};
   const el=document.createElement('div');el.id='jsum';
-  el.innerHTML=`<div class="js-ban"><div><b class="js-br">${L('ಜ್ಯೋತಿಷ್ಯ','Jyotishya')}</b><div>${L('ಜಾತಕ ದಶಾ ಸಾರಾಂಶ','Jataka dasha summary')}</div></div><div class="js-r">${iso}</div></div>
-   <p class="js-m">${L('ಲಗ್ನ','Lagna')}: <b>${lg.rasi}</b> · ${L('ಚಂದ್ರ','Moon')}: <b>${mo.rasi||''}</b> ${mo.nakshatra?'· <b>'+mo.nakshatra+'-'+mo.pada+'</b>':''} · ${L('ಜನ್ಮ','Born')}: ${j.dasha.birth_dt.replace('T',' ').slice(0,16)}</p>
+  el.innerHTML=`<div class="js-ban"><div><b class="js-br">${L('ಜ್ಯೋತಿಷ್ಯ','Jyotishya')}</b><div>${L('ಜಾತಕ ಸಾರಾಂಶ','Jataka summary')}</div></div><div class="js-r">${iso}</div></div>
+   <p class="js-m">${L('ಜನ್ಮ','Born')}: <b>${j.dasha.birth_dt.replace('T',' ').slice(0,16)}</b><br>${L('ಲಗ್ನ','Lagna')}: <b>${lg.rasi}</b> · ${L('ಚಂದ್ರ','Moon')}: <b>${mo.rasi||''}</b> ${mo.nakshatra?'· <b>'+mo.nakshatra+'-'+mo.pada+'</b>':''}</p>
+   <h4>${L('ಜನ್ಮ ವಿವರ','Birth details')}</h4><table class="js-t js-kv">${info}</table>
+   <h4>${L('ಗ್ರಹ ಸ್ಥಿತಿ','Planets')}</h4><table class="js-t"><tr><th>${L('ಗ್ರಹ','Planet')}</th><th>${L('ರಾಶಿ','Sign')}</th><th>${L('ಭಾವ','House')}</th><th>${L('ನಕ್ಷತ್ರ','Nakshatra')}</th></tr>${plt}</table>
+   ${okY.length?`<h4>${L('ಜಾತಕದ ಪ್ರಮುಖ ಯೋಗಗಳು','Main yogas in the chart')}</h4><ul>${yl(okY)}</ul>`:''}${cY.length?`<h4>${L('ಎಚ್ಚರ ಬೇಕಾದ ಸೂಚನೆಗಳು','Points needing care')}</h4><ul>${yl(cY)}</ul>`:''}
+   <h4 class="js-pb">${L('ದಶೆ – ಈಗ ಮತ್ತು ಮುಂದೆ','Dasha – now and next')}</h4>
    <table class="js-t"><tr><th></th><th>${L('ದಶೆ – ಭುಕ್ತಿ','Dasha – bhukti')}</th><th>${L('ಅವಧಿ','Period')}</th><th>${L('ಫಲ (ದಶೆ / ಭುಕ್ತಿ)','Rating (dasha / bhukti)')}</th></tr>
     <tr><td>${L('ಈಗ','Now')}</td><td><b>${nm(md.key)} – ${nm(ak)}</b></td><td>${fd(ad.start)} → ${fd(ad.end)}</td><td>${lab(md.key)} / ${lab(ak)}</td></tr>
     <tr><td>${L('ಮುಂದೆ','Next')}</td><td><b>${nm(nxm.key)} – ${nm(nk)}</b></td><td>${fd(nx.start)} → ${fd(nx.end)}</td><td>${lab(nxm.key)} / ${lab(nk)}</td></tr></table>
@@ -1058,8 +1073,9 @@ function summaryPdf(j){
    <h4>${L('ಮಾಡಬೇಕಾದದ್ದು (ಒಂಟಿಕೊಪ್ಪಲ್ ನವಗ್ರಹ ವಿಚಾರ)','What to do (Ontikoppal Navagraha Vichara)')}</h4><ul>${li(doL)}</ul>${jd?`<h4>${L('ಜನ್ಮ ಕಾಲದ ದೋಷ ಶಾಂತಿ','Birth-time dosha rites')}</h4><ul>${jd}</ul>`:''}
    <h4>${L('ಮಾಡಬಾರದ್ದು','What not to do')}</h4><ul>${li(dontL)}</ul><h4>${L('ಯೋಚಿಸಿ','Reflect')}</h4><ul>${li(reflectQs((P.pairs&&P.pairs[md.key]&&P.pairs[md.key][ak]||{}).rating||'mixed'))}</ul>
    <p class="js-n">${L('ಇವು ಗ್ರಂಥಗಳ (ಫಲದೀಪಿಕಾ, ಬೃಹತ್ ಪರಾಶರ) ಸಾಮಾನ್ಯ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು; ದಿನಾಂಕ ಅಥವಾ ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಗ್ರಹ ಪರಿಹಾರದ ಸಮಿತ್, ನೈವೇದ್ಯ, ದಾನ, ದಿನ ಮತ್ತು ಜಪ ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗದ ನವಗ್ರಹ ವಿಚಾರದಿಂದ; ಜನ್ಮದೋಷ ಶಾಂತಿ ಬೃಹತ್ ಪರಾಶರದಿಂದ; ದೇವತೆ ಸಾಂಪ್ರದಾಯಿಕ. ಪುರೋಹಿತರ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಮಾಡಿ.','These are tendencies from the classical texts (Phaladeepika, Brihat Parashara), not a prediction of dates or events. Planet remedies (samit, naivedya, charity, start day, japa) are from the Ontikoppal panchanga (Navagraha Vichara table); birth-dosha rites are from Brihat Parashara; the deity is traditional. Have the rites done under a purohit.')}</p>`;
+  const pg=document.createElement('style');pg.textContent='@page{size:110mm 196mm;margin:6mm 6mm}';document.head.appendChild(pg);
   document.body.appendChild(el);document.body.classList.add('psum');
-  const done=()=>{document.body.classList.remove('psum');el.remove();window.removeEventListener('afterprint',done)};
+  const done=()=>{document.body.classList.remove('psum');el.remove();pg.remove();window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
 }
 function chartTabs(j){
@@ -1164,7 +1180,7 @@ function rChart(){
       res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div>
       <div class="mute" style="margin-top:8px"><b>${t('chartKey')}:</b> ${j.planets.map(p=>`<b>${ABB[p.key][lang==='kn'?1:0]}</b> = ${p.planet}`).join(' · ')}</div></div>
       <div class="mute" style="margin:4px 2px">${j.system==='ontikoppal'?t('chOntNote'):(j.system_requested==='ontikoppal'?t('sysFall'):t('chModNote'))}</div>
-      <div class="noprint"><button class="btn" id="jsumBtn" type="button">↓ ${lang==='kn'?'ದಶಾ ಸಾರಾಂಶ PDF':'Dasha summary PDF'}</button></div>
+      <div class="noprint"><button class="btn" id="jsumBtn" type="button">↓ ${lang==='kn'?'ಜಾತಕ ಸಾರಾಂಶ PDF':'Jataka summary PDF'}</button></div>
       ${chartTabs(j)}
       <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
       res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';wireChartTabs(res);const jb=res.querySelector('#jsumBtn');if(jb)jb.onclick=()=>summaryPdf(j);
