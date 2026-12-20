@@ -899,7 +899,7 @@ function grahaCard(j){
 }
 function conjCard(j){
   if(!j.conjunctions)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
-  const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}<small class="mute">[${b.source}]</small></div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು ಅಥವಾ ಮೂರು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two- or three-planet conjunction in this chart.')}</div>`;
+  const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}<small class="mute">[${b.source}]</small></div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು, ಮೂರು ಅಥವಾ ನಾಲ್ಕು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two-, three- or four-planet conjunction in this chart.')}</div>`;
   return `<div class="card"><h2>${L('ಗ್ರಹ ಯುತಿ (ಜಾತಕ ಪಾರಿಜಾತ)','Planet conjunctions (Jataka Parijata)')}</h2>${rows}<div class="note" style="margin-top:8px">${L('ಗ್ರಂಥದ ಪ್ರಕಾರ ಈ ಫಲಗಳು ಸಾಮಾನ್ಯ ಮತ್ತು ಯಾವುದೇ ಭಾವದಲ್ಲಿನ ಯುತಿಗೆ ಅನ್ವಯಿಸುತ್ತವೆ. ರಾಹು-ಕೇತು ಹಾಗೂ ಮೂರಕ್ಕೂ ಹೆಚ್ಚು ಗ್ರಹಗಳ ಯುತಿ ಇನ್ನೂ ಸೇರಿಲ್ಲ.','The book says these results are general and apply to a conjunction in any house. Rahu, Ketu and conjunctions of three or more planets are not added yet.')}</div></div>`;
 }
 function yogaCard(j){
