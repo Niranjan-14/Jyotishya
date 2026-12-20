@@ -980,11 +980,12 @@ async function muhBody(el){
     $('#plab').textContent=e==='namakarana'?L('ಶಿಶುವಿನ ವಿವರ','Child'):L('ಗೃಹಸ್ಥರ (ಮನೆಯ ಯಜಮಾನರ) ವಿವರ','Householder');
     if(on&&e==='griha_pravesha'&&!+$('#pk').value){try{const m=+localStorage.getItem('mystar')||0;if(m)$('#pk').value=m}catch(x){}}};
   $('#ev').onchange=upers;upers();wirePlace('mp');
+  let PJL=0;$('#pk').onchange=()=>{PJL=0};
   const bstar=async()=>{
     const out=$('#pinfo');if(!$('#pd').value||!$('#pt').value){out.innerHTML=`<div class="note">${L('ದಿನಾಂಕ ಮತ್ತು ಸಮಯ ಕೊಡಿ.','Enter the date and time of birth.')}</div>`;return false}
     try{
       const j=await post('/api/birthstar',{date:$('#pd').value,time:$('#pt').value,...readPlace('mp'),lang,system:sysm});
-      $('#pk').value=j.nakshatra_no;$('#pp').value=j.pada;
+      $('#pk').value=j.nakshatra_no;$('#pp').value=j.pada;PJL=j.lagna_no;
       const nm=$('#pn').value.trim(),ns=$('#ev').value==='namakarana';
       out.innerHTML=`<div class="card"><b>${nm?nm+' · ':''}${j.nakshatra} ${L('ಪಾದ','pada')} ${j.pada} · ${j.rasi} ${L('ರಾಶಿ','rasi')}</b>${ns?`<div class="mute">${L('ಸಾಂಪ್ರದಾಯಿಕ ನಾಮಕರಣ (ಹುಟ್ಟಿದ ದಿನ ಸೇರಿ ೧೧/೧೨ನೇ ದಿನ)','Traditional naming day (11th/12th day, birth day = day 1)')}: ${j.day11} / ${j.day12}</div>`:''}</div>`;
       if(ns){const t0=new Date(j.day11+'T00:00:00'),n0=new Date();n0.setHours(0,0,0,0);$('#f').value=iso(t0>n0?t0:n0)}
@@ -997,11 +998,11 @@ async function muhBody(el){
     if(PERS.includes($('#ev').value)&&$('#pd').value&&$('#pt').value&&!+$('#pk').value){if(!await bstar()){res.innerHTML='';return}}
     try{
       const q={event:$('#ev').value,start:$('#f').value,end:$('#to').value,city,lang,system:sysm};
-      const pk=PERS.includes(q.event)?+$('#pk').value:0;if(pk){q.nak=pk;if(+$('#pp').value)q.pada=+$('#pp').value}
+      const pk=PERS.includes(q.event)?+$('#pk').value:0;if(pk){q.nak=pk;if(+$('#pp').value)q.pada=+$('#pp').value;if(PJL)q.jl=PJL}
       const j=await get('/api/muhurta',q);const pname=$('#pn').value.trim();
       res.innerHTML=(j.personalised?`<div class="note">${L('ವ್ಯಕ್ತಿಗತ ಫಲಿತಾಂಶ','Personalised result')}${pname?`: ${pname}`:''} · ${NAKS[lang==='kn'?'kn':'en'][pk-1]}</div>`:'')+(j.days.length?j.days.map(x=>`<div class="card"><b>${x.date} · ${x.weekday}</b><div>${x.tithi} (${x.paksha}) · ${x.nakshatra} · ${x.masa}</div>
         <div class="mute">${t('rahu')} ${x.rahu_kala.start}–${x.rahu_kala.end}${x.abhijit?` · ${t('abhijit')} ${x.abhijit.start}–${x.abhijit.end}`:''}</div>
-        ${x.personal?`<div style="margin:6px 0 2px"><b>${L('ಶುಭ ಸಮಯ','Favourable hours')}${pname?` · ${pname}`:''}</b></div>${x.personal.windows.map(w=>`<div class="kv"><span>${w.start}–${w.end}</span><b><span class="pill f">${L('ತಾರಾ','Tara')} ${w.tara}</span> <span class="pill f">${L('ಚಂದ್ರ','Chandra')} ${w.chandra_house}</span></b></div>`).join('')}`:''}<span class="pill ${x.match.score===4?'f':''}">${x.match.score}/4</span>${[['month',L('ಮಾಸ','Month')],['nakshatra',L('ನಕ್ಷತ್ರ','Star')],['tithi',L('ತಿಥಿ','Tithi')],['weekday',L('ವಾರ','Weekday')]].map(([k,n])=>`<span class="pill ${x.match[k]?'f':'e'}">${x.match[k]?'✓':'✗'} ${n}</span>`).join('')}${x.asta&&x.asta.guru?`<span class="pill e">${L('ಗುರು ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Guru asta (edge) – check the book')}</span>`:''}${x.asta&&x.asta.shukra?`<span class="pill e">${L('ಶುಕ್ರ ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Shukra asta (edge) – check the book')}</span>`:''}</div>`).join('')+`<div class="note">${j.disclaimer}</div>`:`<div class="card">${t('none')}</div>`);
+        ${x.personal?`<div style="margin:6px 0 2px"><b>${L('ಶುಭ ಸಮಯ','Favourable hours')}${pname?` · ${pname}`:''}</b></div>${x.personal.windows.map(w=>`<div class="kv"><span>${w.start}–${w.end}</span><b><span class="pill f">${L('ತಾರಾ','Tara')} ${w.tara}</span> <span class="pill f">${L('ಚಂದ್ರ','Chandra')} ${w.chandra_house}</span>${w.lagna?` <span class="pill f">${L('ಲಗ್ನ','Lagna')} ${w.lagna}</span>`:''}</b></div>`).join('')}`:''}<span class="pill ${x.match.score===4?'f':''}">${x.match.score}/4</span>${[['month',L('ಮಾಸ','Month')],['nakshatra',L('ನಕ್ಷತ್ರ','Star')],['tithi',L('ತಿಥಿ','Tithi')],['weekday',L('ವಾರ','Weekday')]].map(([k,n])=>`<span class="pill ${x.match[k]?'f':'e'}">${x.match[k]?'✓':'✗'} ${n}</span>`).join('')}${x.asta&&x.asta.guru?`<span class="pill e">${L('ಗುರು ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Guru asta (edge) – check the book')}</span>`:''}${x.asta&&x.asta.shukra?`<span class="pill e">${L('ಶುಕ್ರ ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Shukra asta (edge) – check the book')}</span>`:''}</div>`).join('')+`<div class="note">${j.disclaimer}</div>`:`<div class="card">${t('none')}${j.personalised?`<div class="mute" style="margin-top:6px">${L('ಎಲ್ಲ ಪರೀಕ್ಷೆಗಳು ಒಟ್ಟಿಗೆ ಹೊಂದುವ ದಿನ ಈ ಅವಧಿಯಲ್ಲಿ ಇಲ್ಲ. ದಿನಾಂಕದ ಅವಧಿಯನ್ನು ವಿಸ್ತರಿಸಿ.','No day in this range passes every check together. Try a longer date range.')}</div>`:''}</div>`);
     }catch(e){res.innerHTML=err(e)}
   };
 }

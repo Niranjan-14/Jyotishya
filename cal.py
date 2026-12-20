@@ -159,7 +159,8 @@ def _events():
     ev = {}
     for w in ref.WORKS:
         ev[w["key"]] = {"label": (w["en"], w["kn"]), "nak": set(w["nak"]), "masa": set(w["masa"] or range(12)),
-                        "tithi": set(w["tithi"]), "vara": set(w["vara"]) | set(w["vara_mid"])}
+                        "tithi": set(w["tithi"]), "vara": set(w["vara"]) | set(w["vara_mid"]),
+                        "lagna": set(w["lagna"]), "lagna_mid": set(w["lagna_mid"])}
     ev["vahana"] = {   # not tabulated in the book: classical indicative rules
         "label": ("Vehicle purchase (Vahana)", "ವಾಹನ ಖರೀದಿ"),
         "nak": {0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 21, 22, 26}, "masa": set(range(12)),
@@ -225,18 +226,44 @@ def _segments(c, key, endkey, valkey, d, tz_name):
     return out
 
 
-def personal_windows(c, d, tz_name, pnak, prasi, lang="en", allowed_nak=None, rahu=None):
-    """Time windows of the day when Tara Bala and Chandra Bala are both favourable for this person."""
+def _cut(spans, bads):
+    """Remove the bad (start, end) intervals from the (start, end, *extra) spans."""
+    for b0, b1 in bads:
+        nxt = []
+        for sp in spans:
+            s, e = sp[0], sp[1]
+            if b1 <= s or b0 >= e:
+                nxt.append(sp)
+                continue
+            if b0 > s:
+                nxt.append((s, b0) + tuple(sp[2:]))
+            if b1 < e:
+                nxt.append((b1, e) + tuple(sp[2:]))
+        spans = nxt
+    return spans
+
+
+BAD_YOGA = {1, 17, 19, 27}   # Vishkambha, Vyatipata, Parigha, Vaidhriti (book: avoid for all auspicious works)
+
+
+def personal_windows(c, d, tz_name, pnak, prasi, lang="en", allowed_nak=None, rahu=None,
+                     event=None, lat=None, lon=None, jlagna=None, cfg=None):
+    """Hours of the day when every check passes for this person: Tara Bala, Chandra Bala, allowed star, no bad yoga,
+    no Vishti karana, outside Rahu Kala / Yamaganda / Varjyam / eclipse and sutak, then lagna and house shuddhi."""
+    import shuddhi
     shukla = c["tithi"][0]["paksha"] == "Shukla"
     kn = lang == "kn"
+    tz = ZoneInfo(tz_name)
     ns = _segments(c, "nakshatra", "end_iso", "number", d, tz_name)
     rs = _segments(c, "moon_rasis", "end_iso", "rasi_no", d, tz_name)
-    wins = []
+    ys = _segments(c, "yoga", "end_iso", "number", d, tz_name)
+    ks = _segments(c, "karana", "end_iso", "name", d, tz_name)
+    ts = _segments(c, "tithi", "end_iso", "number", d, tz_name)
+    base = []
     for a0, a1, nno in ns:
         if allowed_nak is not None and (nno - 1) not in allowed_nak:
             continue
-        cnt = (nno - 1 - pnak) % 27 + 1
-        tara = (cnt - 1) % 9 + 1
+        tara = ((nno - 1 - pnak) % 27) % 9 + 1
         if tara not in TARA_OK:
             continue
         for b0, b1, rno in rs:
@@ -244,16 +271,41 @@ def personal_windows(c, d, tz_name, pnak, prasi, lang="en", allowed_nak=None, ra
             if house not in CHANDRA_OK and not (shukla and house in CHANDRA_SHUKLA):
                 continue
             s, e = max(a0, b0), min(a1, b1)
-            spans = [(s, e)]
-            if rahu:   # Rahu Kala is left out of every window
-                r0, r1 = datetime.fromisoformat(rahu["start_iso"]), datetime.fromisoformat(rahu["end_iso"])
-                spans = [(x, y) for x, y in ((s, min(e, r0)), (max(s, r1), e)) if y > x]
-            for s, e in spans:
-              if (e - s).total_seconds() >= 1800:
-                wins.append({"start": s.strftime("%H:%M"), "end": e.strftime("%H:%M"),
-                             "start_iso": s.isoformat(), "end_iso": e.isoformat(),
-                             "tara": (TARA_KN if kn else TARA_EN)[tara - 1], "tara_no": tara,
-                             "chandra_house": house, "moon_nakshatra": nno})
+            if e > s:
+                base.append((s, e, tara, house, nno))
+    ok_t = cfg["tithi"] if cfg else None
+    bads = [(t0, t1) for t0, t1, tn in ts if ok_t is not None and (tn == 30 or (tn - 1) % 15 + 1 not in ok_t)]
+    bads += [(y0, y1) for y0, y1, yn in ys if yn in BAD_YOGA] + [(k0, k1) for k0, k1, kn_ in ks if "Vishti" in kn_]
+    for key in ("rahu_kala", "yamaganda"):
+        if c.get(key):
+            bads.append((datetime.fromisoformat(c[key]["start_iso"]), datetime.fromisoformat(c[key]["end_iso"])))
+    for v in c.get("varjyam") or []:
+        bads.append((datetime.fromisoformat(v["start_iso"]), datetime.fromisoformat(v["end_iso"])))
+    for e0, e1 in shuddhi.eclipse_spans(d.year, lat, lon):
+        bads.append((e0.astimezone(tz), e1.astimezone(tz)))
+    if event == "namakarana":   # before mid-day (Drik Panchang)
+        sr, ss = ns[0][0] if ns else None, ns[-1][1] if ns else None
+        if sr and ss:
+            mid = sr + (ss - sr) / 2
+            bads.append((mid, ss + timedelta(hours=1)))
+    base = _cut(base, bads)
+    if lat is not None and event in PERSONAL:
+        allowed_l = set(cfg["lagna"]) | set(cfg.get("lagna_mid", ()))
+        bad_l = set()
+        if event == "griha_pravesha":   # entry lagna must not be the 8th from the owner's janma rasi / lagna
+            bad_l = {(prasi + 7) % 12} | ({(jlagna + 7) % 12} if jlagna is not None else set())
+        lw = shuddhi.lagna_windows(event, [(b[0], b[1]) for b in base], lat, lon, allowed_l, bad_l)
+    else:
+        lw = [(b[0], b[1], None) for b in base]
+    wins = []
+    for s, e, lag in lw:
+        mid = s + (e - s) / 2
+        src = next(b for b in base if b[0] <= mid <= b[1])
+        wins.append({"start": s.strftime("%H:%M"), "end": e.strftime("%H:%M"),
+                     "start_iso": s.isoformat(), "end_iso": e.isoformat(),
+                     "tara": (TARA_KN if kn else TARA_EN)[src[2] - 1], "tara_no": src[2],
+                     "chandra_house": src[3], "moon_nakshatra": src[4],
+                     "lagna": None if lag is None else N.pick(N.RASI_EN, N.RASI_KN, lag, lang)})
     return wins
 
 
@@ -278,8 +330,13 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
         score = sum([ok_masa, ok_nak, ok_tithi, ok_vara])
         ast = asta(d, tz_name)
         blocked = event in ASTA_BLOCK and (ast["guru"] == 2 or ast["shukra"] == 2)
-        if person is not None:   # personalised: month, tithi and weekday must all fit; the star is checked hour by hour
-            gate = ok_masa and ok_tithi and ok_vara and not blocked
+        if person is not None and event == "namakarana":   # Sankranti day is avoided for naming (Drik Panchang)
+            sk = sankranti_info(d, lat, lon, tz_name, system)
+            if sk and not sk[2]:
+                d += timedelta(days=1)
+                continue
+        if person is not None:   # personalised: month and weekday must fit; tithi and star are checked hour by hour
+            gate = ok_masa and ok_vara and not blocked      # tithi and star are checked hour by hour
         else:
             gate = score >= 3 and ok_masa and not blocked
         if gate:
@@ -290,7 +347,8 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
             card["rahu_kala"] = c["rahu_kala"]
             card["abhijit"] = c["abhijit_muhurta"]
             if person is not None:
-                w = personal_windows(c, d, tz_name, person[0], person[1], lang, cfg["nak"], c["rahu_kala"])
+                w = personal_windows(c, d, tz_name, person[0], person[1], lang, cfg["nak"], c["rahu_kala"], event, lat, lon,
+                                     person[2] if len(person) > 2 else None, cfg)
                 if not w:
                     d += timedelta(days=1)
                     continue
@@ -302,7 +360,7 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
                           "upanayana and house works. Lagna shuddhi, "
                           "personal tara/chandra bala and local custom must be confirmed "
                           "with a qualified purohit." if person is None else
-                          "Personalised: each date is kept only for the hours when Tara Bala (from the janma nakshatra) and "
-                          "Chandra Bala (from the janma rasi) are both favourable; Janma tara is held back. "
-                          "Lagna shuddhi and family custom must still be confirmed with a qualified purohit.",
+                          "Personalised: hours are kept only when Tara and Chandra Bala fit the janma star and rasi, the star is allowed, "
+                          "yoga and karana are clean, Rahu Kala, Yamaganda, Varjyam and eclipse/sutak are out, and lagna and house shuddhi hold. "
+                          "Rules follow the Ontikoppal book tables; other traditions differ.",
             "personalised": person is not None}

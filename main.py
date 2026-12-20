@@ -169,7 +169,8 @@ def get_reminders(city: Optional[str] = None, lat: Optional[float] = None, lon: 
 def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
                 lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,
                 lang: str = "en", system: str = "ontikoppal",
-                nak: Optional[int] = Query(None, ge=1, le=27), pada: Optional[int] = Query(None, ge=1, le=4)):
+                nak: Optional[int] = Query(None, ge=1, le=27), pada: Optional[int] = Query(None, ge=1, le=4),
+                jl: Optional[int] = Query(None, ge=1, le=12)):
     if event not in cal.EVENTS:
         raise HTTPException(400, f"event must be one of {list(cal.EVENTS)}")
     if end < start or (end - start).days > 180:
@@ -180,7 +181,7 @@ def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
         r = cal.rasi_of(nak - 1, pada)
         if r is None:
             raise HTTPException(400, "pada is needed for this nakshatra (it spans two rasis)")
-        person = (nak - 1, r)
+        person = (nak - 1, r, None if jl is None else jl - 1)
     return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang), _sys(system, start, end), person)
 
 
@@ -220,7 +221,7 @@ def post_birthstar(r: StarReq):
     lg = lang_of(r.lang)
     d11 = r.date + timedelta(days=10)   # birth day counted as day 1
     return {"nakshatra_no": n + 1, "nakshatra": N.pick(N.NAK_EN, N.NAK_KN, n, lg), "pada": pada,
-            "rasi_no": A.rasi_of(ml) + 1, "rasi": N.pick(N.RASI_EN, N.RASI_KN, A.rasi_of(ml), lg),
+            "rasi_no": A.rasi_of(ml) + 1, "lagna_no": A.rasi_of(A.ascendant(jd, la, lo)) + 1, "rasi": N.pick(N.RASI_EN, N.RASI_KN, A.rasi_of(ml), lg),
             "day11": d11.isoformat(), "day12": (d11 + timedelta(days=1)).isoformat(), "system": sy}
 
 
