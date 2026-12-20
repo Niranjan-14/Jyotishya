@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#6e1a26">
+<meta name="theme-color" content="#0a0c22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>Jyotish Panchanga</title>
 <style>
-:root{--bg:#fbf5e9;--card:#fffdf8;--surf:#fffaf0;--ink:#2e201b;--mute:#7b6a5d;--brand:#7a1f2b;--brand2:#a3342f;--accent:#d9921f;--ok:#2c7a4d;--bad:#b3362d;--line:#ecdfc6;--soft:#f6ebd4;--okbg:#e3f1e6;--badbg:#f8e4de;--hl:#fcefc9;--shadow:0 1px 2px rgba(90,50,20,.06),0 8px 22px rgba(90,50,20,.07);--serif:"KnSerif","Noto Serif Kannada","Noto Serif",Georgia,serif}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1210;--card:#271a17;--surf:#30211d;--ink:#f6ead7;--mute:#b9a591;--brand:#f0b66a;--brand2:#e08a4f;--accent:#e9a93b;--ok:#79d19c;--bad:#f09a8c;--line:#43302a;--soft:#33231f;--okbg:#1d3a2b;--badbg:#472622;--hl:#3b2f1a;--shadow:0 1px 2px rgba(0,0,0,.5)}}
+:root{--bg:#0a0c22;--card:rgba(22,26,66,.78);--surf:#161a40;--ink:#ece8ff;--mute:#9ea4d6;--brand:#f3c969;--brand2:#e8a94a;--accent:#f3c969;--ok:#7fe3b2;--bad:#ff9f90;--line:#2c3270;--soft:#1c2152;--okbg:rgba(90,210,160,.15);--badbg:rgba(255,130,110,.15);--hl:rgba(243,201,105,.16);--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 28px rgba(0,0,12,.45);--serif:"KnSerif","Noto Serif Kannada","Noto Serif",Georgia,serif}
 @font-face{font-family:"KnSerif";src:url(/fonts/serif-kn.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Kannada","Noto Sans",Roboto,sans-serif;font-size:16px;line-height:1.45;background:var(--bg);color:var(--ink);padding-bottom:78px}
@@ -163,6 +162,38 @@ details.ad>summary{font-weight:500;padding:6px 0}
 .dn summary{flex-wrap:wrap;gap:2px 8px}.dn summary>b{margin-left:auto}.dn summary>span{white-space:nowrap}.dn.l1 summary>b,.dn.l2 summary>b{font-size:12.5px}
 .sec{display:none}.sec.on{display:block}
 .loading{text-align:center;padding:30px;color:var(--mute)}
+
+/* ---- Dark cosmic theme ---- */
+html{background:#0a0c22;color-scheme:dark}
+body{background:radial-gradient(1.2px 1.2px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 78% 9%,#fff7 50%,transparent 51%),radial-gradient(1.4px 1.4px at 44% 33%,#ffe9b88a 50%,transparent 51%),radial-gradient(1px 1px at 90% 52%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 22% 71%,#fff6 50%,transparent 51%),radial-gradient(1.2px 1.2px at 63% 84%,#fff7 50%,transparent 51%),radial-gradient(ellipse at 15% -10%,#2a2f8a55,transparent 55%),radial-gradient(ellipse at 100% 30%,#5b2a8a40,transparent 50%),linear-gradient(180deg,#0a0c22,#10133a 55%,#0a0c22);background-attachment:fixed;color:var(--ink)}
+header{background:linear-gradient(120deg,#0d1030ee,#1b1f5aee 60%,#2b1d63ee);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #f3c96966;box-shadow:0 4px 22px rgba(0,0,20,.55)}
+header h1{color:#f3c969;text-shadow:0 0 14px #f3c96955}
+header select{background:rgba(243,201,105,.12);color:#f6ecd0;border:1px solid #f3c96933}header select option{color:#101436;background:#f6ecd0}
+.lang{background:linear-gradient(135deg,#f3c969,#e0a53c);color:#1a1440}
+.card{background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid #3a4092;border-radius:20px}
+.card h2{color:var(--brand);letter-spacing:.2px}
+.card h2::before{content:"\2726";font-size:.8em;margin-right:7px;color:#f3c96999}
+.hero{background:radial-gradient(circle at 88% 22%,rgba(243,201,105,.9) 0 2px,transparent 3px),radial-gradient(circle at 88% 22%,rgba(243,201,105,.22),transparent 38%),repeating-radial-gradient(circle at 88% 22%,rgba(243,201,105,.14) 0 1px,transparent 1px 15px),linear-gradient(135deg,#171b58 0%,#2a2380 55%,#4a2a86 100%);border:1px solid #f3c96955;color:#fff}
+.hero h2,.hero h2::before{color:#f3c969}.hero .chip{background:rgba(243,201,105,.12);border:1px solid rgba(243,201,105,.5);color:#ffe9b8}.hero .mute{color:#c9ccf0}
+.pill{color:#f3d890;background:var(--hl);border:1px solid #f3c96933}.pill.f{color:var(--ok);border-color:#7fe3b233}.pill.e{color:var(--bad);border-color:#ff9f9033}
+nav{background:rgba(12,14,42,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -6px 24px rgba(0,0,20,.6);border-top:1px solid #f3c96944}
+nav button.on{color:var(--brand);text-shadow:0 0 12px #f3c96977}
+nav button.on .i svg{filter:drop-shadow(0 0 5px #f3c96988)}
+.seg{background:#12163f;border:1px solid var(--line)}.seg button.on,.tabs button.on{background:linear-gradient(135deg,#f3c969,#e0a53c);color:#1a1440;border-color:transparent;box-shadow:0 0 14px #f3c96944}
+.btn{background:linear-gradient(120deg,#f3c969,#e0a53c);color:#1a1440;box-shadow:0 6px 18px rgba(243,201,105,.25)}
+select,input[type=date],input[type=time],input[type=number],input[type=text],.dnav button,.tabs button{background:var(--surf);border-color:var(--line);color:var(--ink)}
+.cell{background:var(--surf)}.cell.t{outline-color:#f3c969;box-shadow:0 0 12px #f3c96955}
+.tbl td,.tbl tr:nth-child(even) td{background:var(--soft)}
+.score{color:#f3c969;text-shadow:0 0 18px #f3c96966}
+.hi{color:#7fe3b2}.lo{color:#ff9f90}
+/* summary-first readings */
+.fold-sum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.fold-more[hidden]{display:none}
+.fold-btn{display:block;width:100%;margin-top:8px;padding:9px;border-radius:12px;border:1px dashed #f3c96977;background:transparent;color:var(--brand);font-weight:600}
+#cp-info .card[data-fold]:not(.open) .kv small.mute{display:none}
+#cp-info .card[data-fold] .kv.src small.mute{display:block!important}
+#cp-info .card[data-fold] .kv{cursor:pointer}
+@media print{:root{--bg:#fbf5e9;--card:#fffdf8;--surf:#fffaf0;--ink:#2e201b;--mute:#7b6a5d;--brand:#7a1f2b;--brand2:#a3342f;--accent:#d9921f;--ok:#2c7a4d;--bad:#b3362d;--line:#ecdfc6;--soft:#f6ebd4;--okbg:#e3f1e6;--badbg:#f8e4de;--hl:#fcefc9}.fold-more[hidden]{display:block!important}.fold-btn{display:none}#cp-info .card[data-fold]:not(.open) .kv small.mute{display:block}.card h2::before{content:none}}
 </style>
 </head>
 <body>
@@ -975,7 +1006,27 @@ function chartTabs(j){
   <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>
   <div class="cp" id="cp-goch" hidden>${gochView(j.gochara)}</div>`;
 }
+function foldCards(root){
+  const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  root.querySelectorAll('#cp-info .card').forEach(c=>{
+    if(c.dataset.fold)return;const items=[...c.querySelectorAll(':scope>.kv')];
+    if(items.length<=3||items.filter(k=>k.querySelector('small.mute')).length<items.length*.6)return;c.dataset.fold='1';
+    const good=items.filter(k=>k.querySelector('.pill.f')).length,care=items.filter(k=>k.querySelector('.pill.e')).length;
+    if(good||care){const d=document.createElement('div');d.className='fold-sum';
+      d.innerHTML=(good?`<span class="pill f">${L('ಶುಭ','Favourable')} ${good}</span>`:'')+(care?`<span class="pill e">${L('ಎಚ್ಚರ','Care')} ${care}</span>`:'');
+      c.insertBefore(d,items[0]);}
+    const more=document.createElement('div');more.className='fold-more';more.hidden=true;
+    items.slice(3).forEach(k=>more.appendChild(k));
+    const btn=document.createElement('button');btn.className='fold-btn';btn.type='button';
+    const lbl=()=>more.hidden?L(`ಎಲ್ಲವನ್ನೂ ನೋಡಿ (${items.length-3} ಇನ್ನೂ)`,`Show all (${items.length-3} more)`):L('ಕಡಿಮೆ ತೋರಿಸಿ','Show less');
+    btn.textContent=lbl();
+    btn.onclick=()=>{more.hidden=!more.hidden;c.classList.toggle('open',!more.hidden);btn.textContent=lbl()};
+    items[2].after(more);more.after(btn);
+    items.slice(0,3).forEach(k=>k.addEventListener('click',()=>{k.classList.toggle('src')}));
+  });
+}
 function wireChartTabs(root){
+  foldCards(root);
   root.querySelector('#ctabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     root.querySelectorAll('#ctabs button').forEach(x=>x.classList.toggle('on',x===b));
     root.querySelectorAll('.cp').forEach(x=>x.hidden=x.id!=='cp-'+b.dataset.p)};
