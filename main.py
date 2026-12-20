@@ -168,13 +168,20 @@ def get_reminders(city: Optional[str] = None, lat: Optional[float] = None, lon: 
 @app.get("/api/muhurta")
 def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
                 lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,
-                lang: str = "en", system: str = "ontikoppal"):
+                lang: str = "en", system: str = "ontikoppal",
+                nak: Optional[int] = Query(None, ge=1, le=27), pada: Optional[int] = Query(None, ge=1, le=4)):
     if event not in cal.EVENTS:
         raise HTTPException(400, f"event must be one of {list(cal.EVENTS)}")
     if end < start or (end - start).days > 180:
         raise HTTPException(400, "range must be 0-180 days")
     la, lo, tzn = place(city, lat, lon, tz)
-    return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang), _sys(system, start, end))
+    person = None
+    if nak is not None:
+        r = cal.rasi_of(nak - 1, pada)
+        if r is None:
+            raise HTTPException(400, "pada is needed for this nakshatra (it spans two rasis)")
+        person = (nak - 1, r)
+    return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang), _sys(system, start, end), person)
 
 
 class Birth(BaseModel):

@@ -191,8 +191,77 @@ def asta(day: date, tz_name: str):
     return out
 
 
-def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
+# ---- personal (janma nakshatra / rasi) checks: Tara Bala and Chandra Bala ----
+PERSONAL = {"namakarana", "griha_pravesha"}
+TARA_EN = ["Janma", "Sampat", "Vipat", "Kshema", "Pratyari", "Sadhaka", "Vadha", "Maitra", "Parama Mitra"]
+TARA_KN = ["ಜನ್ಮ", "ಸಂಪತ್", "ವಿಪತ್", "ಕ್ಷೇಮ", "ಪ್ರತ್ಯರಿ", "ಸಾಧಕ", "ವಧ", "ಮೈತ್ರ", "ಪರಮಮಿತ್ರ"]
+TARA_OK = {2, 4, 6, 8, 9}                 # Sampat, Kshema, Sadhaka, Maitra, Parama Mitra (Janma 1 is held back)
+CHANDRA_OK = {1, 3, 6, 7, 10, 11}          # houses from the janma rasi
+CHANDRA_SHUKLA = {2, 5, 9}                 # accepted only in the bright fortnight
+
+
+def rasi_of(nak: int, pada: int | None):
+    """0-based rasi of a janma nakshatra (0-based) and pada 1..4; None if the star spans two rasis and pada is unknown."""
+    a, b = (nak * 4) // 9, (nak * 4 + 3) // 9
+    if pada:
+        return (nak * 4 + pada - 1) // 9
+    return a if a == b else None
+
+
+def _segments(c, key, endkey, valkey, d, tz_name):
+    tz = ZoneInfo(tz_name)
+    sh, sm = map(int, c["sunrise"].split(":"))
+    t0 = datetime(d.year, d.month, d.day, sh, sm, tzinfo=tz)
+    eh, em = map(int, c["sunset"].split(":"))   # ceremonies are held by day: sunrise to sunset
+    t1 = datetime(d.year, d.month, d.day, eh, em, tzinfo=tz)
+    out, cur = [], t0
+    for e in c[key]:
+        end = min(datetime.fromisoformat(e["end_iso"]), t1)
+        if end > cur:
+            out.append((cur, end, e[valkey]))
+            cur = end
+        if cur >= t1:
+            break
+    return out
+
+
+def personal_windows(c, d, tz_name, pnak, prasi, lang="en", allowed_nak=None, rahu=None):
+    """Time windows of the day when Tara Bala and Chandra Bala are both favourable for this person."""
+    shukla = c["tithi"][0]["paksha"] == "Shukla"
+    kn = lang == "kn"
+    ns = _segments(c, "nakshatra", "end_iso", "number", d, tz_name)
+    rs = _segments(c, "moon_rasis", "end_iso", "rasi_no", d, tz_name)
+    wins = []
+    for a0, a1, nno in ns:
+        if allowed_nak is not None and (nno - 1) not in allowed_nak:
+            continue
+        cnt = (nno - 1 - pnak) % 27 + 1
+        tara = (cnt - 1) % 9 + 1
+        if tara not in TARA_OK:
+            continue
+        for b0, b1, rno in rs:
+            house = (rno - 1 - prasi) % 12 + 1
+            if house not in CHANDRA_OK and not (shukla and house in CHANDRA_SHUKLA):
+                continue
+            s, e = max(a0, b0), min(a1, b1)
+            spans = [(s, e)]
+            if rahu:   # Rahu Kala is left out of every window
+                r0, r1 = datetime.fromisoformat(rahu["start_iso"]), datetime.fromisoformat(rahu["end_iso"])
+                spans = [(x, y) for x, y in ((s, min(e, r0)), (max(s, r1), e)) if y > x]
+            for s, e in spans:
+              if (e - s).total_seconds() >= 1800:
+                wins.append({"start": s.strftime("%H:%M"), "end": e.strftime("%H:%M"),
+                             "start_iso": s.isoformat(), "end_iso": e.isoformat(),
+                             "tara": (TARA_KN if kn else TARA_EN)[tara - 1], "tara_no": tara,
+                             "chandra_house": house, "moon_nakshatra": nno})
+    return wins
+
+
+def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en", system="ontikoppal", person=None):
+    """person = (janma nakshatra 0..26, janma rasi 0..11) personalises namakarana / griha pravesha."""
     cfg = EVENTS[event]
+    if person is not None and event not in PERSONAL:
+        person = None
     results = []
     d = start
     while d <= end:
@@ -209,17 +278,31 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
         score = sum([ok_masa, ok_nak, ok_tithi, ok_vara])
         ast = asta(d, tz_name)
         blocked = event in ASTA_BLOCK and (ast["guru"] == 2 or ast["shukra"] == 2)
-        if score >= 3 and ok_masa and not blocked:
+        if person is not None:   # personalised: month, tithi and weekday must all fit; the star is checked hour by hour
+            gate = ok_masa and ok_tithi and ok_vara and not blocked
+        else:
+            gate = score >= 3 and ok_masa and not blocked
+        if gate:
             card = day_card(d, lat, lon, tz_name, lang)
             card["asta"] = ast
             card["match"] = {"month": ok_masa, "nakshatra": ok_nak, "tithi": ok_tithi, "weekday": ok_vara,
                              "score": score, "of": 4}
             card["rahu_kala"] = c["rahu_kala"]
             card["abhijit"] = c["abhijit_muhurta"]
+            if person is not None:
+                w = personal_windows(c, d, tz_name, person[0], person[1], lang, cfg["nak"], c["rahu_kala"])
+                if not w:
+                    d += timedelta(days=1)
+                    continue
+                card["personal"] = {"windows": w}
             results.append(card)
         d += timedelta(days=1)
     return {"event": cfg["label"][1 if lang == "kn" else 0], "days": results,
             "disclaimer": "Indicative only: checks month, nakshatra, tithi and weekday, and skips Guru/Shukra asta for marriage, "
                           "upanayana and house works. Lagna shuddhi, "
                           "personal tara/chandra bala and local custom must be confirmed "
-                          "with a qualified purohit."}
+                          "with a qualified purohit." if person is None else
+                          "Personalised: each date is kept only for the hours when Tara Bala (from the janma nakshatra) and "
+                          "Chandra Bala (from the janma rasi) are both favourable; Janma tara is held back. "
+                          "Lagna shuddhi and family custom must still be confirmed with a qualified purohit.",
+            "personalised": person is not None}

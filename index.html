@@ -966,14 +966,25 @@ async function muhBody(el){
   const a=new Date(),b=new Date();b.setDate(b.getDate()+90);
   el.innerHTML=`<div class="card"><label>${t('event')}</label><select id="ev">${MUH_EVENTS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>
    <div class="two"><div><label>${t('from')}</label><input type="date" id="f" value="${iso(a)}"></div><div><label>${t('to')}</label><input type="date" id="to" value="${iso(b)}"></div></div>
+   <div id="pers" style="display:none"><div class="note" style="margin:8px 0 4px">${L('ವ್ಯಕ್ತಿಗತ ತಾರಾಬಲ ಮತ್ತು ಚಂದ್ರಬಲ: ಜನ್ಮ ನಕ್ಷತ್ರ ಕೊಟ್ಟರೆ ಆ ವ್ಯಕ್ತಿಗೆ ಶುಭವಾದ ದಿನ ಮತ್ತು ಸಮಯ ಮಾತ್ರ ತೋರಿಸಲಾಗುವುದು.','Personal Tara Bala and Chandra Bala: give the janma nakshatra and only the days and hours favourable for that person are shown.')}</div>
+   <label id="plab"></label><input id="pn" placeholder="${L('ಹೆಸರು (ಐಚ್ಛಿಕ)','Name (optional)')}">
+   <div class="two"><div><label>${L('ಜನ್ಮ ನಕ್ಷತ್ರ','Janma nakshatra')}</label><select id="pk"><option value="0">–</option>${(lang==='kn'?NAKS_KN:NAKS_EN).map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('')}</select></div>
+   <div><label>${L('ಪಾದ','Pada')}</label><select id="pp"><option value="0">–</option>${[1,2,3,4].map(n=>`<option value="${n}">${n}</option>`).join('')}</select></div></div></div>
    <button class="btn" id="mg">${t('find')}</button></div><div id="mres"></div>`;
+  const PERS=['namakarana','griha_pravesha'];
+  const upers=()=>{const e=$('#ev').value,on=PERS.includes(e);$('#pers').style.display=on?'':'none';
+    $('#plab').textContent=e==='namakarana'?L('ಶಿಶುವಿನ ವಿವರ','Child'):L('ಗೃಹಸ್ಥರ (ಮನೆಯ ಯಜಮಾನರ) ವಿವರ','Householder');
+    if(on&&e==='griha_pravesha'&&!+$('#pk').value){try{const m=+localStorage.getItem('mystar')||0;if(m)$('#pk').value=m}catch(x){}}};
+  $('#ev').onchange=upers;upers();
   $('#mg').onclick=async()=>{
     const res=$('#mres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
     try{
-      const j=await get('/api/muhurta',{event:$('#ev').value,start:$('#f').value,end:$('#to').value,city,lang,system:sysm});
-      res.innerHTML=j.days.length?j.days.map(x=>`<div class="card"><b>${x.date} · ${x.weekday}</b><div>${x.tithi} (${x.paksha}) · ${x.nakshatra} · ${x.masa}</div>
+      const q={event:$('#ev').value,start:$('#f').value,end:$('#to').value,city,lang,system:sysm};
+      const pk=PERS.includes(q.event)?+$('#pk').value:0;if(pk){q.nak=pk;if(+$('#pp').value)q.pada=+$('#pp').value}
+      const j=await get('/api/muhurta',q);const pname=$('#pn').value.trim();
+      res.innerHTML=(j.personalised?`<div class="note">${L('ವ್ಯಕ್ತಿಗತ ಫಲಿತಾಂಶ','Personalised result')}${pname?`: ${pname}`:''} · ${NAKS[lang==='kn'?'kn':'en'][pk-1]}</div>`:'')+(j.days.length?j.days.map(x=>`<div class="card"><b>${x.date} · ${x.weekday}</b><div>${x.tithi} (${x.paksha}) · ${x.nakshatra} · ${x.masa}</div>
         <div class="mute">${t('rahu')} ${x.rahu_kala.start}–${x.rahu_kala.end}${x.abhijit?` · ${t('abhijit')} ${x.abhijit.start}–${x.abhijit.end}`:''}</div>
-        <span class="pill ${x.match.score===4?'f':''}">${x.match.score}/4</span>${[['month',L('ಮಾಸ','Month')],['nakshatra',L('ನಕ್ಷತ್ರ','Star')],['tithi',L('ತಿಥಿ','Tithi')],['weekday',L('ವಾರ','Weekday')]].map(([k,n])=>`<span class="pill ${x.match[k]?'f':'e'}">${x.match[k]?'✓':'✗'} ${n}</span>`).join('')}${x.asta&&x.asta.guru?`<span class="pill e">${L('ಗುರು ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Guru asta (edge) – check the book')}</span>`:''}${x.asta&&x.asta.shukra?`<span class="pill e">${L('ಶುಕ್ರ ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Shukra asta (edge) – check the book')}</span>`:''}</div>`).join('')+`<div class="note">${j.disclaimer}</div>`:`<div class="card">${t('none')}</div>`;
+        ${x.personal?`<div style="margin:6px 0 2px"><b>${L('ಶುಭ ಸಮಯ','Favourable hours')}${pname?` · ${pname}`:''}</b></div>${x.personal.windows.map(w=>`<div class="kv"><span>${w.start}–${w.end}</span><b><span class="pill f">${L('ತಾರಾ','Tara')} ${w.tara}</span> <span class="pill f">${L('ಚಂದ್ರ','Chandra')} ${w.chandra_house}</span></b></div>`).join('')}`:''}<span class="pill ${x.match.score===4?'f':''}">${x.match.score}/4</span>${[['month',L('ಮಾಸ','Month')],['nakshatra',L('ನಕ್ಷತ್ರ','Star')],['tithi',L('ತಿಥಿ','Tithi')],['weekday',L('ವಾರ','Weekday')]].map(([k,n])=>`<span class="pill ${x.match[k]?'f':'e'}">${x.match[k]?'✓':'✗'} ${n}</span>`).join('')}${x.asta&&x.asta.guru?`<span class="pill e">${L('ಗುರು ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Guru asta (edge) – check the book')}</span>`:''}${x.asta&&x.asta.shukra?`<span class="pill e">${L('ಶುಕ್ರ ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Shukra asta (edge) – check the book')}</span>`:''}</div>`).join('')+`<div class="note">${j.disclaimer}</div>`:`<div class="card">${t('none')}</div>`);
     }catch(e){res.innerHTML=err(e)}
   };
 }
