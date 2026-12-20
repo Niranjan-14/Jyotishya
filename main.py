@@ -16,7 +16,7 @@ import yogas
 import bhavesha
 import grahabhava
 import phalayoga
-import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala
+import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva
 import rajayoga
 import reminders
 import sankalpa
@@ -265,6 +265,8 @@ def post_chart(r: ChartReq):
     c["grahabhava"] = grahabhava.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["conjunctions"] = conjunct.compute(lons, lag, lang_of(r.lang)) + trigraha.compute(lons, lag, lang_of(r.lang)) + chaturgraha.compute(lons, lag, lang_of(r.lang))
     c["gochara"] = ref.transits(A.rasi_of(lons["Moon"]), lag, datetime.now(dt.tzinfo), sy, lang_of(r.lang))
+    c["yogas"] += bjyoga.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
+    c["karmajiva"] = karmajiva.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["av_phala"] = {"natal": avphala.natal(lons, lag, c["ashtakavarga"]["bav"], c["shadbala"]["rows"], lang_of(r.lang)),
                      "transit": avphala.transit(c["ashtakavarga"]["bav"], lag, c["gochara"]["rows"], lang_of(r.lang))}
     c["lucky"] = ref.rasi_lucky(A.rasi_of(lons["Moon"]), lang_of(r.lang))
