@@ -856,11 +856,11 @@ function avPhalaCard(j){
     <div>${p.text}</div>${p.notes.map(n=>`<div class="mute">${n}</div>`).join('')}<small class="mute">[${p.source}]</small></details>`).join('');
   const t=a.transit;
   const tr=`<div style="margin:6px 0"><b style="color:${col[t.level]}">${t.total} / ${t.max}</b> — ${t.text}</div>
-    <div class="mute" style="font-size:13px">${t.parts.map(x=>`${x.planet} ${x.rasi}: ${x.dots}`).join(' · ')}</div><small class="mute">[${t.source}]</small>`;
+    <div class="mute" style="font-size:13px">${t.parts.map(x=>`${x.planet} ${x.rasi}: <b style="color:${col[x.level]}">${x.dots}</b>`).join(' · ')}</div><small class="mute">[${t.source}]</small>`;
   return `<div class="card"><h2>${L('ಅಷ್ಟಕವರ್ಗ ಫಲ (ಜಾತಕ ಪಾರಿಜಾತ)','Reading the Ashtakavarga (Jataka Parijata)')}</h2>
    <div style="margin-top:4px"><b>${L('ಜನ್ಮ ಜಾತಕದ ಗ್ರಹ ಬಲ','Planets in your birth chart')}</b></div>${nat}
    <div style="margin-top:10px"><b>${L('ಈಗಿನ ಗೋಚಾರ: ಆರು ಗ್ರಹಗಳ ಬಿಂದುಗಳ ಮೊತ್ತ','Transit now: dots of the six planets added')}</b></div>${tr}
-   <div class="note" style="margin-top:8px">${L('ಪ್ರತಿ ಗ್ರಹ ತನ್ನ ಜನ್ಮ ರಾಶಿಯ ಬಿಂದುಗಳ ಫಲ ಕೊಡುತ್ತದೆ; +ಸಂಖ್ಯೆ ಎಂದರೆ ಶುಭ ಬಿಂದುಗಳು ಹೆಚ್ಚು. ಗೋಚಾರದ ಮೊತ್ತ ಇಂದಿನ ದಿನದ್ದು; ಗ್ರಂಥದ ಉದಾಹರಣೆಯಂತೆ 24 ಸಾಮಾನ್ಯ ಮಟ್ಟ. ಇವು ಪ್ರವೃತ್ತಿಗಳು.','Each planet gives the result of the dots in the sign it stands in; a plus figure means more benefic dots. The transit total is for today. In the book, 24 is a normal level. These are tendencies.')}</div></div>`;
+   <div class="note" style="margin-top:8px">${L('ಪ್ರತಿ ಗ್ರಹ ತನ್ನ ಜನ್ಮ ರಾಶಿಯ ಬಿಂದುಗಳ ಫಲ ಕೊಡುತ್ತದೆ; +ಸಂಖ್ಯೆ ಎಂದರೆ ಶುಭ ಬಿಂದುಗಳು ಹೆಚ್ಚು. ಗೋಚಾರದಲ್ಲಿ ಗ್ರಹ ಇರುವ ರಾಶಿಯಲ್ಲಿ 4ಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಿಂದು ಶುಭ, 4 ಮಿಶ್ರ, ಅದಕ್ಕಿಂತ ಕಡಿಮೆ ಅಶುಭ. ಗೋಚಾರದ ಮೊತ್ತ ಇಂದಿನ ದಿನದ್ದು; ಗ್ರಂಥದ ಉದಾಹರಣೆಯಂತೆ 24 ಸಾಮಾನ್ಯ ಮಟ್ಟ. ಇವು ಪ್ರವೃತ್ತಿಗಳು.','Each planet gives the result of the dots in the sign it stands in; a plus figure means more benefic dots. For a transiting planet, more than 4 dots in its sign is good, 4 is mixed, fewer is weak. The transit total is for today. In the book, 24 is a normal level. These are tendencies.')}</div></div>`;
 }
 function avView(av){
   const R=lang==='kn'?RASI_SHORT_KN:RASI_SHORT_EN,P=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];

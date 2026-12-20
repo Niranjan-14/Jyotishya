@@ -14,7 +14,7 @@ from dashaphala import LORD, KN as PKN, _dignity
 
 PL = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
 SIX = ["Sun", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
-SRC = ("ಜಾತಕ ಪಾರಿಜಾತ ಅಧ್ಯಾಯ X", "Jataka Parijata Adh. X")
+SRC = ("ಜಾತಕ ಪಾರಿಜಾತ ಅಧ್ಯಾಯ X; ಬೃಹಜ್ಜಾತಕ ಅಧ್ಯಾಯ IX (ಪು. 197–204)", "Jataka Parijata Adh. X; Brihat Jataka ch. IX (pp.197-204)")
 
 
 def natal(lons, lagna, bav, rows, lang="en"):
@@ -71,7 +71,8 @@ def transit(bav, lagna, goch_rows, lang="en"):
         s = (lagna + r["from_lagna"] - 1) % 12
         d = bav[p][s]
         tot += d
-        parts.append({"planet": PKN[p] if kn else p, "dots": d, "rasi": r["rasi"]})
+        lv = "good" if d > 4 else ("mixed" if d == 4 else "low")
+        parts.append({"planet": PKN[p] if kn else p, "dots": d, "rasi": r["rasi"], "level": lv, "net": 2 * d - 8})
     if tot >= 24:
         lvl = "good"
         t = ("24 ಅಥವಾ ಹೆಚ್ಚು ಬಿಂದುಗಳು: ಸಾಮಾನ್ಯ, ಚಿಂತೆ ಇಲ್ಲದ ಕಾಲ", "24 or more dots: a normal, worry-free time")
