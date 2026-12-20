@@ -894,8 +894,8 @@ function yogaCard(j){
   if(!j.yogas)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const cls={dhana:'f',raja:'f',care:'e'};
   const body=j.yogas.length?j.yogas.map(y=>`<div class="kv" style="display:block"><b><span class="pill ${cls[y.kind]||''}">${y.title}</span></b><div>${y.text}</div><small class="mute">[${y.source}]</small></div>`).join(''):
-    `<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ರಾಜಯೋಗ, ಧನಯೋಗ ಅಥವಾ ದರಿದ್ರಯೋಗ ಅಧ್ಯಾಯಗಳ ಸ್ಪಷ್ಟ ಯೋಗಗಳು ಕಂಡುಬರಲಿಲ್ಲ.','No clear yoga from the Rajayoga, Dhana yoga or Daridra yoga chapters is present in this chart.')}</div>`;
-  return `<div class="card"><h2>${L('ಯೋಗಗಳು (ಬೃಹತ್ ಪರಾಶರ ಹೋರಾಶಾಸ್ತ್ರ)','Yogas (Brihat Parashara Hora Shastra)')}</h2>${body}<div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು, ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಶ್ಲೋಕದ ಅರ್ಥ ಸ್ಪಷ್ಟವಿಲ್ಲದ ಯೋಗಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ.','These are tendencies from the book\'s rules, not predictions of events. Yogas whose verse text is unclear are left out.')}</div></div>`;
+    `<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಗ್ರಂಥಗಳ ಸ್ಪಷ್ಟ ಯೋಗಗಳು ಕಂಡುಬರಲಿಲ್ಲ.','No clear yoga from the two books is present in this chart.')}</div>`;
+  return `<div class="card"><h2>${L('ಯೋಗಗಳು (ಬೃಹತ್ ಪರಾಶರ ಹೋರಾಶಾಸ್ತ್ರ ಮತ್ತು ಫಲದೀಪಿಕಾ)','Yogas (Brihat Parashara and Phaladeepika)')}</h2>${body}<div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು, ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಶ್ಲೋಕದ ಅರ್ಥ ಸ್ಪಷ್ಟವಿಲ್ಲದ ಯೋಗಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ.','These are tendencies from the book\'s rules, not predictions of events. Yogas whose verse text is unclear are left out.')}</div></div>`;
 }
 function chartTabs(j){
   DPH=j.dasha_phala||null;
