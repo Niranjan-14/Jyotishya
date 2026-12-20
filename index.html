@@ -968,6 +968,10 @@ async function muhBody(el){
    <div class="two"><div><label>${t('from')}</label><input type="date" id="f" value="${iso(a)}"></div><div><label>${t('to')}</label><input type="date" id="to" value="${iso(b)}"></div></div>
    <div id="pers" style="display:none"><div class="note" style="margin:8px 0 4px">${L('ವ್ಯಕ್ತಿಗತ ತಾರಾಬಲ ಮತ್ತು ಚಂದ್ರಬಲ: ಜನ್ಮ ನಕ್ಷತ್ರ ಕೊಟ್ಟರೆ ಆ ವ್ಯಕ್ತಿಗೆ ಶುಭವಾದ ದಿನ ಮತ್ತು ಸಮಯ ಮಾತ್ರ ತೋರಿಸಲಾಗುವುದು.','Personal Tara Bala and Chandra Bala: give the janma nakshatra and only the days and hours favourable for that person are shown.')}</div>
    <label id="plab"></label><input id="pn" placeholder="${L('ಹೆಸರು (ಐಚ್ಛಿಕ)','Name (optional)')}">
+   <label>${L('ಹುಟ್ಟಿದ ದಿನಾಂಕ ಮತ್ತು ಸಮಯ (ನಕ್ಷತ್ರ ತಿಳಿದಿಲ್ಲದಿದ್ದರೆ)','Date and time of birth (if the star is not known)')}</label>
+   <div class="two"><div><input type="date" id="pd"></div><div><input type="time" id="pt"></div></div>${placeField('mp')}
+   <button class="btn" id="pfind" type="button" style="margin-top:6px">${L('ಜನ್ಮ ನಕ್ಷತ್ರ ಕಂಡುಹಿಡಿ','Find birth star')}</button><div id="pinfo"></div>
+   <div class="mute" style="margin-top:6px">${L('ಅಥವಾ ನಕ್ಷತ್ರ ತಿಳಿದಿದ್ದರೆ ನೇರವಾಗಿ ಆರಿಸಿ:','Or pick the star directly if you know it:')}</div>
    <div class="two"><div><label>${L('ಜನ್ಮ ನಕ್ಷತ್ರ','Janma nakshatra')}</label><select id="pk"><option value="0">–</option>${(lang==='kn'?NAKS_KN:NAKS_EN).map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('')}</select></div>
    <div><label>${L('ಪಾದ','Pada')}</label><select id="pp"><option value="0">–</option>${[1,2,3,4].map(n=>`<option value="${n}">${n}</option>`).join('')}</select></div></div></div>
    <button class="btn" id="mg">${t('find')}</button></div><div id="mres"></div>`;
@@ -975,9 +979,22 @@ async function muhBody(el){
   const upers=()=>{const e=$('#ev').value,on=PERS.includes(e);$('#pers').style.display=on?'':'none';
     $('#plab').textContent=e==='namakarana'?L('ಶಿಶುವಿನ ವಿವರ','Child'):L('ಗೃಹಸ್ಥರ (ಮನೆಯ ಯಜಮಾನರ) ವಿವರ','Householder');
     if(on&&e==='griha_pravesha'&&!+$('#pk').value){try{const m=+localStorage.getItem('mystar')||0;if(m)$('#pk').value=m}catch(x){}}};
-  $('#ev').onchange=upers;upers();
+  $('#ev').onchange=upers;upers();wirePlace('mp');
+  const bstar=async()=>{
+    const out=$('#pinfo');if(!$('#pd').value||!$('#pt').value){out.innerHTML=`<div class="note">${L('ದಿನಾಂಕ ಮತ್ತು ಸಮಯ ಕೊಡಿ.','Enter the date and time of birth.')}</div>`;return false}
+    try{
+      const j=await post('/api/birthstar',{date:$('#pd').value,time:$('#pt').value,...readPlace('mp'),lang,system:sysm});
+      $('#pk').value=j.nakshatra_no;$('#pp').value=j.pada;
+      const nm=$('#pn').value.trim(),ns=$('#ev').value==='namakarana';
+      out.innerHTML=`<div class="card"><b>${nm?nm+' · ':''}${j.nakshatra} ${L('ಪಾದ','pada')} ${j.pada} · ${j.rasi} ${L('ರಾಶಿ','rasi')}</b>${ns?`<div class="mute">${L('ಸಾಂಪ್ರದಾಯಿಕ ನಾಮಕರಣ (ಹುಟ್ಟಿದ ದಿನ ಸೇರಿ ೧೧/೧೨ನೇ ದಿನ)','Traditional naming day (11th/12th day, birth day = day 1)')}: ${j.day11} / ${j.day12}</div>`:''}</div>`;
+      if(ns){const t0=new Date(j.day11+'T00:00:00'),n0=new Date();n0.setHours(0,0,0,0);$('#f').value=iso(t0>n0?t0:n0)}
+      return true;
+    }catch(e){out.innerHTML=err(e);return false}
+  };
+  $('#pfind').onclick=bstar;
   $('#mg').onclick=async()=>{
     const res=$('#mres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
+    if(PERS.includes($('#ev').value)&&$('#pd').value&&$('#pt').value&&!+$('#pk').value){if(!await bstar()){res.innerHTML='';return}}
     try{
       const q={event:$('#ev').value,start:$('#f').value,end:$('#to').value,city,lang,system:sysm};
       const pk=PERS.includes(q.event)?+$('#pk').value:0;if(pk){q.nak=pk;if(+$('#pp').value)q.pada=+$('#pp').value}

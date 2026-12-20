@@ -204,6 +204,26 @@ def birth_dt(b: Birth):
     return dt, la, lo
 
 
+class StarReq(Birth):
+    lang: str = "en"
+    system: str = "ontikoppal"
+
+
+@app.post("/api/birthstar")
+def post_birthstar(r: StarReq):
+    """Janma nakshatra, pada and rasi from date, time and place of birth (same Moon as the birth chart)."""
+    dt, la, lo = birth_dt(r)
+    sy = _sys(r.system, r.date)
+    jd = A.to_jd(dt)
+    ml = ssmodel.moon_lon(jd) if sy == "ontikoppal" else A.moon_lon(jd)
+    n, pada = A.nakshatra_of(ml)
+    lg = lang_of(r.lang)
+    d11 = r.date + timedelta(days=10)   # birth day counted as day 1
+    return {"nakshatra_no": n + 1, "nakshatra": N.pick(N.NAK_EN, N.NAK_KN, n, lg), "pada": pada,
+            "rasi_no": A.rasi_of(ml) + 1, "rasi": N.pick(N.RASI_EN, N.RASI_KN, A.rasi_of(ml), lg),
+            "day11": d11.isoformat(), "day12": (d11 + timedelta(days=1)).isoformat(), "system": sy}
+
+
 class ChartReq(Birth):
     lang: str = "en"
     system: str = "ontikoppal"
