@@ -56,40 +56,47 @@ def sky(dt, lat, lon):
 
 
 def lagna_ok(event, lag, pos, allowed, bad_lagnas):
-    """True if the rising sign and the houses from it pass the shuddhi rules for the event."""
+    """None if the rising sign / houses fail the core shuddhi rules, else (grade, score): grade 'A' = every check passes,
+    'B' = core rules pass but a milder maha-dosha (kartari, Moon with a graha, kujashtama) is present;
+    score = benefics (Jupiter, Venus, Mercury, Moon) in kendra / trikona."""
     if lag not in allowed or lag in bad_lagnas:
-        return False
+        return None
     house = {p: (r - lag) % 12 + 1 for p, r in pos.items()}
     occ = lambda h: [p for p, x in house.items() if x == h]
-    if event == "namakarana":                       # ashtama shuddhi + lagna free of malefics and their aspect
-        if occ(8):
-            return False
-        if any(p in MALEFIC for p in occ(1)):
-            return False
-        if any(p in MALEFIC for p in occ(7)):
-            return False
-        if house["Mars"] in (4, 8) or house["Saturn"] in (3, 10):
-            return False
-    elif event == "griha_pravesha":                 # dvadasha shuddhi + 8th house free of malefics
-        if occ(12) or any(p in MALEFIC for p in occ(8)):
-            return False
-    return True
+    mal = lambda h: any(p in MALEFIC for p in occ(h))
+    # maha-doshas with a plain definition (ekavimsati maha-dosha list)
+    if mal(1) or mal(7):                                  # udayasta shuddhi: no malefic in lagna or 7th
+        return None
+    if house["Moon"] in (6, 8, 12):                       # shashtashta-riphagata Chandra
+        return None
+    minor = (mal(12) and mal(2)                           # kartari: malefics on both sides of the lagna
+             or any(p != "Moon" and pos[p] == pos["Moon"] for p in pos)   # sagraha Chandra: Moon with another graha
+             or house["Mars"] == 8)                       # kujashtama
+    if event == "namakarana":                             # ashtama shuddhi + malefic aspect on lagna
+        if occ(8) or house["Mars"] == 4 or house["Saturn"] in (3, 10):
+            return None
+    elif event == "griha_pravesha":                       # dvadasha shuddhi + 8th free of malefics
+        if occ(12) or mal(8):
+            return None
+    return ("B" if minor else "A"), sum(1 for p in ("Jupiter", "Venus", "Mercury", "Moon") if house[p] in (1, 4, 5, 7, 9, 10))
 
 
 def lagna_windows(event, spans, lat, lon, allowed, bad_lagnas, step=5, min_min=15):
-    """Cut each (start, end) span down to the minutes when lagna and house shuddhi hold."""
+    """Cut each (start, end) span down to the minutes when lagna and house shuddhi hold; returns (start, end, lagna, score)."""
     out = []
     for s, e in spans:
         t, cur = s, None
         while t < e:
             pos, lag = sky(t, lat, lon)
-            ok = lagna_ok(event, lag, pos, allowed, bad_lagnas)
-            if ok and cur is None:
-                cur = [t, lag]
-            if not ok and cur is not None:
-                out.append((cur[0], t, cur[1]))
+            sc = lagna_ok(event, lag, pos, allowed, bad_lagnas)
+            if sc is not None and (cur is None or cur[1] != lag or cur[2][0] != sc[0]):
+                if cur is not None:
+                    out.append((cur[0], t, cur[1], cur[2]))
+                cur = [t, lag, sc]
+            elif sc is None and cur is not None:
+                out.append((cur[0], t, cur[1], cur[2]))
                 cur = None
             t += timedelta(minutes=step)
         if cur is not None:
-            out.append((cur[0], e, cur[1]))
-    return [(a, b, l) for a, b, l in out if (b - a).total_seconds() >= min_min * 60]
+            out.append((cur[0], e, cur[1], cur[2]))
+    return [w for w in out if (w[1] - w[0]).total_seconds() >= min_min * 60]

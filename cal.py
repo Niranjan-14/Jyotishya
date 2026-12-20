@@ -296,16 +296,17 @@ def personal_windows(c, d, tz_name, pnak, prasi, lang="en", allowed_nak=None, ra
             bad_l = {(prasi + 7) % 12} | ({(jlagna + 7) % 12} if jlagna is not None else set())
         lw = shuddhi.lagna_windows(event, [(b[0], b[1]) for b in base], lat, lon, allowed_l, bad_l)
     else:
-        lw = [(b[0], b[1], None) for b in base]
+        lw = [(b[0], b[1], None, ('A', 0)) for b in base]
     wins = []
-    for s, e, lag in lw:
+    for s, e, lag, score in lw:
         mid = s + (e - s) / 2
         src = next(b for b in base if b[0] <= mid <= b[1])
         wins.append({"start": s.strftime("%H:%M"), "end": e.strftime("%H:%M"),
                      "start_iso": s.isoformat(), "end_iso": e.isoformat(),
                      "tara": (TARA_KN if kn else TARA_EN)[src[2] - 1], "tara_no": src[2],
                      "chandra_house": src[3], "moon_nakshatra": src[4],
-                     "lagna": None if lag is None else N.pick(N.RASI_EN, N.RASI_KN, lag, lang)})
+                     "lagna": None if lag is None else N.pick(N.RASI_EN, N.RASI_KN, lag, lang), "grade": score[0], "score": score[1]})
+    wins.sort(key=lambda w: (w["grade"], -w["score"], w["start"]))
     return wins
 
 
@@ -340,7 +341,7 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
         else:
             gate = score >= 3 and ok_masa and not blocked
         if gate:
-            card = day_card(d, lat, lon, tz_name, lang)
+            card = day_card(d, lat, lon, tz_name, lang, system)
             card["asta"] = ast
             card["match"] = {"month": ok_masa, "nakshatra": ok_nak, "tithi": ok_tithi, "weekday": ok_vara,
                              "score": score, "of": 4}
@@ -352,7 +353,7 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
                 if not w:
                     d += timedelta(days=1)
                     continue
-                card["personal"] = {"windows": w}
+                card["personal"] = {"windows": w, "grade": min(x["grade"] for x in w)}
             results.append(card)
         d += timedelta(days=1)
     return {"event": cfg["label"][1 if lang == "kn" else 0], "days": results,
@@ -361,6 +362,6 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
                           "personal tara/chandra bala and local custom must be confirmed "
                           "with a qualified purohit." if person is None else
                           "Personalised: hours are kept only when Tara and Chandra Bala fit the janma star and rasi, the star is allowed, "
-                          "yoga and karana are clean, Rahu Kala, Yamaganda, Varjyam and eclipse/sutak are out, and lagna and house shuddhi hold. "
+                          "yoga and karana are clean, Rahu Kala, Yamaganda, Varjyam and eclipse/sutak are out, and lagna and house shuddhi hold (grade A also has no kartari, no Moon with a graha, no Mars in the 8th; grade B has one of these). Durmuhurta and Bhrigu-shatka are not checked. "
                           "Rules follow the Ontikoppal book tables; other traditions differ.",
             "personalised": person is not None}

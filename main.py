@@ -173,8 +173,8 @@ def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
                 jl: Optional[int] = Query(None, ge=1, le=12)):
     if event not in cal.EVENTS:
         raise HTTPException(400, f"event must be one of {list(cal.EVENTS)}")
-    if end < start or (end - start).days > 180:
-        raise HTTPException(400, "range must be 0-180 days")
+    if end < start or (end - start).days > (400 if nak is not None else 180):
+        raise HTTPException(400, "range must be 0-180 days (0-400 when a birth star is given)")
     la, lo, tzn = place(city, lat, lon, tz)
     person = None
     if nak is not None:
