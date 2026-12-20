@@ -522,6 +522,13 @@ function sumPts(key){
   const c=(v.care[0]&&v.care[0].t)||((v.areas.find(a=>a.tone==='-')||{}).t)||'';
   return{g,c};
 }
+function jpBlock(md,ad){
+  const P=SUMJ&&SUMJ.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const e=P&&P.jp&&P.jp[md]&&P.jp[md][ad];if(!e)return '';
+  return `<div style="margin:8px 0 2px"><b>${L('ಜಾತಕ ಪಾರಿಜಾತ — ಈ ದಶೆ-ಭುಕ್ತಿಗೆ ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಫಲ','Jataka Parijata: the book\'s general result for this dasha and bhukti')}</b></div>
+   ${e.good.length?`<div>${e.good.join(' · ')}</div>`:''}${e.care.length?`<div class="mute">⚑ ${e.care.join(' · ')}</div>`:''}
+   <small class="mute">[${e.source}] · ${L('ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಹೇಳಿಕೆ, ಜಾತಕದ ಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಅಲ್ಲ','a general statement, not adjusted to this chart')}</small>`;
+}
 function sumBlock(md,ad){
   const j=SUMJ,P=j.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b,nm=P.names;
   const v=ad?P.pairs[md][ad]:P.lords[md];
@@ -535,7 +542,7 @@ function sumBlock(md,ad){
     if(!rows.length)rows.push(`<div class="mute" style="font-size:13px">${L('ಈ ಗ್ರಹದ ಬಗ್ಗೆ ಗ್ರಂಥದಲ್ಲಿ ವಿಶೇಷ ಫಲ ಹೇಳಿಲ್ಲ','The book gives no specific result for this planet in this condition')}</div>`);
     return `<div style="margin-top:8px"><b>${title}</b></div>${rows.join('')}`};
   const body=ad?one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`)+one(ad,`${nm[ad]} ${L('ಭುಕ್ತಿ','antardasha')}`):one(md,`${nm[md]} ${L('ಮಹಾದಶೆ','mahadasha')}`);
-  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${body}`;
+  return `<div style="margin:6px 0"><span class="dchip ${v.rating}">${v.label}</span> <b>${verdict}</b></div>${body}${ad?jpBlock(md,ad):''}`;
 }
 function sumPick(kind,md,ad,a,b){
   const el=document.getElementById('sumsel');if(!el)return;
@@ -604,7 +611,7 @@ function dpRow(kind,md,ad,s,e,open){
   }else{
     const reasons=(v.note||'').split(' | ').filter(x=>x).map(x=>`<div class="kv"><b style="text-align:left;font-weight:500">${x}</b></div>`).join('');
     const full=(info.good.length||info.bad.length)?`<div style="margin:6px 0 2px"><b>${L('ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ಪ್ರಕಾರ ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುವ ಫಲ','Results that fit this chart (BPHS)')}</b> <small class="mute">[${info.refs.map(r=>(kn?'ಅ.':'ch.')+r).join(', ')}]</small></div>${info.good.length?`<div class="kv"><span class="pill f">＋</span><b style="text-align:left;font-weight:500">${info.good.join(', ')}</b></div>`:''}${info.bad.length?`<div class="kv"><span class="pill e">－</span><b style="text-align:left;font-weight:500">${info.bad.join(', ')}</b></div>`:''}${info.good.length&&info.bad.length?`<div class="note">${L('ಶುಭ ಮತ್ತು ಅಶುಭ ಎರಡೂ ಷರತ್ತುಗಳು ಹೊಂದುತ್ತವೆ; ಆದ್ದರಿಂದ ಮಿಶ್ರ ಫಲ.','Both favourable and unfavourable conditions hold, so the result is mixed.')}</div>`:''}`:`<div class="mute" style="font-size:13px;margin:6px 0">${L('ಈ ಜೋಡಿಗೆ ಗ್ರಂಥದ ಷರತ್ತುಗಳು ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುತ್ತಿಲ್ಲ; ಸಾಮಾನ್ಯ ಫಲ ಮಾತ್ರ ಕೆಳಗಿದೆ.','No condition of the book for this pair holds in this chart; only the general results are below.')}</div>`;
-    body=`<div style="padding:0 10px 10px">${full}${reasons}${dpPts(ad)}${dpPts(md)}</div>`;
+    body=`<div style="padding:0 10px 10px">${full}${reasons}${dpPts(ad)}${dpPts(md)}${jpBlock(md,ad)}</div>`;
   }
   return `<details class="pr ${ad?'ad':''} ${st}" ${open?'open':''} data-s="${s}" data-e="${e}"><summary><div class="bar" style="background:${col}"></div><div class="pm">
    <div><b>${title}</b> <span class="dchip ${v.rating}">${v.label}</span> <small class="mute">${tag}</small></div>
@@ -888,7 +895,7 @@ function grahaCard(j){
     ${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}
     <small class="mute">${NOTE[b.strength]?NOTE[b.strength]+' · ':''}[${b.source}]</small></details>`).join('');
   return `<div class="card"><h2>${L('ಗ್ರಹಗಳ ಭಾವ ಫಲ (ಫಲದೀಪಿಕಾ, ಬೃಹಜ್ಜಾತಕ)','Planets in houses (Phaladeepika, Brihat Jataka)')}</h2>${rows}
-   <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಸೂರ್ಯನ 1–7ನೇ ಭಾವ ಫಲ ಬೃಹಜ್ಜಾತಕದಿಂದ. ರಾಹು ಮತ್ತು ಕೇತುವಿನ ಫಲಗಳನ್ನು ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ. ಮರಣ, ಆಯುಷ್ಯ ಮತ್ತು ಕುಟುಂಬಸದಸ್ಯರ ಹಾನಿಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಿಡಲಾಗಿದೆ.','These are tendencies from the book. The Sun in houses 1-7 comes from Brihat Jataka. Rahu and Ketu are not added yet. Verses on death, length of life and harm to family members are left out on purpose.')}</div></div>`;
+   <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಸೂರ್ಯನ 1–7ನೇ ಭಾವ ಫಲ ಬೃಹಜ್ಜಾತಕದಿಂದ. ರಾಹು ಮತ್ತು ಕೇತುವಿನ ಫಲಗಳು ಫಲದೀಪಿಕಾದಿಂದ (ಅವುಗಳಿಗೆ ಬಲ ಲೆಕ್ಕ ಇಲ್ಲ). ಮರಣ, ಆಯುಷ್ಯ ಮತ್ತು ಕುಟುಂಬಸದಸ್ಯರ ಹಾನಿಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಿಡಲಾಗಿದೆ.','These are tendencies from the book. The Sun in houses 1-7 comes from Brihat Jataka. Rahu and Ketu come from Phaladeepika (no strength rating is given for them). Verses on death, length of life and harm to family members are left out on purpose.')}</div></div>`;
 }
 function conjCard(j){
   if(!j.conjunctions)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;

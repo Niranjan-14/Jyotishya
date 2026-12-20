@@ -10,6 +10,7 @@ from dashaphala import KN as PKN
 T = G.T
 T.update({
  "deceit_care": ("ವಂಚನೆ ಪ್ರವೃತ್ತಿ — ಎಚ್ಚರ", "area needing care: honesty in dealings"),
+ "kin_care": ("ಬಂಧು-ಮಿತ್ರರ ವಿಷಯದಲ್ಲಿ ಎಚ್ಚರ", "area needing care: relatives and friends"),
  "arts": ("ಕಲೆ-ಸಂಗೀತದಲ್ಲಿ ಒಲವು", "inclined to arts and music"),
 })
 _S = {"Su": "Sun", "Mo": "Moon", "Ma": "Mars", "Me": "Mercury", "Ju": "Jupiter", "Ve": "Venus", "Sa": "Saturn"}
@@ -23,7 +24,7 @@ RAW = [
  ("SuMaMe", 7, 501, "comfort_care child_sukha dhani"),
  ("SuMaJu", 7, 501, "authority_role"),
  ("SuMaVe", 7, 501, "eye_care sensual dhani"),
- ("SuMaSa", 8, 502, "relation_care judgement_care dhani health_care"),
+ ("SuMaSa", 8, 502, "kin_care judgement_care dhani health_care"),
  ("SuMeJu", 8, 502, "buddhi pandita dhani"),
  ("SuMeVe", 8, 502, "pandita sukhi"),
  ("SuMeSa", 8, 502, "relation_care money_care conduct_care"),
