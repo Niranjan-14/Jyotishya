@@ -149,7 +149,7 @@ details.ad>summary{font-weight:500;padding:6px 0}
 @media print{
 
  header,nav,.noprint,.dnav,#pdfBtn{display:none!important}
- body{padding:0!important;background:#fff!important;color:#000;font-size:12.5px}
+ html{background:#fff!important}body{padding:0!important;background:#fff!important;color:#000;font-size:12.5px}
  main{max-width:none;padding:0}
  .card,.koota,.slot{box-shadow:none!important;break-inside:avoid;background:#fff!important}
  .hero{background:#fff!important;color:#000!important;border:2px solid #7a1f2b!important}.hero .big,.hero .mute,.hero .mf{color:#000!important}
@@ -194,6 +194,19 @@ select,input[type=date],input[type=time],input[type=number],input[type=text],.dn
 #cp-info .card[data-fold] .kv.src small.mute{display:block!important}
 #cp-info .card[data-fold] .kv{cursor:pointer}
 @media print{:root{--bg:#fbf5e9;--card:#fffdf8;--surf:#fffaf0;--ink:#2e201b;--mute:#7b6a5d;--brand:#7a1f2b;--brand2:#a3342f;--accent:#d9921f;--ok:#2c7a4d;--bad:#b3362d;--line:#ecdfc6;--soft:#f6ebd4;--okbg:#e3f1e6;--badbg:#f8e4de;--hl:#fcefc9}.fold-more[hidden]{display:block!important}.fold-btn{display:none}#cp-info .card[data-fold]:not(.open) .kv small.mute{display:block}.card h2::before{content:none}}
+
+#jsum{display:none}
+@media print{
+ body.psum>*:not(#jsum){display:none!important}
+ body.psum #jsum{display:block!important;color:#2b1d17;font-family:system-ui,'Noto Sans Kannada',sans-serif;font-size:10pt;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #jsum .js-ban{display:flex;justify-content:space-between;align-items:flex-end;background:#7a1f2b;color:#fff;border-bottom:2.5pt solid #d9921f;border-radius:3mm 3mm 0 0;padding:4mm 5mm}
+ #jsum .js-br{font-size:19pt;color:#ffe3a6;font-family:var(--serif)}#jsum .js-r{font-size:9pt}
+ #jsum .js-m{margin:3mm 0;font-size:9.5pt}
+ #jsum .js-t{width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:2mm}#jsum .js-t th{background:#7a1f2b;color:#fff;text-align:left;padding:1.2mm 2mm}#jsum .js-t td{padding:1.4mm 2mm;border-bottom:.5pt solid #e5d6b4}
+ #jsum h4{margin:3mm 0 1mm;font-size:10.5pt;color:#7a1f2b;border-bottom:.8pt solid #d9921f;padding-bottom:.6mm}
+ #jsum ul{margin:0;padding-left:5mm}#jsum li{margin:.5mm 0;break-inside:avoid}
+ #jsum .js-n{margin-top:3mm;font-size:8pt;color:#7b6a5d;border-top:.5pt solid #d9921f;padding-top:1.5mm}
+}
 </style>
 </head>
 <body>
@@ -994,6 +1007,44 @@ function yogaCard(j){
     `<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಗ್ರಂಥಗಳ ಸ್ಪಷ್ಟ ಯೋಗಗಳು ಕಂಡುಬರಲಿಲ್ಲ.','No clear yoga from the two books is present in this chart.')}</div>`;
   return `<div class="card"><h2>${L('ಯೋಗಗಳು (ಬೃಹತ್ ಪರಾಶರ, ಫಲದೀಪಿಕಾ, ಜಾತಕ ಪಾರಿಜಾತ, ಬೃಹಜ್ಜಾತಕ)','Yogas (Brihat Parashara, Phaladeepika, Jataka Parijata, Brihat Jataka)')}</h2>${body}<div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು, ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಶ್ಲೋಕದ ಅರ್ಥ ಸ್ಪಷ್ಟವಿಲ್ಲದ ಯೋಗಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ.','These are tendencies from the book\'s rules, not predictions of events. Yogas whose verse text is unclear are left out.')}</div></div>`;
 }
+
+function summaryPdf(j){
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,R=j.dasha_reading||{},P=j.dasha_phala||{},RM=j.remedies||{},NM=P.names||{};
+  const nm=k=>NM[k]||k,td=new Date(),iso=`${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,'0')}-${String(td.getDate()).padStart(2,'0')}`;
+  const mds=j.dasha.mahadasha;let mi=mds.findIndex(m=>m.start<=iso&&iso<m.end);if(mi<0)mi=0;const md=mds[mi],ads=md.antardasha;
+  let ai=ads.findIndex(a=>a.start<=iso&&iso<a.end);if(ai<0)ai=0;const ad=ads[ai];
+  let nx=ads[ai+1],nxm=md;if(!nx){nxm=mds[mi+1]||md;nx=nxm.antardasha[0]}
+  const lab=p=>(P.lords&&P.lords[p]&&P.lords[p].label)||'';
+  const SEQ=['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'],adk=(m,i)=>SEQ[(SEQ.indexOf(m.key)+i)%9];
+  const ak=adk(md,ai),nk=nx===ads[ai+1]?adk(md,ai+1):adk(nxm,0);
+  const pdE=P.pd&&P.pd[md.key]&&P.pd[md.key][ak];
+  const best=[],care=[],health=[];
+  [md.key,ak].forEach(p=>{const r=R[p]||{};(r.best||[]).slice(0,1).forEach(x=>best.push(x.t));(r.care||[]).slice(0,1).forEach(x=>care.push(x.t));(r.health||[]).slice(0,1).forEach(x=>health.push(x))});
+  if(pdE){(pdE.good||[]).slice(0,2).forEach(x=>best.push(x));(pdE.care||[]).slice(0,3).forEach(x=>care.push(x))}
+  const u=a=>[...new Set(a)];
+  const fd=d=>d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4);
+  const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+  const rm=p=>RM[p]||{};
+  const doL=[],dontL=[];
+  [md.key,ak].forEach((p,i)=>{const r=rm(p);if(!r.deity)return;
+    doL.push(`<b>${nm(p)}${i?L(' (ಭುಕ್ತಿ)',' (bhukti)'):L(' (ದಶೆ)',' (dasha)')}:</b> ${r.do}. ${L('ದಿನ','Day')}: ${r.day}; ${L('ಮಂತ್ರ','mantra')}: ${r.mantra} ×108; ${L('ದಾನ','charity')}: ${r.dana}.`);
+    dontL.push(`<b>${nm(p)}:</b> ${L('ತಪ್ಪಿಸಿ','avoid')} — ${r.avoid}.`)});
+  const lg=j.lagna,mo=(j.planets||[]).find(p=>p.key==='Moon')||{};
+  const el=document.createElement('div');el.id='jsum';
+  el.innerHTML=`<div class="js-ban"><div><b class="js-br">${L('ಜ್ಯೋತಿಷ್ಯ','Jyotishya')}</b><div>${L('ಜಾತಕ ದಶಾ ಸಾರಾಂಶ','Jataka dasha summary')}</div></div><div class="js-r">${iso}</div></div>
+   <p class="js-m">${L('ಲಗ್ನ','Lagna')}: <b>${lg.rasi}</b> · ${L('ಚಂದ್ರ','Moon')}: <b>${mo.rasi||''}</b> ${mo.nakshatra?'· <b>'+mo.nakshatra+'-'+mo.pada+'</b>':''} · ${L('ಜನ್ಮ','Born')}: ${j.dasha.birth_dt.replace('T',' ').slice(0,16)}</p>
+   <table class="js-t"><tr><th></th><th>${L('ದಶೆ – ಭುಕ್ತಿ','Dasha – bhukti')}</th><th>${L('ಅವಧಿ','Period')}</th><th>${L('ಫಲ (ದಶೆ / ಭುಕ್ತಿ)','Rating (dasha / bhukti)')}</th></tr>
+    <tr><td>${L('ಈಗ','Now')}</td><td><b>${nm(md.key)} – ${nm(ak)}</b></td><td>${fd(ad.start)} → ${fd(ad.end)}</td><td>${lab(md.key)} / ${lab(ak)}</td></tr>
+    <tr><td>${L('ಮುಂದೆ','Next')}</td><td><b>${nm(nxm.key)} – ${nm(nk)}</b></td><td>${fd(nx.start)} → ${fd(nx.end)}</td><td>${lab(nxm.key)} / ${lab(nk)}</td></tr></table>
+   <h4>${L('ಈ ಅವಧಿಯ ಶುಭ ಫಲ','What this period favours')}</h4><ul>${li(u(best).slice(0,4))||'<li>—</li>'}</ul>
+   <h4>${L('ಎಚ್ಚರ ವಹಿಸಬೇಕಾದದ್ದು','What needs care')}</h4><ul>${li(u(care).slice(0,6))||'<li>—</li>'}${health.length?`<li>${L('ಆರೋಗ್ಯ — ಗಮನ: ','Health — watch: ')}${u(health).join('; ')}</li>`:''}</ul>
+   <h4>${L('ಮಾಡಬೇಕಾದದ್ದು','What to do')}</h4><ul>${li(doL)}</ul>
+   <h4>${L('ಮಾಡಬಾರದ್ದು','What not to do')}</h4><ul>${li(dontL)}</ul>
+   <p class="js-n">${L('ಇವು ಗ್ರಂಥಗಳ (ಫಲದೀಪಿಕಾ, ಬೃಹತ್ ಪರಾಶರ) ಸಾಮಾನ್ಯ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು; ದಿನಾಂಕ ಅಥವಾ ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಪರಿಹಾರಗಳು ಸಾಂಪ್ರದಾಯಿಕ ನವಗ್ರಹ ಉಪಾಸನೆ; ಅಗತ್ಯವಿದ್ದರೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ.','These are tendencies from the classical texts (Phaladeepika, Brihat Parashara), not a prediction of dates or events. Remedies are traditional Navagraha worship; consult a purohit if in doubt.')}</p>`;
+  document.body.appendChild(el);document.body.classList.add('psum');
+  const done=()=>{document.body.classList.remove('psum');el.remove();window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
+}
 function chartTabs(j){
   DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
@@ -1096,9 +1147,10 @@ function rChart(){
       res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div>
       <div class="mute" style="margin-top:8px"><b>${t('chartKey')}:</b> ${j.planets.map(p=>`<b>${ABB[p.key][lang==='kn'?1:0]}</b> = ${p.planet}`).join(' · ')}</div></div>
       <div class="mute" style="margin:4px 2px">${j.system==='ontikoppal'?t('chOntNote'):(j.system_requested==='ontikoppal'?t('sysFall'):t('chModNote'))}</div>
+      <div class="noprint"><button class="btn" id="jsumBtn" type="button">↓ ${lang==='kn'?'ದಶಾ ಸಾರಾಂಶ PDF':'Dasha summary PDF'}</button></div>
       ${chartTabs(j)}
       <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
-      res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';wireChartTabs(res);
+      res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';wireChartTabs(res);const jb=res.querySelector('#jsumBtn');if(jb)jb.onclick=()=>summaryPdf(j);
     }catch(e){res.innerHTML=err(e)}
   };
 }
