@@ -897,6 +897,15 @@ function grahaCard(j){
   return `<div class="card"><h2>${L('ಗ್ರಹಗಳ ಭಾವ ಫಲ (ಫಲದೀಪಿಕಾ, ಬೃಹಜ್ಜಾತಕ)','Planets in houses (Phaladeepika, Brihat Jataka)')}</h2>${rows}
    <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಸೂರ್ಯನ 1–7ನೇ ಭಾವ ಫಲ ಬೃಹಜ್ಜಾತಕದಿಂದ. ರಾಹು ಮತ್ತು ಕೇತುವಿನ ಫಲಗಳು ಫಲದೀಪಿಕಾದಿಂದ (ಅವುಗಳಿಗೆ ಬಲ ಲೆಕ್ಕ ಇಲ್ಲ). ಮರಣ, ಆಯುಷ್ಯ ಮತ್ತು ಕುಟುಂಬಸದಸ್ಯರ ಹಾನಿಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಿಡಲಾಗಿದೆ.','These are tendencies from the book. The Sun in houses 1-7 comes from Brihat Jataka. Rahu and Ketu come from Phaladeepika (no strength rating is given for them). Verses on death, length of life and harm to family members are left out on purpose.')}</div></div>`;
 }
+function bbalaCard(j){
+  if(!j.bhavabala)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const ST={strong:[L('ಬಲಿಷ್ಠ','Well supported'),'#2e7d4f'],mixed:[L('ಮಿಶ್ರ','Mixed'),'#b9770e'],weak:[L('ಬಲ ಕಡಿಮೆ','Needs support'),'#b3261e']};
+  const rows=j.bhavabala.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${L('ಭಾವ','House')} ${b.house}</b> — <span style="color:${ST[b.status][1]};font-weight:700">${ST[b.status][0]}</span> <small class="mute">(${L('ಅಧಿಪ','lord')} ${b.lord}, ${L('ಭಾವ','house')} ${b.lord_house})</small></summary>
+    ${b.reasons.length?b.reasons.map(r=>`<div>${r}</div>`).join(''):`<div class="mute">${L('ವಿಶೇಷ ಬೆಂಬಲ ಅಥವಾ ಪೀಡೆ ಇಲ್ಲ','No notable support or affliction')}</div>`}
+    <small class="mute">[${b.source}]</small></details>`).join('');
+  return `<div class="card"><h2>${L('12 ಭಾವಗಳ ಬಲ (ಜಾತಕ ಪಾರಿಜಾತ)','Strength of the 12 houses (Jataka Parijata)')}</h2>${rows}
+   <div class="note" style="margin-top:8px">${L('ಶುಭ ಗ್ರಹ ಅಥವಾ ಭಾವಾಧಿಪನ ದೃಷ್ಟಿ, ಭಾವಾಧಿಪನ ಸ್ಥಾನ ಮತ್ತು ಪಾಪಗ್ರಹರ ಪ್ರಭಾವ ನೋಡಿ ಗ್ರಂಥದ ನಿಯಮದಂತೆ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ. ಇದು ಭಾವ ಎಷ್ಟು ಬೆಂಬಲಿತವಾಗಿದೆ ಎಂಬ ಸೂಚನೆ ಮಾತ್ರ, ಭವಿಷ್ಯವಲ್ಲ.','Worked out from the book\'s rules: benefic or lord influence, where the lord stands, and malefic influence. It shows how well each house is supported, not a prediction.')}</div></div>`;
+}
 function conjCard(j){
   if(!j.conjunctions)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}<small class="mute">[${b.source}]</small></div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು, ಮೂರು ಅಥವಾ ನಾಲ್ಕು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two-, three- or four-planet conjunction in this chart.')}</div>`;
@@ -913,7 +922,7 @@ function chartTabs(j){
   DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
-  <div class="cp" id="cp-info">${report(j)}${yogaCard(j)}${bheshaCard(j)}${grahaCard(j)}${conjCard(j)}</div>
+  <div class="cp" id="cp-info">${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${grahaCard(j)}${conjCard(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
