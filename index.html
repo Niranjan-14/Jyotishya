@@ -849,6 +849,19 @@ function report(j){
   <div class="card"><h2>${t('rep_cur')}</h2>${cd}</div>
   <div class="card"><h2>${t('rep_ss')}</h2>${kv('satin',s.saturn_now_in)}${kv('frm',s.from_moon)}${kv('rep_ss',t(ssk))}</div>`;
 }
+function avPhalaCard(j){
+  const a=j.av_phala;if(!a)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
+  const col={good:'#2e7d4f',mixed:'#b9770e',low:'#b3261e'};
+  const nat=a.natal.map(p=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${p.planet}</b> — ${p.dots}/8 <span style="color:${col[p.level]};font-weight:700">${p.net>0?'+':''}${p.net}</span></summary>
+    <div>${p.text}</div>${p.notes.map(n=>`<div class="mute">${n}</div>`).join('')}<small class="mute">[${p.source}]</small></details>`).join('');
+  const t=a.transit;
+  const tr=`<div style="margin:6px 0"><b style="color:${col[t.level]}">${t.total} / ${t.max}</b> — ${t.text}</div>
+    <div class="mute" style="font-size:13px">${t.parts.map(x=>`${x.planet} ${x.rasi}: ${x.dots}`).join(' · ')}</div><small class="mute">[${t.source}]</small>`;
+  return `<div class="card"><h2>${L('ಅಷ್ಟಕವರ್ಗ ಫಲ (ಜಾತಕ ಪಾರಿಜಾತ)','Reading the Ashtakavarga (Jataka Parijata)')}</h2>
+   <div style="margin-top:4px"><b>${L('ಜನ್ಮ ಜಾತಕದ ಗ್ರಹ ಬಲ','Planets in your birth chart')}</b></div>${nat}
+   <div style="margin-top:10px"><b>${L('ಈಗಿನ ಗೋಚಾರ: ಆರು ಗ್ರಹಗಳ ಬಿಂದುಗಳ ಮೊತ್ತ','Transit now: dots of the six planets added')}</b></div>${tr}
+   <div class="note" style="margin-top:8px">${L('ಪ್ರತಿ ಗ್ರಹ ತನ್ನ ಜನ್ಮ ರಾಶಿಯ ಬಿಂದುಗಳ ಫಲ ಕೊಡುತ್ತದೆ; +ಸಂಖ್ಯೆ ಎಂದರೆ ಶುಭ ಬಿಂದುಗಳು ಹೆಚ್ಚು. ಗೋಚಾರದ ಮೊತ್ತ ಇಂದಿನ ದಿನದ್ದು; ಗ್ರಂಥದ ಉದಾಹರಣೆಯಂತೆ 24 ಸಾಮಾನ್ಯ ಮಟ್ಟ. ಇವು ಪ್ರವೃತ್ತಿಗಳು.','Each planet gives the result of the dots in the sign it stands in; a plus figure means more benefic dots. The transit total is for today. In the book, 24 is a normal level. These are tendencies.')}</div></div>`;
+}
 function avView(av){
   const R=lang==='kn'?RASI_SHORT_KN:RASI_SHORT_EN,P=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
   const head=`<tr><th></th>${R.map(x=>`<th>${x}</th>`).join('')}<th>Σ</th></tr>`;
@@ -926,7 +939,7 @@ function chartTabs(j){
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
-  <div class="cp" id="cp-av" hidden>${avView(j.ashtakavarga)}</div>
+  <div class="cp" id="cp-av" hidden>${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
   <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>
   <div class="cp" id="cp-goch" hidden>${gochView(j.gochara)}</div>`;
 }
