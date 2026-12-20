@@ -890,6 +890,11 @@ function grahaCard(j){
   return `<div class="card"><h2>${L('ಗ್ರಹಗಳ ಭಾವ ಫಲ (ಫಲದೀಪಿಕಾ, ಬೃಹಜ್ಜಾತಕ)','Planets in houses (Phaladeepika, Brihat Jataka)')}</h2>${rows}
    <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಸೂರ್ಯನ 1–7ನೇ ಭಾವ ಫಲ ಬೃಹಜ್ಜಾತಕದಿಂದ. ರಾಹು ಮತ್ತು ಕೇತುವಿನ ಫಲಗಳನ್ನು ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ. ಮರಣ, ಆಯುಷ್ಯ ಮತ್ತು ಕುಟುಂಬಸದಸ್ಯರ ಹಾನಿಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಿಡಲಾಗಿದೆ.','These are tendencies from the book. The Sun in houses 1-7 comes from Brihat Jataka. Rahu and Ketu are not added yet. Verses on death, length of life and harm to family members are left out on purpose.')}</div></div>`;
 }
+function conjCard(j){
+  if(!j.conjunctions)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}<small class="mute">[${b.source}]</small></div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two-planet conjunction in this chart.')}</div>`;
+  return `<div class="card"><h2>${L('ಗ್ರಹ ಯುತಿ (ಜಾತಕ ಪಾರಿಜಾತ)','Planet conjunctions (Jataka Parijata)')}</h2>${rows}<div class="note" style="margin-top:8px">${L('ಗ್ರಂಥದ ಪ್ರಕಾರ ಈ ಫಲಗಳು ಸಾಮಾನ್ಯ ಮತ್ತು ಯಾವುದೇ ಭಾವದಲ್ಲಿನ ಯುತಿಗೆ ಅನ್ವಯಿಸುತ್ತವೆ. ರಾಹು-ಕೇತು ಹಾಗೂ ಮೂರಕ್ಕೂ ಹೆಚ್ಚು ಗ್ರಹಗಳ ಯುತಿ ಇನ್ನೂ ಸೇರಿಲ್ಲ.','The book says these results are general and apply to a conjunction in any house. Rahu, Ketu and conjunctions of three or more planets are not added yet.')}</div></div>`;
+}
 function yogaCard(j){
   if(!j.yogas)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const cls={dhana:'f',raja:'f',care:'e'};
@@ -901,7 +906,7 @@ function chartTabs(j){
   DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
-  <div class="cp" id="cp-info">${report(j)}${yogaCard(j)}${bheshaCard(j)}${grahaCard(j)}</div>
+  <div class="cp" id="cp-info">${report(j)}${yogaCard(j)}${bheshaCard(j)}${grahaCard(j)}${conjCard(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
