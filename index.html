@@ -923,7 +923,8 @@ function bjRasiCard(j){
   const a=j.bj_rasi;if(!a||!a.length)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
   const rows=a.map(x=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${x.planet}</b> — ${x.rasi}</summary>
     ${x.good?`<div>${x.good}</div>`:''}${x.care?`<div class="mute">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${x.care}</div>`:''}<small class="mute">[${x.source}]</small></details>`).join('');
-  return `<div class="card"><h2>${L('ಗ್ರಹಗಳು ಇರುವ ರಾಶಿಯ ಫಲ (ಬೃಹಜ್ಜಾತಕ)','Planets by sign (Brihat Jataka)')}</h2>${rows}
+  const jp=j.bj_jup?`<details class="dtl"><summary style="display:block;text-align:left"><b>${L('ಗುರು','Jupiter')}</b> — ${L(j.bj_jup.house+'ನೇ ಭಾವ',j.bj_jup.house+'th house')}</summary>${j.bj_jup.good?`<div>${j.bj_jup.good}</div>`:''}${j.bj_jup.care?`<div class="mute">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${j.bj_jup.care}</div>`:''}<small class="mute">[${j.bj_jup.source}]</small></details>`:'';
+  return `<div class="card"><h2>${L('ಗ್ರಹಗಳು ಇರುವ ರಾಶಿಯ ಫಲ (ಬೃಹಜ್ಜಾತಕ)','Planets by sign (Brihat Jataka)')}</h2>${rows}${jp}
    <div class="note" style="margin-top:8px">${L('ಪ್ರತಿ ಗ್ರಹ ಜನ್ಮ ಕಾಲದಲ್ಲಿ ಇರುವ ರಾಶಿಯ ಫಲ. ಇವು ಪ್ರವೃತ್ತಿಗಳು; ಗ್ರಹ ಬಲ ಮತ್ತು ದೃಷ್ಟಿಗಳೊಂದಿಗೆ ಓದಿ.','The result of each planet in the sign it holds at birth. These are tendencies; read them with the planet\'s strength and aspects.')}</div></div>`;
 }
 function bjNakCard(j){
