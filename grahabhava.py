@@ -102,6 +102,17 @@ E = [
  ("Saturn", (11,), 24, "dhani sahasi dhana_growth"),
  ("Saturn", (12,), 24, "money_care child_care health_care shatru_care"),
 ]
+# Sun in houses 1-7: Phaladeepika slokas 1-3 are missing from the uploaded scan, so these come from
+# Brihat Jataka (Varahamihira), Adhyaya XX, slokas 1-3 (book pp.378-380). Blindness and death lines are not used.
+EB = [
+ (1, 1, 378, "sahasi stubborn harsh eye_care"),
+ (2, 1, 378, "dhani money_care health_care"),
+ (3, 2, 379, "buddhi strong_body"),
+ (4, 2, 379, "comfort_care"),
+ (5, 2, 379, "child_care money_care"),
+ (6, 2, 379, "strong_body enemies_win"),
+ (7, 3, 380, "humiliation_care spouse_care"),
+]
 SATURN_1_OWN = ("authority_role", "kirti")          # sloka 20: own or exalted sign in lagna
 SATURN_1_OTHER = ("comfort_care", "money_care", "idle_care")  # sloka 20: any other sign in lagna
 SRC = "ಫಲದೀಪಿಕಾ", "Phaladeepika"
@@ -125,6 +136,12 @@ def compute(lons, lagna, rows, lang="en"):
                 if p == pl and h in hs:
                     tags, sl = tg.split(), s
                     break
+        src = None
+        if tags is None and pl == "Sun":
+            for hh, sl_, pg, tg in EB:
+                if hh == h:
+                    tags, src = tg.split(), f"{'ಬೃಹಜ್ಜಾತಕ' if kn else 'Brihat Jataka'} {'ಅಧ್ಯಾಯ' if kn else 'Adh.'} XX, {'ಶ್ಲೋ' if kn else 'sl.'} {sl_}, {'ಪು.' if kn else 'p.'} {pg}"
+                    break
         if tags is None:
             continue
         tags = list(tags)
@@ -136,5 +153,5 @@ def compute(lons, lagna, rows, lang="en"):
         out.append({"planet": PKN[pl] if kn else pl, "key": pl, "house": h, "strength": st,
                     "good": [T[t][i] for t in tags if not t.endswith("_care")],
                     "care": [T[t][i] for t in tags if t.endswith("_care")],
-                    "source": f"{SRC[i]} {'ಅಧ್ಯಾಯ' if kn else 'Adh.'} VIII, {'ಶ್ಲೋ' if kn else 'sl.'} {sl}"})
+                    "source": src or f"{SRC[i]} {'ಅಧ್ಯಾಯ' if kn else 'Adh.'} VIII, {'ಶ್ಲೋ' if kn else 'sl.'} {sl}"})
     return out

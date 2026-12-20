@@ -887,8 +887,8 @@ function grahaCard(j){
   const rows=j.grahabhava.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${b.planet}</b> — ${L('ಭಾವ','house')} ${b.house} · ${ST[b.strength]}</summary>
     ${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}
     <small class="mute">${NOTE[b.strength]} · [${b.source}]</small></details>`).join('');
-  return `<div class="card"><h2>${L('ಗ್ರಹಗಳ ಭಾವ ಫಲ (ಫಲದೀಪಿಕಾ)','Planets in houses (Phaladeepika)')}</h2>${rows}
-   <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಸೂರ್ಯ (1–7ನೇ ಭಾವ), ರಾಹು ಮತ್ತು ಕೇತುವಿನ ಫಲಗಳನ್ನು ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ. ಮರಣ, ಆಯುಷ್ಯ ಮತ್ತು ಕುಟುಂಬಸದಸ್ಯರ ಹಾನಿಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಿಡಲಾಗಿದೆ.','These are tendencies from the book. The Sun in houses 1-7, Rahu and Ketu are not added yet. Verses on death, length of life and harm to family members are left out on purpose.')}</div></div>`;
+  return `<div class="card"><h2>${L('ಗ್ರಹಗಳ ಭಾವ ಫಲ (ಫಲದೀಪಿಕಾ, ಬೃಹಜ್ಜಾತಕ)','Planets in houses (Phaladeepika, Brihat Jataka)')}</h2>${rows}
+   <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಸೂರ್ಯನ 1–7ನೇ ಭಾವ ಫಲ ಬೃಹಜ್ಜಾತಕದಿಂದ. ರಾಹು ಮತ್ತು ಕೇತುವಿನ ಫಲಗಳನ್ನು ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ. ಮರಣ, ಆಯುಷ್ಯ ಮತ್ತು ಕುಟುಂಬಸದಸ್ಯರ ಹಾನಿಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಿಡಲಾಗಿದೆ.','These are tendencies from the book. The Sun in houses 1-7 comes from Brihat Jataka. Rahu and Ketu are not added yet. Verses on death, length of life and harm to family members are left out on purpose.')}</div></div>`;
 }
 function yogaCard(j){
   if(!j.yogas)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
