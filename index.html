@@ -919,12 +919,20 @@ function bbalaCard(j){
   return `<div class="card"><h2>${L('12 ಭಾವಗಳ ಬಲ (ಜಾತಕ ಪಾರಿಜಾತ)','Strength of the 12 houses (Jataka Parijata)')}</h2>${rows}
    <div class="note" style="margin-top:8px">${L('ಶುಭ ಗ್ರಹ ಅಥವಾ ಭಾವಾಧಿಪನ ದೃಷ್ಟಿ, ಭಾವಾಧಿಪನ ಸ್ಥಾನ ಮತ್ತು ಪಾಪಗ್ರಹರ ಪ್ರಭಾವ ನೋಡಿ ಗ್ರಂಥದ ನಿಯಮದಂತೆ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ. ಇದು ಭಾವ ಎಷ್ಟು ಬೆಂಬಲಿತವಾಗಿದೆ ಎಂಬ ಸೂಚನೆ ಮಾತ್ರ, ಭವಿಷ್ಯವಲ್ಲ.','Worked out from the book\'s rules: benefic or lord influence, where the lord stands, and malefic influence. It shows how well each house is supported, not a prediction.')}</div></div>`;
 }
+function bjRasiCard(j){
+  const a=j.bj_rasi;if(!a||!a.length)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
+  const rows=a.map(x=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${x.planet}</b> — ${x.rasi}</summary>
+    ${x.good?`<div>${x.good}</div>`:''}${x.care?`<div class="mute">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${x.care}</div>`:''}<small class="mute">[${x.source}]</small></details>`).join('');
+  return `<div class="card"><h2>${L('ಗ್ರಹಗಳು ಇರುವ ರಾಶಿಯ ಫಲ (ಬೃಹಜ್ಜಾತಕ)','Planets by sign (Brihat Jataka)')}</h2>${rows}
+   <div class="note" style="margin-top:8px">${L('ಪ್ರತಿ ಗ್ರಹ ಜನ್ಮ ಕಾಲದಲ್ಲಿ ಇರುವ ರಾಶಿಯ ಫಲ. ಇವು ಪ್ರವೃತ್ತಿಗಳು; ಗ್ರಹ ಬಲ ಮತ್ತು ದೃಷ್ಟಿಗಳೊಂದಿಗೆ ಓದಿ.','The result of each planet in the sign it holds at birth. These are tendencies; read them with the planet\'s strength and aspects.')}</div></div>`;
+}
 function bjNakCard(j){
   const n=j.bj_nakshatra;if(!n)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
   return `<div class="card"><h2>${L('ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಚಂದ್ರ ರಾಶಿ ಫಲ (ಬೃಹಜ್ಜಾತಕ)','Birth nakshatra and Moon sign (Brihat Jataka)')}: ${n.nakshatra}</h2>
    ${n.good?`<div style="margin:6px 0">${n.good}</div>`:''}${n.care?`<div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.care}</div>`:''}
    <small class="mute">[${n.source}]</small>
    ${n.rasi?`<div style="margin-top:10px"><b>${L('ಚಂದ್ರ','Moon in')} ${n.rasi.rasi}${L(' ರಾಶಿಯಲ್ಲಿ',' ')}</b></div><div style="margin:6px 0">${n.rasi.good}</div><div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.rasi.care}</div><small class="mute">[${n.rasi.source}]</small>`:''}
+   ${n.lagna?`<div style="margin-top:10px"><b>${L('ಲಗ್ನ','Lagna in')} ${n.lagna.rasi}${L(' ರಾಶಿಯಲ್ಲಿ',' ')}</b> <span class="mute">${L('(ಗ್ರಂಥದ ಪ್ರಕಾರ ಚಂದ್ರನ ರಾಶಿ ಫಲವೇ ಲಗ್ನಕ್ಕೂ ಅನ್ವಯ)','(the book applies the Moon-sign results to the Lagna as well)')}</span></div><div style="margin:6px 0">${n.lagna.good}</div><div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.lagna.care}</div><small class="mute">[${n.lagna.source}; ${L('ಅಧ್ಯಾಯ XVIII, ಶ್ಲೋ 20','Ch. XVIII, sl.20')}]</small>`:''}
    <div class="note" style="margin-top:8px">${L('ಚಂದ್ರನ ನಕ್ಷತ್ರದ ಸಾಮಾನ್ಯ ಫಲ; ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಇಡೀ ಜಾತಕದೊಂದಿಗೆ ಓದಿ.','The general result of the Moon\'s nakshatra. These are tendencies; read them with the whole chart.')}</div></div>`;
 }
 function karmaCard(j){
@@ -951,7 +959,7 @@ function chartTabs(j){
   DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
-  <div class="cp" id="cp-info">${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}</div>
+  <div class="cp" id="cp-info">${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>

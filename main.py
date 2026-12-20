@@ -16,7 +16,7 @@ import yogas
 import bhavesha
 import grahabhava
 import phalayoga
-import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi
+import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi
 import rajayoga
 import reminders
 import sankalpa
@@ -269,6 +269,8 @@ def post_chart(r: ChartReq):
     c["conjunctions"] += bjdvigraha.compute(lons, lag, lang_of(r.lang))
     c["bj_nakshatra"] = bjnakshatra.compute(lons, lang_of(r.lang))
     c["bj_nakshatra"]["rasi"] = bjmoonrasi.compute(lons, lang_of(r.lang))
+    c["bj_nakshatra"]["lagna"] = bjmoonrasi.compute(lons, lang_of(r.lang), sign=lag)
+    c["bj_rasi"] = bjgraharasi.compute(lons, lang_of(r.lang))
     c["karmajiva"] = karmajiva.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["av_phala"] = {"natal": avphala.natal(lons, lag, c["ashtakavarga"]["bav"], c["shadbala"]["rows"], lang_of(r.lang)),
                      "transit": avphala.transit(c["ashtakavarga"]["bav"], lag, c["gochara"]["rows"], lang_of(r.lang))}

@@ -32,10 +32,10 @@ R = [
 ]
 
 
-def compute(lons, lang="en"):
+def compute(lons, lang="en", sign=None):
     kn = lang == "kn"
     i = 0 if kn else 1
-    s = int(lons["Moon"] // 30) % 12
+    s = int(lons["Moon"] // 30) % 12 if sign is None else sign
     g, c, sl, pg = R[s]
     return {"rasi": N.pick(N.RASI_EN, N.RASI_KN, s, lang), "good": g[i], "care": c[i],
             "source": f"{'ಬೃಹಜ್ಜಾತಕ ಅಧ್ಯಾಯ' if kn else 'Brihat Jataka Ch.'} XVII, {'ಶ್ಲೋ' if kn else 'sl.'} {sl}, {'ಪು.' if kn else 'p.'} {pg}"}
