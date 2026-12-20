@@ -2,7 +2,8 @@
 Phaladeepika (Mantreswara; English translation by V. Subrahmanya Sastri, 2nd ed., 1950), Adhyaya VIII.
 Verses about death, short life, a spouse's or children's death and similar are left out on purpose.
 Sun in houses 1-7 (slokas 1-3, book pp.82-83) is missing from the uploaded scan and is not encoded.
-Rahu and Ketu (slokas 25-30) are not encoded yet."""
+Rahu and Ketu in houses 1-12: slokas 25-33, book pp.94-97 (read from page images). Short life, death-like
+and deformity lines are left out; results are worded as tendencies."""
 from dashaphala import LORD, KN as PKN
 import bhavesha as B
 
@@ -113,6 +114,34 @@ EB = [
  (6, 2, 379, "strong_body enemies_win"),
  (7, 3, 380, "humiliation_care spouse_care"),
 ]
+T["speech_care"] = ("ಮಾತಿನಲ್ಲಿ ಎಚ್ಚರ", "area needing care: speech")
+# Rahu / Ketu: (planet, house, sloka, page, tags)
+RK = [
+ ("Rahu", 1, 25, 94, "dhani strong_body health_care"),
+ ("Rahu", 2, 25, 94, "speech_care health_care dhani rajapriya krodhi"),
+ ("Rahu", 3, 25, 94, "parakrami dhani sibling_care"),
+ ("Rahu", 4, 25, 94, "judgement_care comfort_care bandhu"),
+ ("Rahu", 5, 26, 94, "child_care nishthura health_care"),
+ ("Rahu", 6, 26, 95, "shatru_care dhani health_care"),
+ ("Rahu", 7, 26, 95, "money_care spouse_care conduct_care stubborn"),
+ ("Rahu", 8, 26, 95, "conduct_care health_care money_care"),
+ ("Rahu", 9, 27, 95, "nishthura authority_role dharma_care"),
+ ("Rahu", 10, 27, 95, "kirti child_care dharma_care fearless"),
+ ("Rahu", 11, 27, 95, "dhani child_care health_care"),
+ ("Rahu", 12, 27, 95, "conduct_care money_care health_care"),
+ ("Ketu", 1, 28, 96, "conduct_care humiliation_care"),
+ ("Ketu", 2, 28, 96, "speech_care money_care judgement_care dependence"),
+ ("Ketu", 3, 29, 96, "strong_body dhani kirti sukhi sibling_care"),
+ ("Ketu", 4, 29, 96, "comfort_care mother_care videsha"),
+ ("Ketu", 5, 30, 96, "child_care health_care conduct_care"),
+ ("Ketu", 6, 30, 96, "guni kirti dhira authority_role enemies_win"),
+ ("Ketu", 7, 31, 96, "humiliation_care conduct_care health_care spouse_care"),
+ ("Ketu", 8, 31, 97, "relation_care health_care wishes_delayed"),
+ ("Ketu", 9, 32, 97, "dharma_care father_care fortune_care money_care"),
+ ("Ketu", 10, 32, 97, "dharma_care conduct_care sahasi kirti"),
+ ("Ketu", 11, 33, 97, "dhani guni sukhi success"),
+ ("Ketu", 12, 33, 97, "conduct_care money_care health_care"),
+]
 SATURN_1_OWN = ("authority_role", "kirti")          # sloka 20: own or exalted sign in lagna
 SATURN_1_OTHER = ("comfort_care", "money_care", "idle_care")  # sloka 20: any other sign in lagna
 SRC = "ಫಲದೀಪಿಕಾ", "Phaladeepika"
@@ -154,4 +183,13 @@ def compute(lons, lagna, rows, lang="en"):
                     "good": [T[t][i] for t in tags if not t.endswith("_care")],
                     "care": [T[t][i] for t in tags if t.endswith("_care")],
                     "source": src or f"{SRC[i]} {'ಅಧ್ಯಾಯ' if kn else 'Adh.'} VIII, {'ಶ್ಲೋ' if kn else 'sl.'} {sl}"})
+    for pl, hh, sl, pg, tg in RK:
+        if (sign[pl] - lagna) % 12 + 1 != hh:
+            continue
+        i = 0 if kn else 1
+        tl = tg.split()
+        out.append({"planet": PKN[pl] if kn else pl, "key": pl, "house": hh, "strength": "na",
+                    "good": [T[t][i] for t in tl if not t.endswith("_care")],
+                    "care": [T[t][i] for t in tl if t.endswith("_care")],
+                    "source": f"{SRC[i]} {'ಅಧ್ಯಾಯ' if kn else 'Adh.'} VIII, {'ಶ್ಲೋ' if kn else 'sl.'} {sl}, {'ಪು.' if kn else 'p.'} {pg}"})
     return out

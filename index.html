@@ -874,9 +874,9 @@ function bheshaCard(j){
   const HN=kn?['ತನು (ಲಗ್ನ)','ಧನ','ಸಹಜ','ಸುಖ','ಸುತ','ರಿಪು','ಜಾಯಾ','ಆಯುಷ್ಯ','ಭಾಗ್ಯ','ಕರ್ಮ','ಲಾಭ','ವ್ಯಯ']:['Self (lagna)','Wealth','Courage and siblings','Home and comfort','Children and learning','Opponents','Marriage and partners','Longevity','Fortune','Career','Gains','Expenses'];
   const ST={strong:L('ಬಲಿಷ್ಠ','Strong'),medium:L('ಮಧ್ಯಮ','Medium'),weak:L('ಬಲಹೀನ','Weak')};
   const NOTE={strong:L('ಫಲ ಪೂರ್ಣವಾಗಿ ಕಾಣುವುದು','results show in full'),medium:L('ಫಲ ಅರ್ಧ ಮಾತ್ರ','results show about half'),weak:L('ಫಲ ಕಾಲು ಭಾಗ ಮಾತ್ರ','results show only a quarter')};
-  const rows=j.bhavesha.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${HN[b.house-1]}</b> — ${L('ಭಾವೇಶ','lord')} ${b.lord} ${L('ಭಾವ','in house')} ${b.in_house} · ${ST[b.strength]}</summary>
+  const rows=j.bhavesha.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${HN[b.house-1]}</b> — ${L('ಭಾವೇಶ','lord')} ${b.lord} ${L('ಭಾವ','in house')} ${b.in_house} ${ST[b.strength]?' · '+ST[b.strength]:''}</summary>
     ${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}
-    <small class="mute">${NOTE[b.strength]} · [${b.source}]</small></details>`).join('');
+    <small class="mute">${NOTE[b.strength]?NOTE[b.strength]+' · ':''}[${b.source}]</small></details>`).join('');
   return `<div class="card"><h2>${L('ಭಾವೇಶರ ಫಲ (ಬೃಹತ್ ಪರಾಶರ ಹೋರಾಶಾಸ್ತ್ರ)','House lords (Brihat Parashara Hora Shastra)')}</h2>${rows}
    <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಗ್ರಹ ಬಲಿಷ್ಠವಾದರೆ ಪೂರ್ಣ, ಮಧ್ಯಮವಾದರೆ ಅರ್ಧ, ಬಲಹೀನವಾದರೆ ಕಾಲು ಭಾಗ ಫಲ (ಶ್ಲೋ 92–94). ಮರಣ, ಘಟನೆಯ ಕಾಲ ಮತ್ತು ವೈಯಕ್ತಿಕ ನಿಂದನೆಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಸೇರಿಸಿಲ್ಲ.','These are tendencies from the book. A strong planet gives full results, a medium one half, a weak one a quarter (v.92-94). Verses on death, timing of events and personal slurs are left out on purpose.')}</div></div>`;
 }
@@ -884,9 +884,9 @@ function grahaCard(j){
   if(!j.grahabhava||!j.grahabhava.length)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const ST={strong:L('ಬಲಿಷ್ಠ','Strong'),medium:L('ಮಧ್ಯಮ','Medium'),weak:L('ಬಲಹೀನ','Weak')};
   const NOTE={strong:L('ಫಲ ಪೂರ್ಣ','full results'),medium:L('ಫಲ ಅರ್ಧ','half results'),weak:L('ಫಲ ಕಾಲು ಭಾಗ','a quarter of the results')};
-  const rows=j.grahabhava.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${b.planet}</b> — ${L('ಭಾವ','house')} ${b.house} · ${ST[b.strength]}</summary>
+  const rows=j.grahabhava.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${b.planet}</b> — ${L('ಭಾವ','house')} ${b.house} ${ST[b.strength]?' · '+ST[b.strength]:''}</summary>
     ${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}
-    <small class="mute">${NOTE[b.strength]} · [${b.source}]</small></details>`).join('');
+    <small class="mute">${NOTE[b.strength]?NOTE[b.strength]+' · ':''}[${b.source}]</small></details>`).join('');
   return `<div class="card"><h2>${L('ಗ್ರಹಗಳ ಭಾವ ಫಲ (ಫಲದೀಪಿಕಾ, ಬೃಹಜ್ಜಾತಕ)','Planets in houses (Phaladeepika, Brihat Jataka)')}</h2>${rows}
    <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಸೂರ್ಯನ 1–7ನೇ ಭಾವ ಫಲ ಬೃಹಜ್ಜಾತಕದಿಂದ. ರಾಹು ಮತ್ತು ಕೇತುವಿನ ಫಲಗಳನ್ನು ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ. ಮರಣ, ಆಯುಷ್ಯ ಮತ್ತು ಕುಟುಂಬಸದಸ್ಯರ ಹಾನಿಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಿಡಲಾಗಿದೆ.','These are tendencies from the book. The Sun in houses 1-7 comes from Brihat Jataka. Rahu and Ketu are not added yet. Verses on death, length of life and harm to family members are left out on purpose.')}</div></div>`;
 }
