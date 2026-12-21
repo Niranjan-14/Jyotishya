@@ -280,6 +280,8 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 .dvd{margin-left:18px}
 
 .slot.past{opacity:.45}.slot.past .tm{text-decoration:line-through}.slot.now{outline:2px solid #c9795a;outline-offset:-2px;border-radius:14px}.slot.now .tm::after{content:" ●";color:#c9795a}
+
+.slot .tm .nd{display:block;font-size:11px;font-weight:600;color:#c9795a;margin-top:2px}
 }
 </style>
 </head>
@@ -560,7 +562,7 @@ async function rToday(){
       if(b<a)return nowHM>=a||nowHM<b?'now':'';
       if(a<sr&&nightSet.has(a+' – '+b)){return nowHM<sr?(nowHM>=a&&nowHM<b?'now':nowHM>=b?'past':''):''}
       return nowHM>=b?'past':nowHM>=a?'now':''};
-    const row=(p,cls)=>`<div class="slot ${cls} ${slotState(p)}"><div><span class="nm">${p[0]}</span><span class="ds">${p[2]}</span></div><div class="tm">${p[1]}</div></div>`;
+    const row=(p,cls)=>`<div class="slot ${cls} ${slotState(p)}"><div><span class="nm">${p[0]}</span><span class="ds">${p[2]}</span></div><div class="tm">${p[1]}${nightKeys.has(p[1])&&p[1]<(d.sunrise||"06:00")?`<small class="nd">${lang==='kn'?'ಮರುದಿನ ಮುಂಜಾನೆ':'next day, early morning'}</small>`:''}</div></div>`;
     const nxtP=isToday?best.find(x=>slotState(x)===''&&x[1].split(' – ')[0]>nowHM)||best.find(x=>slotState(x)==='now')||null:best[0];
     const nxt=nxtP?[nxtP[0],nxtP[1],nxtP[2],isToday?(slotState(nxtP)==='now'?t('goodNow'):t('nextGood')):t('firstGood'),isToday&&slotState(nxtP)==='now']:null;
     const kindTxt={good:t('goodT'),bad:t('badT'),neutral:t('avgT')};
