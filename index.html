@@ -542,16 +542,17 @@ async function rToday(){
     const span=s=>s?`${s.start} – ${s.end}`:'—';
     const varj=d.varjyam.length?d.varjyam.map(v=>`${v.start} – ${v.end}`).join('<br>'):'—';
     const ch=[...d.choghadiya.day,...d.choghadiya.night];
-    const best=[],avoid=[];
+    const best=[],avoid=[];const nightKeys=new Set((d.choghadiya.night||[]).map(x=>x.start+' – '+x.end));
     if(d.brahma_muhurta)best.push([t('brahma'),span(d.brahma_muhurta),t('d_brahma')]);
     if(d.abhijit_muhurta)best.push([t('abhijit'),span(d.abhijit_muhurta),t('d_abhijit')]);
     (d.amrita_kala||[]).forEach(v=>best.push([t('amrita'),v.start+' – '+v.end,t('d_amrita')]));
     ch.filter(x=>x.kind==='good').forEach(x=>best.push([t(x.name),x.start+' – '+x.end,t('d_'+x.name)]));
-    best.sort((p,q)=>p[1]<q[1]?-1:1);
+    const _k=p=>(p[1]<(d.sunrise||'06:00')&&nightKeys.has(p[1])?'9':'0')+p[1];
+    best.sort((p,q)=>_k(p)<_k(q)?-1:1);
     avoid.push([t('rahu'),span(d.rahu_kala),t('d_rahu')],[t('yama'),span(d.yamaganda),t('d_yama')],[t('gulika'),span(d.gulika),t('d_gulika')]);
     d.varjyam.forEach(v=>avoid.push([t('varjyam'),v.start+' – '+v.end,t('d_varjyam')]));
     ch.filter(x=>x.kind==='bad').forEach(x=>avoid.push([t(x.name),x.start+' – '+x.end,t('d_'+x.name)]));
-    avoid.sort((p,q)=>p[1]<q[1]?-1:1);
+    avoid.sort((p,q)=>_k(p)<_k(q)?-1:1);
     const nowHM=(()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')})();
     const isToday=iso(curDate)===iso(new Date());
     const nightSet=new Set((d.choghadiya.night||[]).map(x=>x.start+' – '+x.end));
@@ -561,7 +562,7 @@ async function rToday(){
       return nowHM>=b?'past':nowHM>=a?'now':''};
     const row=(p,cls)=>`<div class="slot ${cls} ${slotState(p)}"><div><span class="nm">${p[0]}</span><span class="ds">${p[2]}</span></div><div class="tm">${p[1]}</div></div>`;
     const nxtP=isToday?best.find(x=>slotState(x)===''&&x[1].split(' – ')[0]>nowHM)||best.find(x=>slotState(x)==='now')||null:best[0];
-    const nxt=nxtP?[nxtP[0],nxtP[1],nxtP[2],isToday?(slotState(nxtP)==='now'?t('goodNow'):t('nextGood')):t('firstGood')]:null;
+    const nxt=nxtP?[nxtP[0],nxtP[1],nxtP[2],isToday?(slotState(nxtP)==='now'?t('goodNow'):t('nextGood')):t('firstGood'),isToday&&slotState(nxtP)==='now']:null;
     const kindTxt={good:t('goodT'),bad:t('badT'),neutral:t('avgT')};
     const chRows=a=>a.map(x=>`<div class="kv"><span><span class="pill ${x.kind==='good'?'f':x.kind==='bad'?'e':''}">${t(x.name)}</span> <small class="mute">${kindTxt[x.kind]}</small></span><b>${x.start} – ${x.end}</b></div>`).join('');
     el.innerHTML=`
@@ -573,7 +574,7 @@ async function rToday(){
       <div class="bt th"><small>${t('tithi')}</small><b>${d.tithi[0].name}</b><div class="sb">${t('upto')} ${d.tithi[0].end}</div><div class="mn">${moonSvg(d.tithi[0].number,48)}</div></div>
       <div class="bt"><small>${t('nak')}</small><b>${d.nakshatra[0].name}</b><div class="sb">${t('upto')} ${d.nakshatra[0].end}</div></div>
       <div class="bt yk"><small>${t('yoga')} · ${t('karana')}</small><b style="font-size:18px">${d.yoga[0].name}</b><div class="sb">${d.karana[0].name}</div></div>
-      ${nxt?`<div class="bt nx"><div><small>${nxt[3]}</small><b>${nxt[0]}</b></div><div class="tm2">${nxt[1].split(' – ')[0]}</div></div>`:''}
+      ${nxt?`<div class="bt nx"><div><small>${nxt[3]}</small><b>${nxt[0]}</b></div><div class="tm2">${nxt[4]?'→ '+nxt[1].split(' – ')[1]:nxt[1].split(' – ')[0]}</div></div>`:''}
       <div class="bt sm"><small>${t('sunrise')}</small><b>${d.sunrise}</b></div>
       <div class="bt sm"><small>${t('sunset')}</small><b>${d.sunset}</b></div>
     </div>
