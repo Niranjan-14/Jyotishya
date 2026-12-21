@@ -39,7 +39,7 @@ HABIT = {
      ("ದಿನಕ್ಕೆ ಸ್ವಲ್ಪ ಸಮಯ ಪೂಜೆ ಅಥವಾ ಓದಿಗೆ ಮೀಸಲಿಡಿ; ದೊಡ್ಡ ನಿರ್ಧಾರಕ್ಕೆ ಮುನ್ನ ವಿಶ್ವಾಸಿ ಹಿರಿಯರನ್ನು ಕೇಳಿ.", "Set aside a little daily time for prayer or reading and ask a trusted elder before big decisions.")),
  10: (("ತೃಪ್ತಿಯಿಂದ ಮುಂದುವರಿಯಬಹುದಾದ ಕೆಲಸವನ್ನು ಆರಿಸಿ; ಪ್ರಾಮಾಣಿಕತೆಯೇ ನಿಮ್ಮ ಹೆಸರು.", "Choose work you can stay content in; let honesty be your name."),
       ("ವರ್ಷದ ಒಂದು ವೃತ್ತಿ ಗುರಿಯನ್ನು ಬರೆದಿಡಿ; ಪ್ರತಿ ತಿಂಗಳು ಒಂದು ಹೆಜ್ಜೆ ಇಡಿ.", "Write one career goal for the year and take one step each month.")),
- 11: (("ಕೆಲವು ಒಳ್ಳೆಯ ಗೆಳೆತನಗಳನ್ನು ಪೋಷಿಸಿ ಮತ್ತು ಅವರೊಂದಿಗೆ ಕಲಿಯುತ್ತಿರಿ.".replace("ಒಳ್ಳೆಯ", "ಉತ್ತಮ"), "Nurture a few good friendships and keep learning with them."),
+ 11: (("ಕೆಲವು ಉತ್ತಮ ಗೆಳೆತನಗಳನ್ನು ಪೋಷಿಸಿ ಮತ್ತು ಅವರೊಂದಿಗೆ ಕಲಿಯುತ್ತಿರಿ.", "Nurture a few good friendships and keep learning with them."),
       ("ಕೆಲವು ಸ್ಥಿರ ಗೆಳೆತನಗಳನ್ನು ಕಾಪಾಡಿ; ತ್ವರಿತ ಲಾಭದ ಹಿಂದೆ ಹೋಗಬೇಡಿ.", "Keep a few steady friendships and do not chase quick gains.")),
  12: (("ಖರ್ಚನ್ನು ಮುಂಚೆಯೇ ಯೋಜಿಸಿ ಮತ್ತು ವಾರಕ್ಕೊಂದು ದಿನ ನಿಜವಾದ ವಿಶ್ರಾಂತಿ ಇರಲಿ.", "Plan spending ahead and keep one real rest day a week."),
       ("ತಿಂಗಳ ಖರ್ಚಿಗೆ ಮಿತಿ ಇರಿಸಿ, ಸಮಯಕ್ಕೆ ಮಲಗಿ; ಹಠಾತ್ ಪ್ರಯಾಣ ಅಥವಾ ಖರೀದಿ ತಪ್ಪಿಸಿ.", "Set a monthly spending limit, sleep on time, and avoid impulse travel or purchases.")),
@@ -107,4 +107,55 @@ def compute(c, lang="en", en_bhavesha=None):
             "line": STAT[st][i], "link": link, "good": good, "note": note, "care": care,
             "habit": HABIT[h][0 if st == "strong" else 1][i],
         })
+    return out
+
+
+# The four aims of life (purushartha) and the houses that carry each one.
+AIMS = (
+ ("dharma", (1, 5, 9), ("ಧರ್ಮ", "Dharma"), ("ನಡತೆ, ವಿದ್ಯೆ, ನಂಬಿಕೆ ಮತ್ತು ಮಾರ್ಗದರ್ಶನ", "character, learning, faith and guidance"),
+  {"strong": ("ನಿಮ್ಮ ನಡತೆ, ವಿದ್ಯೆ ಮತ್ತು ಮಾರ್ಗದರ್ಶನ ಗಟ್ಟಿಯಾದ ನೆಲೆಯಲ್ಲಿದೆ. ನಿಮ್ಮ ಹೊಣೆ: ಮಾದರಿಯಾಗಿ ನಡೆಯಿರಿ ಮತ್ತು ನಿಮಗೆ ತಿಳಿದದ್ದನ್ನು ಮಕ್ಕಳಿಗೂ ಇತರರಿಗೂ ಹಂಚಿ.",
+              "Your character, learning and guidance stand on firm ground. Your responsibility: set an example and pass on what you know to your children and others."),
+   "mixed": ("ಇದು ಸಾಕಷ್ಟು ಸ್ಥಿರವಾಗಿದೆ, ಆದರೆ ನಿಯಮಿತ ಪೋಷಣೆ ಬೇಕು. ನಿಮ್ಮ ಹೊಣೆ: ಓದು ಅಥವಾ ಪೂಜೆಯ ಒಂದು ನಿಗದಿತ ದೈನಂದಿನ ಅಭ್ಯಾಸ ಇರಿಸಿ.",
+             "This is reasonably steady but needs regular upkeep. Your responsibility: keep one fixed daily practice of study or prayer."),
+   "weak": ("ನಡತೆ, ಕಲಿಕೆ ಮತ್ತು ನಂಬಿಕೆಗೆ ನಿರಂತರ ಗಮನ ಬೇಕು. ನಿಮ್ಮ ಹೊಣೆ: ದಿನನಿತ್ಯದ ಒಂದು ಅಭ್ಯಾಸ ಆರಿಸಿ ಮತ್ತು ವಿಶ್ವಾಸಾರ್ಹ ಗುರು ಅಥವಾ ಹಿರಿಯರ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯಿರಿ.",
+            "Character, learning and faith need steady attention. Your responsibility: pick one daily practice and seek a trusted teacher or elder.")}),
+ ("artha", (2, 6, 10), ("ಅರ್ಥ", "Artha"), ("ಸಂಪಾದನೆ, ಉದ್ಯೋಗ ಮತ್ತು ಸ್ಥಾನ", "earning, work and standing"),
+  {"strong": ("ಸಂಪಾದನೆ ಮತ್ತು ಕೆಲಸಕ್ಕೆ ಉತ್ತಮ ಬೆಂಬಲ ಇದೆ. ನಿಮ್ಮ ಹೊಣೆ: ಕುಟುಂಬಕ್ಕಾಗಿ ಸ್ಥಿರವಾಗಿ ಒದಗಿಸಿ ಮತ್ತು ಹಣವನ್ನು ವಿವೇಕದಿಂದ ನಿರ್ವಹಿಸಿ.",
+              "Earning and work are well supported. Your responsibility: provide steadily for the family and handle money wisely."),
+   "mixed": ("ಸಂಪಾದನೆ ಮತ್ತು ಕೆಲಸಕ್ಕೆ ಬೆಂಬಲ ಇದೆ, ಆದರೆ ಪ್ರಯತ್ನವೂ ಬೇಕು. ನಿಮ್ಮ ಹೊಣೆ: ಕೌಶಲ್ಯ ಬೆಳೆಸಿ, ನಿಯಮಿತವಾಗಿ ಉಳಿಸಿ.",
+             "Earning and work have support but also need effort. Your responsibility: grow your skills and save regularly."),
+   "weak": ("ಸಂಪಾದನೆ ಮತ್ತು ದಿನನಿತ್ಯದ ಕೆಲಸಕ್ಕೆ ಹೆಚ್ಚಿನ ಪ್ರಯತ್ನ ಬೇಕು. ನಿಮ್ಮ ಹೊಣೆ: ಕೌಶಲ್ಯ ಬೆಳೆಸಿ, ಉಳಿಸಿ ಮತ್ತು ಸಾಲವನ್ನು ತಪ್ಪಿಸಿ.",
+            "Earning and daily work need more effort. Your responsibility: build skills, save, and avoid debt.")}),
+ ("kama", (3, 7, 11), ("ಕಾಮ", "Kama"), ("ಆಸೆ, ಸಂಬಂಧ, ಧೈರ್ಯ ಮತ್ತು ಲಾಭ", "desires, relationships, courage and gains"),
+  {"strong": ("ಸಂಬಂಧ, ಸ್ನೇಹ ಮತ್ತು ಲಾಭಕ್ಕೆ ಬೆಂಬಲ ಇದೆ. ನಿಮ್ಮ ಹೊಣೆ: ಸಂಗಾತಿ ಮತ್ತು ಮಿತ್ರರಿಗೆ ಸಮಯ ಕೊಡಿ, ಆಸೆಗಳನ್ನು ಸಮತೋಲನದಲ್ಲಿ ಇರಿಸಿ.",
+              "Relationships, friendships and gains are supported. Your responsibility: give time to your partner and friends and keep desires in balance."),
+   "mixed": ("ಸಂಬಂಧ ಮತ್ತು ಆಸೆಗಳಲ್ಲಿ ಸ್ವಲ್ಪ ಬೆಂಬಲ, ಸ್ವಲ್ಪ ಪರೀಕ್ಷೆ. ನಿಮ್ಮ ಹೊಣೆ: ಸ್ಪಷ್ಟವಾಗಿ ಮಾತನಾಡಿ ಮತ್ತು ವಾರಕ್ಕೊಮ್ಮೆ ಹತ್ತಿರದವರೊಂದಿಗೆ ಕುಳಿತು ಮಾತನಾಡಿ.",
+             "Relationships and desires bring both support and testing. Your responsibility: speak clearly and sit down with those close to you every week."),
+   "weak": ("ಸಂಬಂಧ ಮತ್ತು ಮಹತ್ವಾಕಾಂಕ್ಷೆಗಳಲ್ಲಿ ತಾಳ್ಮೆ ಬೇಕು. ನಿಮ್ಮ ಹೊಣೆ: ಸ್ಪಷ್ಟವಾಗಿ ಮಾತನಾಡಿ, ನಂಬಿಕೆಯನ್ನು ನಿಧಾನವಾಗಿ ಕಟ್ಟಿ, ಮೊದಲು ಕೇಳಿ.",
+            "Relationships and ambitions need patience. Your responsibility: speak clearly, build trust slowly and listen first.")}),
+ ("moksha", (4, 8, 12), ("ಮೋಕ್ಷ", "Moksha"), ("ಮನಃಶಾಂತಿ, ಬಿಟ್ಟುಕೊಡುವ ಶಕ್ತಿ ಮತ್ತು ವಿಶ್ರಾಂತಿ", "inner peace, letting go and rest"),
+  {"strong": ("ಮನಃಶಾಂತಿ ಮತ್ತು ವಿಶ್ರಾಂತಿಗೆ ಬೆಂಬಲ ಇದೆ. ನಿಮ್ಮ ಹೊಣೆ: ಮನೆಯ ಶಾಂತಿಯನ್ನು ಕಾಪಾಡಿ ಮತ್ತು ಸೇವೆ ಅಥವಾ ದಾನದ ಮೂಲಕ ಹಂಚಿ.",
+              "Inner peace and rest are supported. Your responsibility: protect the peace of your home and share through service or giving."),
+   "mixed": ("ಶಾಂತಿ ಮತ್ತು ವಿಶ್ರಾಂತಿ ಕೆಲವೊಮ್ಮೆ ಸಿಗುತ್ತದೆ. ನಿಮ್ಮ ಹೊಣೆ: ದಿನಕ್ಕೆ ಸ್ವಲ್ಪ ಶಾಂತ ಸಮಯ ಇರಿಸಿ ಮತ್ತು ಖರ್ಚಿಗೆ ಮಿತಿ ಹಾಕಿ.",
+             "Peace and rest come in part. Your responsibility: keep a little quiet time each day and put a limit on spending."),
+   "weak": ("ಮನಃಶಾಂತಿ ಮತ್ತು ವಿಶ್ರಾಂತಿಯನ್ನು ಕಾಪಾಡಿಕೊಳ್ಳಬೇಕು. ನಿಮ್ಮ ಹೊಣೆ: ಶಾಂತ ಸಮಯ ಮೀಸಲಿಡಿ, ಜೀವನವನ್ನು ಸರಳಗೊಳಿಸಿ, ಖರ್ಚನ್ನು ನಿಯಂತ್ರಿಸಿ.",
+            "Peace of mind and rest must be protected. Your responsibility: set aside quiet time, simplify life and keep spending in check.")}),
+)
+
+
+def purushartha(c, lang="en"):
+    """Balance of the four aims of life, from the strength of the three houses that carry each."""
+    kn = lang == "kn"
+    i = 0 if kn else 1
+    bb = {x["house"]: x["status"] for x in c.get("bhavabala") or []}
+    val = {"strong": 2, "mixed": 1, "weak": 0}
+    out = []
+    for key, hs, name, what, txt in AIMS:
+        sc = [val[bb[h]] for h in hs if h in bb]
+        if not sc:
+            continue
+        avg = sum(sc) / len(sc)
+        lv = "strong" if avg >= 1.5 else "mixed" if avg >= 0.8 else "weak"
+        out.append({"key": key, "name": name[i], "what": what[i], "level": lv, "score": round(avg, 2),
+                    "houses": list(hs), "text": txt[lv][i]})
     return out
