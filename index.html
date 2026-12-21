@@ -282,6 +282,8 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 .slot.past{opacity:.45}.slot.past .tm{text-decoration:line-through}.slot.now{outline:2px solid #c9795a;outline-offset:-2px;border-radius:14px}.slot.now .tm::after{content:" ●";color:#c9795a}
 
 .slot .tm .nd{display:block;font-size:11px;font-weight:600;color:#c9795a;margin-top:2px}
+
+details.more{margin:6px 0 12px}details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:22px;background:#e7eede;color:#4f6b54;font-weight:700}details.more>summary::before{content:none!important}details.more>summary::after{content:'▾';font-size:14px}details.more[open]>summary::after{content:'▴'}details.more>.seg,details.more>.card{margin-top:10px}
 }
 </style>
 </head>
@@ -536,6 +538,7 @@ function ananCards(d){
   <div class="card"><h2>${t('panch')}</h2><div class="mute">${t('panchP')}</div><div>${pkRow(d.panchaka.paksha)}</div><div class="mute" style="margin-top:6px">${t('panchM')}</div><div>${pkRow(d.panchaka.masa)}</div><div class="note">${t('panchN')}</div></div>
   <div class="card"><h2>${t('yogiD')}</h2><div class="kv"><span>${t('yogiD')}</span><b>${d.yogini_direction}</b></div><div class="note">${t('yogiN')}</div></div>`;
 }
+let moreOpen=false;
 async function rToday(keep){
   const el=$('#s-today'); if(!keep)el.innerHTML=`<div class="loading">${t('loading')}</div>`;
   try{
@@ -580,10 +583,12 @@ async function rToday(keep){
       <div class="bt sm"><small>${t('sunrise')}</small><b>${d.sunrise}</b></div>
       <div class="bt sm"><small>${t('sunset')}</small><b>${d.sunset}</b></div>
     </div>
-    <div class="seg sm" id="sysTabs"><button data-s="ontikoppal" class="${sysm==='ontikoppal'?'on':''}">${t('sysOnt')}</button><button data-s="modern" class="${sysm==='modern'?'on':''}">${t('sysMod')}</button></div>
-    <div class="mute" style="margin:-2px 2px 8px;font-size:12px">${d.system==='ontikoppal'?t('sysOntNote'):(sysm==='ontikoppal'?t('sysFall'):t('sysModNote'))}</div>
     <div class="card"><h2>${t('bestH')}</h2>${best.map(x=>row(x,'f')).join('')}</div>
     <div class="card"><h2>${t('avoidH')}</h2>${avoid.map(x=>row(x,'e')).join('')}</div>
+    ${myBala(d)}
+    <details class="more" id="moreD" ${moreOpen?'open':''}><summary>${lang==='kn'?'ಇನ್ನಷ್ಟು ವಿವರಗಳು':'More details'}</summary>
+    <div class="seg sm" id="sysTabs"><button data-s="ontikoppal" class="${sysm==='ontikoppal'?'on':''}">${t('sysOnt')}</button><button data-s="modern" class="${sysm==='modern'?'on':''}">${t('sysMod')}</button></div>
+    <div class="mute" style="margin:-2px 2px 8px;font-size:12px">${d.system==='ontikoppal'?t('sysOntNote'):(sysm==='ontikoppal'?t('sysFall'):t('sysModNote'))}</div>
     <div class="card"><h2>${t('tithi')}</h2>${lim(d.tithi)}</div>
     <div class="card"><h2>${t('nak')}</h2>${lim(d.nakshatra)}</div>
     <div class="card"><h2>${t('yoga')}</h2>${lim(d.yoga)}</div>
@@ -592,17 +597,15 @@ async function rToday(keep){
       ${kv(t('sunrise'),d.sunrise)}${kv(t('sunset'),d.sunset)}${kv(t('moonrise'),d.moonrise||'—')}${kv(t('moonset'),d.moonset||'—')}
       ${kv(t('dinamana'),d.dinamana_ghati+' '+t('ghati')+' ('+d.dinamana_hours+' h)')}
       ${kv(t('sunrasi'),d.sun_rasi)}${kv(t('moonrasi'),d.moon_rasi)}</div>
-    <div class="card"><h2><span class="pill f">${t('goodT')}</span></h2>
-      ${kv(t('abhijit'),span(d.abhijit_muhurta))}${kv(t('brahma'),span(d.brahma_muhurta))}</div>
-    <div class="card"><h2><span class="pill e">${t('badT')}</span></h2>
-      ${kv(t('rahu'),span(d.rahu_kala))}${kv(t('yama'),span(d.yamaganda))}${kv(t('gulika'),span(d.gulika))}${kv(t('varjyam'),varj)}</div>
     <div class="card"><h2>${t('gowri')} · ${t('dayT')}</h2>${chRows(d.gowri.day)}</div>
     <div class="card"><h2>${t('gowri')} · ${t('nightT')}</h2>${chRows(d.gowri.night)}<div class="note">${t('gowriN')}</div></div>
-    ${ananCards(d)}${myBala(d)}
+    ${ananCards(d)}
     <div class="card"><h2>${t('chog')} · ${t('dayT')}</h2>${chRows(d.choghadiya.day)}</div>
     <div class="card"><h2>${t('chog')} · ${t('nightT')}</h2>${chRows(d.choghadiya.night)}</div>
+    </details>
     <div class="note">${t('conv')}<br>${t('disc')}</div>`;
-    $('#sysTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sysm=b.dataset.s;localStorage.setItem('sys',sysm);fillSel();rToday()};
+    $('#moreD').ontoggle=e=>{moreOpen=e.target.open};
+    $('#sysTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sysm=b.dataset.s;localStorage.setItem('sys',sysm);if(window.fillSel)window.fillSel();rToday(true)};
     const keepY=async()=>{const y=window.scrollY;await rToday(true);window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y))};
     $('#msS').onchange=e=>{localStorage.setItem('mystar',e.target.value);keepY()};$('#msR').onchange=e=>{localStorage.setItem('myrasi',e.target.value);keepY()};
     $('#pv').onclick=()=>{curDate.setDate(curDate.getDate()-1);rToday()};
@@ -1523,6 +1526,7 @@ async function boot(){
     $('#langSel').value=lang;
   };
   $('#sysSel').onchange=e=>{sysm=e.target.value;localStorage.setItem('sys',sysm);render()};
+  window.fillSel=fillSel;
   const setLang=()=>{fillSel();document.documentElement.lang=lang;$('#title').textContent=lang==='kn'?'ಪಂಚಾಂಗ':'Panchanga';buildNav()};
   $('#langSel').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);setLang();render()};
   setLang();render();
