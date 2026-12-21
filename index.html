@@ -278,6 +278,8 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 .pr.past:not([open]){opacity:.62}
 .pr.cur>summary .pm>div:nth-child(3){font-size:14px}
 .dvd{margin-left:18px}
+
+.slot.past{opacity:.45}.slot.past .tm{text-decoration:line-through}.slot.now{outline:2px solid #c9795a;outline-offset:-2px;border-radius:14px}.slot.now .tm::after{content:" ●";color:#c9795a}
 }
 </style>
 </head>
@@ -329,7 +331,7 @@ const T={
   vashya:"Vashya",rajju:"Rajju",ll:"Lagna lord",planet:"Planet",rasi:"Rasi",deg:"Degree",nk:"Nakshatra-pada",nkl:"Nak. lord",
   rl:"Rasi lord",nv:"Navamsa",st:"Status",bh:"House",lord:"Lord",lordin:"Lord in",pls:"Planets",md:"Mahadasha",ad:"Antardasha",
   best:"Best & worst times",bestT:"Best times",avoidT:"Avoid",chog:"Choghadiya",dayT:"Day",nightT:"Night",Amrit:"Amrit",Shubh:"Shubh",Labh:"Labh",Char:"Char",Udveg:"Udveg",Rog:"Rog",Kaal:"Kaal",
-  nextGood:"Next good time",firstGood:"First good time of the day",goodT:"Good time",badT:"Bad time – avoid",avgT:"Average",bestH:"Good times",avoidH:"Bad times – avoid these",
+  nextGood:"Next good time",goodNow:"Good time now",firstGood:"First good time of the day",goodT:"Good time",badT:"Bad time – avoid",avgT:"Average",bestH:"Good times",avoidH:"Bad times – avoid these",
   d_brahma:"Best for prayer, study, meditation",d_abhijit:"Very good for any important work",
   d_rahu:"Avoid starting new or important work",d_yama:"Avoid auspicious or new work",d_gulika:"Avoid new beginnings",d_varjyam:"Avoid auspicious work",
   d_Amrit:"Excellent – good for all work",d_Shubh:"Good – favourable for auspicious work",d_Labh:"Good – gains, business, trade",d_Char:"Average – fine for travel",
@@ -374,7 +376,7 @@ const T={
   vashya:"ವಶ್ಯ",rajju:"ರಜ್ಜು",ll:"ಲಗ್ನಾಧಿಪತಿ",planet:"ಗ್ರಹ",rasi:"ರಾಶಿ",deg:"ಅಂಶ",nk:"ನಕ್ಷತ್ರ-ಪಾದ",nkl:"ನಕ್ಷ. ಅಧಿಪತಿ",
   rl:"ರಾಶ್ಯಾಧಿಪತಿ",nv:"ನವಾಂಶ",st:"ಸ್ಥಿತಿ",bh:"ಭಾವ",lord:"ಅಧಿಪತಿ",lordin:"ಅಧಿಪತಿ ಇರುವ ಭಾವ",pls:"ಗ್ರಹಗಳು",md:"ಮಹಾದಶಾ",ad:"ಅಂತರ್ದಶಾ",
   best:"ಶುಭ ಮತ್ತು ಅಶುಭ ಸಮಯ",bestT:"ಶುಭ ಸಮಯ",avoidT:"ವರ್ಜ್ಯ ಸಮಯ",chog:"ಚೌಘಡಿಯ",dayT:"ಹಗಲು",nightT:"ರಾತ್ರಿ",Amrit:"ಅಮೃತ",Shubh:"ಶುಭ",Labh:"ಲಾಭ",Char:"ಚರ",Udveg:"ಉದ್ವೇಗ",Rog:"ರೋಗ",Kaal:"ಕಾಲ",
-  nextGood:"ಮುಂದಿನ ಶುಭ ಸಮಯ",firstGood:"ಈ ದಿನದ ಮೊದಲ ಶುಭ ಸಮಯ",goodT:"ಶುಭ ಸಮಯ",badT:"ಅಶುಭ ಸಮಯ",avgT:"ಮಧ್ಯಮ",bestH:"ಶುಭ ಸಮಯಗಳು",avoidH:"ಅಶುಭ ಸಮಯಗಳು",
+  nextGood:"ಮುಂದಿನ ಶುಭ ಸಮಯ",goodNow:"ಈಗ ಶುಭ ಸಮಯ",firstGood:"ಈ ದಿನದ ಮೊದಲ ಶುಭ ಸಮಯ",goodT:"ಶುಭ ಸಮಯ",badT:"ಅಶುಭ ಸಮಯ",avgT:"ಮಧ್ಯಮ",bestH:"ಶುಭ ಸಮಯಗಳು",avoidH:"ಅಶುಭ ಸಮಯಗಳು",
   d_brahma:"ಪೂಜೆ, ಅಧ್ಯಯನ, ಧ್ಯಾನಕ್ಕೆ ಉತ್ತಮ",d_abhijit:"ಎಲ್ಲ ಮುಖ್ಯ ಕಾರ್ಯಗಳಿಗೆ ಅತ್ಯಂತ ಶುಭ",
   d_rahu:"ನೂತನ ಅಥವಾ ಮುಖ್ಯ ಕಾರ್ಯಾರಂಭ ನಿಷಿದ್ಧ",d_yama:"ಶುಭ ಅಥವಾ ನೂತನ ಕಾರ್ಯ ನಿಷಿದ್ಧ",d_gulika:"ನೂತನ ಆರಂಭ ನಿಷಿದ್ಧ",d_varjyam:"ಶುಭ ಕಾರ್ಯ ನಿಷಿದ್ಧ",
   d_Amrit:"ಅತ್ಯುತ್ತಮ – ಎಲ್ಲ ಕಾರ್ಯಗಳಿಗೂ ಶುಭ",d_Shubh:"ಶುಭ – ಮಂಗಳ ಕಾರ್ಯಕ್ಕೆ ಅನುಕೂಲ",d_Labh:"ಶುಭ – ಲಾಭ, ವ್ಯಾಪಾರಕ್ಕೆ ಉತ್ತಮ",d_Char:"ಮಧ್ಯಮ – ಪ್ರಯಾಣಕ್ಕೆ ಯೋಗ್ಯ",
@@ -550,11 +552,15 @@ async function rToday(){
     d.varjyam.forEach(v=>avoid.push([t('varjyam'),v.start+' – '+v.end,t('d_varjyam')]));
     ch.filter(x=>x.kind==='bad').forEach(x=>avoid.push([t(x.name),x.start+' – '+x.end,t('d_'+x.name)]));
     avoid.sort((p,q)=>p[1]<q[1]?-1:1);
-    const row=(p,cls)=>`<div class="slot ${cls}"><div><span class="nm">${p[0]}</span><span class="ds">${p[2]}</span></div><div class="tm">${p[1]}</div></div>`;
     const nowHM=(()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')})();
     const isToday=iso(curDate)===iso(new Date());
-    const nxtP=best.find(x=>!isToday||x[1].split(' – ')[1]>nowHM)||best[0];
-    const nxt=nxtP?[nxtP[0],nxtP[1],nxtP[2],isToday?t('nextGood'):t('firstGood')]:null;
+    const slotState=p=>{if(!isToday)return '';const m=String(p[1]).match(/(\d\d:\d\d)\D+(\d\d:\d\d)/);if(!m)return '';const a=m[1],b=m[2],sr=d.sunrise;
+      if(b<a)return nowHM>=a||nowHM<b?'now':'';
+      if(a<sr){return nowHM<sr?(nowHM>=a&&nowHM<b?'now':nowHM>=b?'past':''):''}
+      return nowHM>=b?'past':nowHM>=a?'now':''};
+    const row=(p,cls)=>`<div class="slot ${cls} ${slotState(p)}"><div><span class="nm">${p[0]}</span><span class="ds">${p[2]}</span></div><div class="tm">${p[1]}</div></div>`;
+    const nxtP=isToday?best.find(x=>slotState(x)===''&&x[1].split(' – ')[0]>nowHM)||best.find(x=>slotState(x)==='now')||null:best[0];
+    const nxt=nxtP?[nxtP[0],nxtP[1],nxtP[2],isToday?(slotState(nxtP)==='now'?t('goodNow'):t('nextGood')):t('firstGood')]:null;
     const kindTxt={good:t('goodT'),bad:t('badT'),neutral:t('avgT')};
     const chRows=a=>a.map(x=>`<div class="kv"><span><span class="pill ${x.kind==='good'?'f':x.kind==='bad'?'e':''}">${t(x.name)}</span> <small class="mute">${kindTxt[x.kind]}</small></span><b>${x.start} – ${x.end}</b></div>`).join('');
     el.innerHTML=`
