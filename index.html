@@ -603,7 +603,8 @@ async function rToday(){
     <div class="card"><h2>${t('chog')} · ${t('nightT')}</h2>${chRows(d.choghadiya.night)}</div>
     <div class="note">${t('conv')}<br>${t('disc')}</div>`;
     $('#sysTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sysm=b.dataset.s;localStorage.setItem('sys',sysm);fillSel();rToday()};
-    $('#msS').onchange=e=>{localStorage.setItem('mystar',e.target.value);rToday()};$('#msR').onchange=e=>{localStorage.setItem('myrasi',e.target.value);rToday()};
+    const keepY=async()=>{const y=window.scrollY;await rToday();window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y))};
+    $('#msS').onchange=e=>{localStorage.setItem('mystar',e.target.value);keepY()};$('#msR').onchange=e=>{localStorage.setItem('myrasi',e.target.value);keepY()};
     $('#pv').onclick=()=>{curDate.setDate(curDate.getDate()-1);rToday()};
     $('#nx').onclick=()=>{curDate.setDate(curDate.getDate()+1);rToday()};
     $('#td').onclick=()=>{curDate=new Date();rToday()};
