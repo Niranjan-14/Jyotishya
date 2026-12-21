@@ -677,9 +677,33 @@ function lifeOnePage(j){
    ${sec(L('ನಿಮ್ಮ ಬಲಗಳು','Your strengths'),st.map(x=>`<div style="margin:4px 0">${x}</div>`).join(''))}
    ${sec(L('ಬೆಳೆಸಿಕೊಳ್ಳಬೇಕಾದ ಕ್ಷೇತ್ರಗಳು','Where to grow'),dr+dr2+dr3)}
    ${sec(L('ನಿಮ್ಮ ಹೊಣೆಗಳು (ಧರ್ಮ, ಅರ್ಥ, ಕಾಮ, ಮೋಕ್ಷ)','Your responsibilities (the four aims of life)'),pr+lesson)}
-   ${sec(L('ಈಗಿನ ಹಂತ','The phase you are in'),ph)}
+   ${sec(L('ಈಗಿನ ಹಂತ','The phase you are in'),ph+((j.phases&&j.phases.saturn)?`<div style="margin-top:6px">${L('ಶನಿ','Saturn')}: ${j.phases.saturn.title} — ${j.phases.saturn.do}</div>`:''))}
    <div class="mute" style="font-size:12px;margin-top:10px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು ಮತ್ತು ಸೂಚನೆಗಳು, ಭವಿಷ್ಯವಲ್ಲ.','These are tendencies and suggestions, not predictions.')}</div></div>`;
   }catch(e){return ''}
+}
+
+/* ---------------- Saturn and Jupiter phases ---------------- */
+function phasesCard(j){
+  try{
+  const P=j.phases;if(!P)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const col={care:'var(--accent)',mixed:'#b8963f',good:'var(--brand)'};
+  const blk=(nm,x,extra)=>`<div style="border-left:4px solid ${col[x.kind]};padding:2px 0 2px 10px;margin:10px 0">
+    <div style="font-weight:700">${x.title.startsWith(nm)?x.title:nm+': '+x.title}</div>
+    <div class="mute" style="font-size:12px">${L('ರಾಶಿ','Sign')}: ${x.rasi} · ${L(`ನಿಮ್ಮ ಚಂದ್ರನಿಂದ: ${x.house}ನೇ ಮನೆ`,`from your Moon: house ${x.house}`)} · ${x.since} – ${x.until}</div>
+    <div style="margin:6px 0">${x.about}</div>
+    <div><b>${L('ಮಾಡಿ','Do')}:</b> ${x.do}</div><div><b>${L('ತಪ್ಪಿಸಿ','Avoid')}:</b> ${x.avoid}</div>${extra||''}</div>`;
+  const s=P.saturn,g=P.jupiter;
+  let ss='';
+  if(s.sade_sati){const q=s.sade_sati;ss=`<div class="note" style="font-size:13px">${q.now?L(`ಈಗ ಸಾಡೇಸಾತಿ ಅವಧಿಯಲ್ಲಿದ್ದೀರಿ: ${q.start} ರಿಂದ ${q.end} ವರೆಗೆ.`,`You are inside a Sade Sati span: ${q.start} to ${q.end}.`):L(`ಮುಂದಿನ ಸಾಡೇಸಾತಿ: ${q.start} ರಿಂದ ${q.end} ವರೆಗೆ.`,`Next Sade Sati: ${q.start} to ${q.end}.`)}</div>`}
+  const tl=(s.timeline||[]),ci=tl.findIndex(x=>x.now);
+  const pick=ci>=0?tl.slice(Math.max(0,ci-2),ci+4):tl.filter(x=>!x.past).slice(0,4);
+  const tlh=pick.length?`<details class="dtl"><summary>${L('ಶನಿಯ ಹಂತಗಳ ಸಮಯ ರೇಖೆ','Saturn phases timeline')}</summary>${pick.map(x=>`<div style="padding:6px 8px;margin:4px 0;border-radius:8px;background:${x.now?'var(--soft)':'transparent'};${x.past?'opacity:.6':''}"><b>${x.title}</b><div class="mute" style="font-size:12px">${x.rasi} · ${x.start} – ${x.end}${x.now?' · '+L('ಈಗ','now'):''}</div></div>`).join('')}</details>`:'';
+  const nx=g.next_good?`<div class="note" style="font-size:13px">${L(`ಗುರುವಿನ ಮುಂದಿನ ಅನುಕೂಲ ಸ್ಥಾನ: ${g.next_good.rasi} (${g.next_good.house}ನೇ ಮನೆ), ${g.next_good.start} ರಿಂದ.`,`Jupiter's next supportive place: ${g.next_good.rasi} (house ${g.next_good.house}), from ${g.next_good.start}.`)}</div>`:'';
+  return `<div class="card" id="phc"><h2>${L('ಶನಿ ಮತ್ತು ಗುರುವಿನ ಹಂತಗಳು','Saturn and Jupiter phases')}</h2>
+   <div class="mute">${L('ಈ ಎರಡು ನಿಧಾನ ಗ್ರಹಗಳು ವರ್ಷಗಟ್ಟಲೆ ಒಂದೇ ರಾಶಿಯಲ್ಲಿರುತ್ತವೆ; ಹಾಗಾಗಿ ಜೀವನದ ದೊಡ್ಡ ಹಂತಗಳನ್ನು ಇವು ಸೂಚಿಸುತ್ತವೆ. ನಿಮ್ಮ ಜನ್ಮ ಚಂದ್ರನಿಂದ ಎಣಿಸಲಾಗಿದೆ.','These two slow planets stay in one sign for years, so they mark the big seasons of life. Counted from your birth Moon.')}</div>
+   ${blk(L('ಶನಿ','Saturn'),s,ss)}${tlh}${blk(L('ಗುರು','Jupiter'),g,nx)}
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಘಟನೆಗಳ ಭವಿಷ್ಯವಲ್ಲ. ದಿನಾಂಕಗಳು ತಿಂಗಳ ಮಟ್ಟದ ಅಂದಾಜು.','These are tendencies, not predictions of events. Dates are to the month.')}</div></div>`;
+  }catch(e){console.error('phases',e);return ''}
 }
 function reflectCard(j){if(!j.dasha_phala||!runLords(j).length)return '';JR_J=j;return `<div class="card" id="jr">${jrInner()}</div>`}
 document.addEventListener('click',e=>{
@@ -1504,7 +1528,7 @@ function chartTabs(j){
     <div id="dv-yog" hidden>${yoginiMine(j)}<div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${mineCard('c_av',j)}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
   <div class="cp" id="cp-bala" hidden>${guideHtml('c_bala')}${mineCard('c_bala',j)}${balaView(j.shadbala)}</div>
-  <div class="cp" id="cp-goch" hidden>${guideHtml('c_goch')}${mineCard('c_goch',j)}${gochView(j.gochara)}</div>`;
+  <div class="cp" id="cp-goch" hidden>${guideHtml('c_goch')}${mineCard('c_goch',j)}${phasesCard(j)}${gochView(j.gochara)}</div>`;
 }
 function foldCards(root){
   const kn=lang==='kn',L=(a,b)=>kn?a:b;

@@ -15,6 +15,7 @@ import dashareading
 import yogas
 import bhavesha
 import lifeareas
+import phases
 import grahabhava
 import phalayoga
 import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svlagna, remedies, janmadosha
@@ -269,6 +270,8 @@ def post_chart(r: ChartReq):
     _en = c["bhavesha"] if lang_of(r.lang) != "kn" else bhavesha.compute(lons, lag, c["shadbala"]["rows"], "en")
     c["life_areas"] = lifeareas.compute(c, lang_of(r.lang), _en)
     c["purushartha"] = lifeareas.purushartha(c, lang_of(r.lang))
+    _ist = ZoneInfo("Asia/Kolkata")
+    c["phases"] = phases.compute(c["moon"]["rasi_no"], datetime.now(_ist), _ist, lang_of(r.lang))
     c["grahabhava"] = grahabhava.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["conjunctions"] = conjunct.compute(lons, lag, lang_of(r.lang)) + trigraha.compute(lons, lag, lang_of(r.lang)) + chaturgraha.compute(lons, lag, lang_of(r.lang))
     c["gochara"] = ref.transits(A.rasi_of(lons["Moon"]), lag, datetime.now(dt.tzinfo), sy, lang_of(r.lang))
