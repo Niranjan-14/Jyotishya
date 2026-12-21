@@ -264,6 +264,20 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 .jrres{display:flex;gap:6px}.jrres button{flex:1;border:1px solid #e6dccb;background:#fbf7f0;color:#26352a;border-radius:14px;padding:10px 4px;font-weight:600;font-size:13px}.jrres button.on{background:#5f7a63;color:#fff;border-color:#5f7a63}
 .jlink{border:0;background:none;color:#6d7d70;text-decoration:underline;font-size:13px;margin-top:8px;padding:4px 0}
 .rz{padding:11px 0;border-bottom:1px solid #eadfcd}.rz:last-child{border:0}.rz.now{background:#e6ecdc;border-radius:18px;padding:12px 14px;margin:6px 0;border:0}
+
+/* dasha timeline (screen) */
+#dv-vim{position:relative}
+.pr:not(.ad){margin-left:18px;position:relative;overflow:visible}
+.pr:not(.ad)::before{content:"";position:absolute;left:-13px;top:-9px;bottom:-9px;width:2px;background:#d9ceb9}
+.pr:not(.ad)::after{content:"";position:absolute;left:-18px;top:22px;width:12px;height:12px;border-radius:50%;background:#f2ebdf;border:2px solid #b8ad96;box-sizing:border-box}
+.pr.cur:not(.ad)::after{background:#c9795a;border-color:#c9795a;box-shadow:0 0 0 5px rgba(201,121,90,.2)}
+.pr.past:not(.ad)::after{background:#9db39f;border-color:#9db39f}
+.pr.cur:not(.ad){border-color:#c9795a;box-shadow:0 8px 22px rgba(201,121,90,.15)}
+.pr.past:not([open]),.pr.fut:not([open]){opacity:.86}
+.pr.past:not([open])>summary .pm>div:nth-child(n+3),.pr.fut:not([open])>summary .pm>div:nth-child(n+3){display:none}
+.pr.past:not([open]){opacity:.62}
+.pr.cur>summary .pm>div:nth-child(3){font-size:14px}
+.dvd{margin-left:18px}
 }
 </style>
 </head>
@@ -729,16 +743,14 @@ function sumPts(key){
 function jpBlock(md,ad){
   const P=SUMJ&&SUMJ.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b;
   const e=P&&P.jp&&P.jp[md]&&P.jp[md][ad];if(!e)return '';
-  return `<div style="margin:8px 0 2px"><b>${L('ಜಾತಕ ಪಾರಿಜಾತ — ಈ ದಶೆ-ಭುಕ್ತಿಗೆ ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಫಲ','Jataka Parijata: the book\'s general result for this dasha and bhukti')}</b></div>
-   ${e.good.length?`<div>${e.good.join(' · ')}</div>`:''}${e.care.length?`<div class="mute">⚑ ${e.care.join(' · ')}</div>`:''}
-   <small class="mute">[${e.source}] · ${L('ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಹೇಳಿಕೆ, ಜಾತಕದ ಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಅಲ್ಲ','a general statement, not adjusted to this chart')}</small>`;
+  return `<div style="margin:8px 0 2px"><b>${L('ಈ ದಶೆ-ಭುಕ್ತಿಯ ಸಾಮಾನ್ಯ ಫಲ','General tendency of this dasha and bhukti')}</b></div>
+   ${e.good.length?`<div>${e.good.join(' · ')}</div>`:''}${e.care.length?`<div class="mute">⚑ ${e.care.join(' · ')}</div>`:''}`;
 }
 function pdBlock(md,ad){
   const P=SUMJ&&SUMJ.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b;
   const e=P&&P.pd&&P.pd[md]&&P.pd[md][ad];if(!e)return '';
-  return `<div style="margin:8px 0 2px"><b>${L('ಫಲದೀಪಿಕಾ — ಈ ದಶೆ-ಭುಕ್ತಿಗೆ ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಫಲ','Phaladeepika: the book\'s general result for this dasha and bhukti')}</b></div>
-   ${e.good.length?`<div>${e.good.join(' · ')}</div>`:''}${e.care.length?`<div class="mute">⚑ ${e.care.join(' · ')}</div>`:''}
-   <small class="mute">[${e.source}] · ${L('ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಹೇಳಿಕೆ, ಜಾತಕದ ಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಅಲ್ಲ','a general statement, not adjusted to this chart')}</small>`;
+  return `<div style="margin:8px 0 2px"><b>${L('ಈ ದಶೆ-ಭುಕ್ತಿಯ ಇನ್ನಷ್ಟು ಫಲ','More on this dasha and bhukti')}</b></div>
+   ${e.good.length?`<div>${e.good.join(' · ')}</div>`:''}${e.care.length?`<div class="mute">⚑ ${e.care.join(' · ')}</div>`:''}`;
 }
 function mergeBlock(md,ad){
   const P=SUMJ&&SUMJ.dasha_phala,kn=lang==='kn',L=(a,b)=>kn?a:b;
@@ -753,9 +765,9 @@ function mergeBlock(md,ad){
   const fmt=a=>a.map(x=>x.t+(x.n.size>1?' ✓':'')).join(' · ');
   const g=all.filter(x=>x.tone==='g'),c=all.filter(x=>x.tone==='c'),both=all.some(x=>x.n.size>1);
   const src=[e1&&e1.source,e2&&e2.source].filter(Boolean).join(' · ');
-  return `<div style="margin:8px 0 2px"><b>${L('ಗ್ರಂಥಗಳ ಫಲ (ಜಾತಕ ಪಾರಿಜಾತ, ಫಲದೀಪಿಕಾ)','Book results (Jataka Parijata, Phaladeepika)')}</b></div>
+  return `<div style="margin:8px 0 2px"><b>${L('ಈ ದಶೆ-ಭುಕ್ತಿಯ ಫಲ','What this period tends to bring')}</b></div>
    ${g.length?`<div>${fmt(g)}</div>`:''}${c.length?`<div class="mute">⚑ ${fmt(c)}</div>`:''}
-   <small class="mute">${both?L('✓ = ಎರಡೂ ಗ್ರಂಥಗಳಲ್ಲಿ ಇದೆ · ','✓ = in both books · '):''}[${src}] · ${L('ಗ್ರಂಥದ ಸಾಮಾನ್ಯ ಹೇಳಿಕೆ, ಜಾತಕದ ಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಅಲ್ಲ','a general statement, not adjusted to this chart')}</small>`;
+   <small class="mute">${both?L('✓ = ಹೆಚ್ಚು ಒತ್ತು ಪಡೆದ ಅಂಶ · ','✓ = stressed more strongly · '):''}${L('ಸಾಮಾನ್ಯ ಪ್ರವೃತ್ತಿ, ನಿರ್ದಿಷ್ಟ ಘಟನೆಯಲ್ಲ','a general tendency, not a specific event')}</small>`;
 }
 function reflectQs(rating){
   const kn=lang==='kn',L=(a,b)=>kn?a:b;
@@ -828,7 +840,7 @@ function summaryCard(j){
 function dpMarks(m){const D=SUMJ.dasha_periods;return `<div class="mk">${D.order.map(a=>`<span class="${m[a]}">${D.names[a]}</span>`).join('')}</div>`}
 function dpPts(key){
   const v=SUMJ.dasha_reading[key];if(!v)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b,nm=SUMJ.dasha_phala.names[key];
-  const row=(c,t,s)=>`<div class="kv"><span class="pill ${c}">${c==='f'?'＋':'－'}</span><b style="text-align:left;font-weight:500">${t} <small class="mute">[${s}]</small></b></div>`;
+  const row=(c,t,s)=>`<div class="kv"><span class="pill ${c}">${c==='f'?'＋':'－'}</span><b style="text-align:left;font-weight:500">${t}</b></div>`;
   const rows=v.best.map(b=>row('f',b.t,b.src)).join('')+v.care.map(b=>row('e',b.t,b.src)).join('')+v.areas.map(a=>row(a.tone==='+'?'f':'e','<u>'+a.area+'</u>: '+a.t,a.src)).join('');
   return `<div style="margin-top:8px"><b>${nm}</b></div>${rows||`<div class="mute" style="font-size:13px">${L('ಗ್ರಂಥದಲ್ಲಿ ವಿಶೇಷ ಫಲ ಹೇಳಿಲ್ಲ','No specific result given in the book')}</div>`}${v.health.length?`<div class="note">${L('ಆರೋಗ್ಯದಲ್ಲಿ ಗಮನಿಸಬೇಕಾದ ಭಾಗ','Areas needing care')}: ${v.health.join(', ')}</div>`:''}`;
 }
@@ -847,7 +859,7 @@ function dpRow(kind,md,ad,s,e,open){
     body=`<div style="padding:0 8px 8px">${dpPts(md)}<div style="margin:10px 0 2px"><b>${L('ಭುಕ್ತಿಗಳು','Antardashas')}</b></div>${body}</div>`;
   }else{
     const reasons=(v.note||'').split(' | ').filter(x=>x).map(x=>`<div class="kv"><b style="text-align:left;font-weight:500">${x}</b></div>`).join('');
-    const full=(info.good.length||info.bad.length)?`<div style="margin:6px 0 2px"><b>${L('ಬೃಹತ್ ಪಾರಾಶರ ಹೋರಾ ಪ್ರಕಾರ ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುವ ಫಲ','Results that fit this chart (BPHS)')}</b> <small class="mute">[${info.refs.map(r=>(kn?'ಅ.':'ch.')+r).join(', ')}]</small></div>${info.good.length?`<div class="kv"><span class="pill f">＋</span><b style="text-align:left;font-weight:500">${info.good.join(', ')}</b></div>`:''}${info.bad.length?`<div class="kv"><span class="pill e">－</span><b style="text-align:left;font-weight:500">${info.bad.join(', ')}</b></div>`:''}${info.good.length&&info.bad.length?`<div class="note">${L('ಶುಭ ಮತ್ತು ಅಶುಭ ಎರಡೂ ಷರತ್ತುಗಳು ಹೊಂದುತ್ತವೆ; ಆದ್ದರಿಂದ ಮಿಶ್ರ ಫಲ.','Both favourable and unfavourable conditions hold, so the result is mixed.')}</div>`:''}`:`<div class="mute" style="font-size:13px;margin:6px 0">${L('ಈ ಜೋಡಿಗೆ ಗ್ರಂಥದ ಷರತ್ತುಗಳು ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುತ್ತಿಲ್ಲ; ಸಾಮಾನ್ಯ ಫಲ ಮಾತ್ರ ಕೆಳಗಿದೆ.','No condition of the book for this pair holds in this chart; only the general results are below.')}</div>`;
+    const full=(info.good.length||info.bad.length)?`<div style="margin:6px 0 2px"><b>${L('ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುವ ಫಲ','Results that fit this chart')}</b></div>${info.good.length?`<div class="kv"><span class="pill f">＋</span><b style="text-align:left;font-weight:500">${info.good.join(', ')}</b></div>`:''}${info.bad.length?`<div class="kv"><span class="pill e">－</span><b style="text-align:left;font-weight:500">${info.bad.join(', ')}</b></div>`:''}${info.good.length&&info.bad.length?`<div class="note">${L('ಶುಭ ಮತ್ತು ಅಶುಭ ಎರಡೂ ಷರತ್ತುಗಳು ಹೊಂದುತ್ತವೆ; ಆದ್ದರಿಂದ ಮಿಶ್ರ ಫಲ.','Both favourable and unfavourable conditions hold, so the result is mixed.')}</div>`:''}`:`<div class="mute" style="font-size:13px;margin:6px 0">${L('ಈ ಜೋಡಿಗೆ ಗ್ರಂಥದ ಷರತ್ತುಗಳು ಈ ಜಾತಕದಲ್ಲಿ ಹೊಂದುತ್ತಿಲ್ಲ; ಸಾಮಾನ್ಯ ಫಲ ಮಾತ್ರ ಕೆಳಗಿದೆ.','No condition of the book for this pair holds in this chart; only the general results are below.')}</div>`;
     body=`<div style="padding:0 10px 10px">${full}${reasons}${mergeBlock(md,ad)}<details class="dtl"><summary>${L('ಈ ಎರಡು ಗ್ರಹಗಳ ಸಾಮಾನ್ಯ ಫಲ (ಪ್ರತಿ ಅವಧಿಯಲ್ಲಿ ಒಂದೇ)','General results of these two planets (the same in every period)')}</summary>${dpPts(ad)}${dpPts(md)}</details></div>`;
   }
   return `<details class="pr ${ad?'ad':''} ${st}" ${open?'open':''} data-s="${s}" data-e="${e}"><summary><div class="bar" style="background:${col}"></div><div class="pm">
@@ -898,7 +910,7 @@ function readCard(j){
   const n=new Date(),now=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours(),n.getMinutes(),n.getSeconds());
   let cur=null;try{const m=j.dasha.mahadasha.find(x=>pms(x.start_dt)<=now&&now<pms(x.end_dt));cur=m&&m.key}catch(e){}
   const stl={strong:L('ಬಲಿಷ್ಠ','Strong'),weak:L('ಬಲಹೀನ','Weak'),mixed:L('ಮಿಶ್ರ','Mixed')};
-  const src=x=>`<small class="mute"> [${x}]</small>`;
+  const src=x=>'';
   const blk=(p,v)=>{
     const best=v.best.map(b=>`<div class="kv"><span class="pill f">＋</span><b style="text-align:left;font-weight:500">${b.t}${src(b.src)}</b></div>`).join('');
     const care=v.care.map(b=>`<div class="kv"><span class="pill e">－</span><b style="text-align:left;font-weight:500">${b.t}${src(b.src)}</b></div>`).join('');
@@ -911,8 +923,8 @@ function readCard(j){
     return tm+bp+(best?`<h3 style="margin:8px 0 4px;font-size:14px">${L('ಶುಭ ಫಲ','Favourable results')}</h3>${best}`:'')+(care?`<h3 style="margin:8px 0 4px;font-size:14px">${L('ಎಚ್ಚರ ಬೇಕಾದ ಅಂಶ','Points needing care')}</h3>${care}`:'')+(ar?`<h3 style="margin:8px 0 4px;font-size:14px">${L('ಭಾವಾಧಿಪತ್ಯದ ಫಲ','Results as lord of houses')}</h3>${ar}`:'')+via+hl;
   };
   const order=Object.keys(R).sort((a,b)=>(a===cur?-1:b===cur?1:0));
-  return `<div class="card"><h2>${L('ದಶಾ ಫಲ (ಫಲದೀಪಿಕಾ ಆಧಾರ)','Dasha results (from Phaladeepika)')}</h2>
-   <div class="note">${L('ಪ್ರತಿ ಸಾಲಿನ ಕೊನೆಯ [ ] ನಲ್ಲಿ ಗ್ರಂಥದ ಅಧ್ಯಾಯ.ಶ್ಲೋಕ ಇದೆ. ಗ್ರಹ ಬಲಿಷ್ಠವಿದ್ದಾಗ ಶುಭ ಫಲ, ಬಲಹೀನವಾದಾಗ ಎಚ್ಚರದ ಫಲ ಎಂದು ಗ್ರಂಥ ಹೇಳುತ್ತದೆ. ಇವು ಪ್ರವೃತ್ತಿಗಳು, ನಿರ್ದಿಷ್ಟ ಘಟನೆ ಅಥವಾ ದಿನಾಂಕದ ಭವಿಷ್ಯವಲ್ಲ. ಭುಕ್ತಿಯ ಫಲಕ್ಕೆ ದಶಾನಾಥ ಮತ್ತು ಭುಕ್ತಿನಾಥ ಇಬ್ಬರ ಕಾರ್ಡ್ ಓದಿ.','The [ ] at the end of each line gives the book\'s chapter.verse. The book gives favourable results when a planet is strong and cautionary ones when weak. These are tendencies, not predictions of events or dates. For a sub-period, read the cards of both the mahadasha lord and the antardasha lord.')}</div>
+  return `<div class="card"><h2>${L('ದಶಾ ಫಲ','Dasha results')}</h2>
+   <div class="note">${L('ಗ್ರಹ ಬಲಿಷ್ಠವಿದ್ದಾಗ ಶುಭ ಫಲ, ಬಲಹೀನವಾದಾಗ ಎಚ್ಚರದ ಫಲ ಎಂದು ಶಾಸ್ತ್ರ ಹೇಳುತ್ತದೆ. ಇವು ಪ್ರವೃತ್ತಿಗಳು, ನಿರ್ದಿಷ್ಟ ಘಟನೆ ಅಥವಾ ದಿನಾಂಕದ ಭವಿಷ್ಯವಲ್ಲ. ಭುಕ್ತಿಯ ಫಲಕ್ಕೆ ದಶಾನಾಥ ಮತ್ತು ಭುಕ್ತಿನಾಥ ಇಬ್ಬರ ಕಾರ್ಡ್ ಓದಿ.','Favourable results show when a planet is strong, and cautionary ones when it is weak. These are tendencies, not predictions of events or dates. For a sub-period, read the cards of both the mahadasha lord and the antardasha lord.')}</div>
    ${order.map(p=>{const v=R[p];return `<details class="dn l1" ${p===cur?'open':''}><summary><span>${P.names[p]} <span class="dchip ${v.state==='strong'?'good':v.state==='weak'?'hard':'mixed'}">${stl[v.state]}</span>${p===cur?' ⭐':''}</span></summary>${blk(p,v)}</details>`}).join('')}</div>`;
 }
 function dashaTree(dasha,sysKey='vim',id='dtree'){
@@ -1090,11 +1102,11 @@ function avPhalaCard(j){
   const a=j.av_phala;if(!a)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
   const col={good:'#2e7d4f',mixed:'#b9770e',low:'#b3261e'};
   const nat=a.natal.map(p=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${p.planet}</b> — ${p.dots}/8 <span style="color:${col[p.level]};font-weight:700">${p.net>0?'+':''}${p.net}</span></summary>
-    <div>${p.text}</div>${p.notes.map(n=>`<div class="mute">${n}</div>`).join('')}<small class="mute">[${p.source}]</small></details>`).join('');
+    <div>${p.text}</div>${p.notes.map(n=>`<div class="mute">${n}</div>`).join('')}</details>`).join('');
   const t=a.transit;
   const tr=`<div style="margin:6px 0"><b style="color:${col[t.level]}">${t.total} / ${t.max}</b> — ${t.text}</div>
-    <div class="mute" style="font-size:13px">${t.parts.map(x=>`${x.planet} ${x.rasi}: <b style="color:${col[x.level]}">${x.dots}</b>`).join(' · ')}</div><small class="mute">[${t.source}]</small>`;
-  return `<div class="card"><h2>${L('ಅಷ್ಟಕವರ್ಗ ಫಲ (ಜಾತಕ ಪಾರಿಜಾತ)','Reading the Ashtakavarga (Jataka Parijata)')}</h2>
+    <div class="mute" style="font-size:13px">${t.parts.map(x=>`${x.planet} ${x.rasi}: <b style="color:${col[x.level]}">${x.dots}</b>`).join(' · ')}</div>`;
+  return `<div class="card"><h2>${L('ಅಷ್ಟಕವರ್ಗ ಫಲ','Reading the Ashtakavarga')}</h2>
    <div style="margin-top:4px"><b>${L('ಜನ್ಮ ಜಾತಕದ ಗ್ರಹ ಬಲ','Planets in your birth chart')}</b></div>${nat}
    <div style="margin-top:10px"><b>${L('ಈಗಿನ ಗೋಚಾರ: ಆರು ಗ್ರಹಗಳ ಬಿಂದುಗಳ ಮೊತ್ತ','Transit now: dots of the six planets added')}</b></div>${tr}
    <div class="note" style="margin-top:8px">${L('ಪ್ರತಿ ಗ್ರಹ ತನ್ನ ಜನ್ಮ ರಾಶಿಯ ಬಿಂದುಗಳ ಫಲ ಕೊಡುತ್ತದೆ; +ಸಂಖ್ಯೆ ಎಂದರೆ ಶುಭ ಬಿಂದುಗಳು ಹೆಚ್ಚು. ಗೋಚಾರದಲ್ಲಿ ಗ್ರಹ ಇರುವ ರಾಶಿಯಲ್ಲಿ 4ಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಿಂದು ಶುಭ, 4 ಮಿಶ್ರ, ಅದಕ್ಕಿಂತ ಕಡಿಮೆ ಅಶುಭ. ಗೋಚಾರದ ಮೊತ್ತ ಇಂದಿನ ದಿನದ್ದು; ಗ್ರಂಥದ ಉದಾಹರಣೆಯಂತೆ 24 ಸಾಮಾನ್ಯ ಮಟ್ಟ. ಇವು ಪ್ರವೃತ್ತಿಗಳು.','Each planet gives the result of the dots in the sign it stands in; a plus figure means more benefic dots. For a transiting planet, more than 4 dots in its sign is good, 4 is mixed, fewer is weak. The transit total is for today. In the book, 24 is a normal level. These are tendencies.')}</div></div>`;
@@ -1133,8 +1145,8 @@ function bheshaCard(j){
   const NOTE={strong:L('ಫಲ ಪೂರ್ಣವಾಗಿ ಕಾಣುವುದು','results show in full'),medium:L('ಫಲ ಅರ್ಧ ಮಾತ್ರ','results show about half'),weak:L('ಫಲ ಕಾಲು ಭಾಗ ಮಾತ್ರ','results show only a quarter')};
   const rows=j.bhavesha.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${HN[b.house-1]}</b> — ${L('ಭಾವೇಶ','lord')} ${b.lord} ${L('ಭಾವ','in house')} ${b.in_house} ${ST[b.strength]?' · '+ST[b.strength]:''}</summary>
     ${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}
-    <small class="mute">${NOTE[b.strength]?NOTE[b.strength]+' · ':''}[${b.source}]</small></details>`).join('');
-  return `<div class="card"><h2>${L('ಭಾವೇಶರ ಫಲ (ಬೃಹತ್ ಪರಾಶರ ಹೋರಾಶಾಸ್ತ್ರ)','House lords (Brihat Parashara Hora Shastra)')}</h2>${rows}
+    ${NOTE[b.strength]?`<small class="mute">${NOTE[b.strength]}</small>`:''}</details>`).join('');
+  return `<div class="card"><h2>${L('ಭಾವೇಶರ ಫಲ','House lords')}</h2>${rows}
    <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಗ್ರಹ ಬಲಿಷ್ಠವಾದರೆ ಪೂರ್ಣ, ಮಧ್ಯಮವಾದರೆ ಅರ್ಧ, ಬಲಹೀನವಾದರೆ ಕಾಲು ಭಾಗ ಫಲ (ಶ್ಲೋ 92–94). ಮರಣ, ಘಟನೆಯ ಕಾಲ ಮತ್ತು ವೈಯಕ್ತಿಕ ನಿಂದನೆಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಸೇರಿಸಿಲ್ಲ.','These are tendencies from the book. A strong planet gives full results, a medium one half, a weak one a quarter (v.92-94). Verses on death, timing of events and personal slurs are left out on purpose.')}</div></div>`;
 }
 function grahaCard(j){
@@ -1143,8 +1155,8 @@ function grahaCard(j){
   const NOTE={strong:L('ಫಲ ಪೂರ್ಣ','full results'),medium:L('ಫಲ ಅರ್ಧ','half results'),weak:L('ಫಲ ಕಾಲು ಭಾಗ','a quarter of the results')};
   const rows=j.grahabhava.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${b.planet}</b> — ${L('ಭಾವ','house')} ${b.house} ${ST[b.strength]?' · '+ST[b.strength]:''}</summary>
     ${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}
-    <small class="mute">${NOTE[b.strength]?NOTE[b.strength]+' · ':''}[${b.source}]</small></details>`).join('');
-  return `<div class="card"><h2>${L('ಗ್ರಹಗಳ ಭಾವ ಫಲ (ಫಲದೀಪಿಕಾ, ಬೃಹಜ್ಜಾತಕ)','Planets in houses (Phaladeepika, Brihat Jataka)')}</h2>${rows}
+    ${NOTE[b.strength]?`<small class="mute">${NOTE[b.strength]}</small>`:''}</details>`).join('');
+  return `<div class="card"><h2>${L('ಗ್ರಹಗಳ ಭಾವ ಫಲ','Planets in houses')}</h2>${rows}
    <div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು. ಸೂರ್ಯನ 1–7ನೇ ಭಾವ ಫಲ ಬೃಹಜ್ಜಾತಕದಿಂದ. ರಾಹು ಮತ್ತು ಕೇತುವಿನ ಫಲಗಳು ಫಲದೀಪಿಕಾದಿಂದ (ಅವುಗಳಿಗೆ ಬಲ ಲೆಕ್ಕ ಇಲ್ಲ). ಮರಣ, ಆಯುಷ್ಯ ಮತ್ತು ಕುಟುಂಬಸದಸ್ಯರ ಹಾನಿಯ ಶ್ಲೋಕಗಳನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಿಡಲಾಗಿದೆ.','These are tendencies from the book. The Sun in houses 1-7 comes from Brihat Jataka. Rahu and Ketu come from Phaladeepika (no strength rating is given for them). Verses on death, length of life and harm to family members are left out on purpose.')}</div></div>`;
 }
 function bbalaCard(j){
@@ -1152,8 +1164,8 @@ function bbalaCard(j){
   const ST={strong:[L('ಬಲಿಷ್ಠ','Well supported'),'#2e7d4f'],mixed:[L('ಮಿಶ್ರ','Mixed'),'#b9770e'],weak:[L('ಬಲ ಕಡಿಮೆ','Needs support'),'#b3261e']};
   const rows=j.bhavabala.map(b=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${L('ಭಾವ','House')} ${b.house}</b> — <span style="color:${ST[b.status][1]};font-weight:700">${ST[b.status][0]}</span> <small class="mute">(${L('ಅಧಿಪ','lord')} ${b.lord}, ${L('ಭಾವ','house')} ${b.lord_house})</small></summary>
     ${b.reasons.length?b.reasons.map(r=>`<div>${r}</div>`).join(''):`<div class="mute">${L('ವಿಶೇಷ ಬೆಂಬಲ ಅಥವಾ ಪೀಡೆ ಇಲ್ಲ','No notable support or affliction')}</div>`}
-    <small class="mute">[${b.source}]</small></details>`).join('');
-  return `<div class="card"><h2>${L('12 ಭಾವಗಳ ಬಲ (ಜಾತಕ ಪಾರಿಜಾತ)','Strength of the 12 houses (Jataka Parijata)')}</h2>${rows}
+    </details>`).join('');
+  return `<div class="card"><h2>${L('12 ಭಾವಗಳ ಬಲ','Strength of the 12 houses')}</h2>${rows}
    <div class="note" style="margin-top:8px">${L('ಶುಭ ಗ್ರಹ ಅಥವಾ ಭಾವಾಧಿಪನ ದೃಷ್ಟಿ, ಭಾವಾಧಿಪನ ಸ್ಥಾನ ಮತ್ತು ಪಾಪಗ್ರಹರ ಪ್ರಭಾವ ನೋಡಿ ಗ್ರಂಥದ ನಿಯಮದಂತೆ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ. ಇದು ಭಾವ ಎಷ್ಟು ಬೆಂಬಲಿತವಾಗಿದೆ ಎಂಬ ಸೂಚನೆ ಮಾತ್ರ, ಭವಿಷ್ಯವಲ್ಲ.','Worked out from the book\'s rules: benefic or lord influence, where the lord stands, and malefic influence. It shows how well each house is supported, not a prediction.')}</div></div>`;
 }
 function runLords(j){
@@ -1177,40 +1189,40 @@ function bjRasiCard(j){
 }
 function bjNakCard(j){
   const n=j.bj_nakshatra;if(!n)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
-  return `<div class="card"><h2>${L('ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಚಂದ್ರ ರಾಶಿ ಫಲ (ಬೃಹಜ್ಜಾತಕ)','Birth nakshatra and Moon sign (Brihat Jataka)')}: ${n.nakshatra}</h2>
+  return `<div class="card"><h2>${L('ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಚಂದ್ರ ರಾಶಿ ಫಲ','Birth nakshatra and Moon sign')}: ${n.nakshatra}</h2>
    ${n.good?`<div style="margin:6px 0">${n.good}</div>`:''}${n.care?`<div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.care}</div>`:''}
-   <small class="mute">[${n.source}]</small>
-   ${n.rasi?`<div style="margin-top:10px"><b>${L('ಚಂದ್ರ','Moon in')} ${n.rasi.rasi}${L(' ರಾಶಿಯಲ್ಲಿ',' ')}</b></div><div style="margin:6px 0">${n.rasi.good}</div><div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.rasi.care}</div><small class="mute">[${n.rasi.source}]</small>`:''}
-   ${n.lagna?`<div style="margin-top:10px"><b>${L('ಲಗ್ನ','Lagna in')} ${n.lagna.rasi}${L(' ರಾಶಿಯಲ್ಲಿ',' ')}</b> <span class="mute">${L('(ಗ್ರಂಥದ ಪ್ರಕಾರ ಚಂದ್ರನ ರಾಶಿ ಫಲವೇ ಲಗ್ನಕ್ಕೂ ಅನ್ವಯ)','(the book applies the Moon-sign results to the Lagna as well)')}</span></div><div style="margin:6px 0">${n.lagna.good}</div><div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.lagna.care}</div><small class="mute">[${n.lagna.source}; ${L('ಅಧ್ಯಾಯ XVIII, ಶ್ಲೋ 20','Ch. XVIII, sl.20')}]</small>`:''}
+   
+   ${n.rasi?`<div style="margin-top:10px"><b>${L('ಚಂದ್ರ','Moon in')} ${n.rasi.rasi}${L(' ರಾಶಿಯಲ್ಲಿ',' ')}</b></div><div style="margin:6px 0">${n.rasi.good}</div><div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.rasi.care}</div>`:''}
+   ${n.lagna?`<div style="margin-top:10px"><b>${L('ಲಗ್ನ','Lagna in')} ${n.lagna.rasi}${L(' ರಾಶಿಯಲ್ಲಿ',' ')}</b> <span class="mute">${L('(ಗ್ರಂಥದ ಪ್ರಕಾರ ಚಂದ್ರನ ರಾಶಿ ಫಲವೇ ಲಗ್ನಕ್ಕೂ ಅನ್ವಯ)','(the book applies the Moon-sign results to the Lagna as well)')}</span></div><div style="margin:6px 0">${n.lagna.good}</div><div class="mute" style="margin:6px 0">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${n.lagna.care}</div>`:''}
    <div class="note" style="margin-top:8px">${L('ಚಂದ್ರನ ನಕ್ಷತ್ರದ ಸಾಮಾನ್ಯ ಫಲ; ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಇಡೀ ಜಾತಕದೊಂದಿಗೆ ಓದಿ.','The general result of the Moon\'s nakshatra. These are tendencies; read them with the whole chart.')}</div></div>`;
 }
 function karmaCard(j){
   const k=j.karmajiva;if(!k||!k.work||!k.work.length)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
   const inc=k.income?`<div style="margin:6px 0"><b>${L('ಆದಾಯದ ಮೂಲ','Source of gain')}:</b> ${k.income.planet} — ${k.income.text}</div>`:'';
   const w=k.work.map(x=>`<div style="margin:6px 0">${x.main?'<b>':''}${x.navamsa_lord}${x.main?'</b>':''} <span class="mute">(${L('ದಶಮಾಧಿಪ','10th lord')} ${x.lord}, ${x.from})</span><br>${x.text}</div>`).join('');
-  return `<div class="card"><h2>${L('ವೃತ್ತಿ ಮತ್ತು ಜೀವನೋಪಾಯ (ಬೃಹಜ್ಜಾತಕ)','Livelihood (Brihat Jataka)')}</h2>${inc}${w}
-   <small class="mute">[${k.source}]</small>
+  return `<div class="card"><h2>${L('ವೃತ್ತಿ ಮತ್ತು ಜೀವನೋಪಾಯ','Livelihood')}</h2>${inc}${w}
+   
    <div class="note" style="margin-top:8px">${L('ದಶಮಾಧಿಪ ಇರುವ ನವಾಂಶದ ಅಧಿಪತಿ ಜೀವನೋಪಾಯವನ್ನು ತೋರಿಸುತ್ತಾನೆ. ಇವು ಪ್ರವೃತ್ತಿಗಳು; ಶಿಕ್ಷಣ ಮತ್ತು ಅವಕಾಶಗಳೊಂದಿಗೆ ಓದಿ.','The lord of the navamsa the 10th lord occupies shows the line of livelihood. These are tendencies; read them with education and opportunity.')}</div></div>`;
 }
 function conjCard(j){
   if(!j.conjunctions)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
-  const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}<small class="mute">[${b.source}]</small></div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು, ಮೂರು ಅಥವಾ ನಾಲ್ಕು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two-, three- or four-planet conjunction in this chart.')}</div>`;
-  return `<div class="card"><h2>${L('ಗ್ರಹ ಯುತಿ (ಜಾತಕ ಪಾರಿಜಾತ)','Planet conjunctions (Jataka Parijata)')}</h2>${rows}<div class="note" style="margin-top:8px">${L('ಗ್ರಂಥದ ಪ್ರಕಾರ ಈ ಫಲಗಳು ಸಾಮಾನ್ಯ ಮತ್ತು ಯಾವುದೇ ಭಾವದಲ್ಲಿನ ಯುತಿಗೆ ಅನ್ವಯಿಸುತ್ತವೆ. ರಾಹು-ಕೇತು ಹಾಗೂ ಮೂರಕ್ಕೂ ಹೆಚ್ಚು ಗ್ರಹಗಳ ಯುತಿ ಇನ್ನೂ ಸೇರಿಲ್ಲ.','The book says these results are general and apply to a conjunction in any house. Rahu, Ketu and conjunctions of three or more planets are not added yet.')}</div></div>`;
+  const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}</div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು, ಮೂರು ಅಥವಾ ನಾಲ್ಕು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two-, three- or four-planet conjunction in this chart.')}</div>`;
+  return `<div class="card"><h2>${L('ಗ್ರಹ ಯುತಿ','Planet conjunctions')}</h2>${rows}<div class="note" style="margin-top:8px">${L('ಗ್ರಂಥದ ಪ್ರಕಾರ ಈ ಫಲಗಳು ಸಾಮಾನ್ಯ ಮತ್ತು ಯಾವುದೇ ಭಾವದಲ್ಲಿನ ಯುತಿಗೆ ಅನ್ವಯಿಸುತ್ತವೆ. ರಾಹು-ಕೇತು ಹಾಗೂ ಮೂರಕ್ಕೂ ಹೆಚ್ಚು ಗ್ರಹಗಳ ಯುತಿ ಇನ್ನೂ ಸೇರಿಲ್ಲ.','The book says these results are general and apply to a conjunction in any house. Rahu, Ketu and conjunctions of three or more planets are not added yet.')}</div></div>`;
 }
 function yogaCard(j){
   if(!j.yogas)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const cls={dhana:'f',raja:'f',care:'e'};
-  const body=j.yogas.length?j.yogas.map(y=>`<div class="kv" style="display:block"><b><span class="pill ${cls[y.kind]||''}">${y.title}</span></b><div>${y.text}</div><small class="mute">[${y.source}]</small></div>`).join(''):
+  const body=j.yogas.length?j.yogas.map(y=>`<div class="kv" style="display:block"><b><span class="pill ${cls[y.kind]||''}">${y.title}</span></b><div>${y.text}</div></div>`).join(''):
     `<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಗ್ರಂಥಗಳ ಸ್ಪಷ್ಟ ಯೋಗಗಳು ಕಂಡುಬರಲಿಲ್ಲ.','No clear yoga from the two books is present in this chart.')}</div>`;
-  return `<div class="card"><h2>${L('ಯೋಗಗಳು (ಬೃಹತ್ ಪರಾಶರ, ಫಲದೀಪಿಕಾ, ಜಾತಕ ಪಾರಿಜಾತ, ಬೃಹಜ್ಜಾತಕ)','Yogas (Brihat Parashara, Phaladeepika, Jataka Parijata, Brihat Jataka)')}</h2>${body}<div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು, ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಶ್ಲೋಕದ ಅರ್ಥ ಸ್ಪಷ್ಟವಿಲ್ಲದ ಯೋಗಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ.','These are tendencies from the book\'s rules, not predictions of events. Yogas whose verse text is unclear are left out.')}</div></div>`;
+  return `<div class="card"><h2>${L('ಯೋಗಗಳು','Yogas')}</h2>${body}<div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು, ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಶ್ಲೋಕದ ಅರ್ಥ ಸ್ಪಷ್ಟವಿಲ್ಲದ ಯೋಗಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ.','These are tendencies from the book\'s rules, not predictions of events. Yogas whose verse text is unclear are left out.')}</div></div>`;
 }
 
 function remCard(j){
   const kn=lang==='kn',L=(a,b)=>kn?a:b,RM=j.remedies||{},NM=(j.dasha_phala||{}).names||{},JD=j.janmadosha||[];
-  const row=(p,r)=>`<div class="kv" style="display:block"><b>${NM[p]||p}</b><div>${r.deity} · ${L('ಆರಂಭ','Start')}: ${r.vara}${r.nak?', '+r.nak:''} · ${r.days} ${L('ದಿನ ಪೂಜೆ, ಸಾತ್ವಿಕ ಭೋಜನ','days of puja with sattvic food')}</div><div>${L('ನಾಮ ಜಪ','Name japa')}: ${r.nama} ×${r.japa} ${L('ದಿನವೂ','daily')}</div><div>${L('ಸಮಿತ್','Samit')}: ${r.samit} · ${L('ನೈವೇದ್ಯ','Naivedya')}: ${r.food}</div><div>${L('ಪ್ರತಿಮೆ','Idol')}: ${r.metal} · ${L('ಪುಷ್ಪ','Flower')}: ${r.flower} · ${L('ದಾನ','Charity')}: ${r.gift}</div><small class="mute">[${L('ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗ, ನವಗ್ರಹ ವಿಚಾರ','Ontikoppal panchanga, Navagraha Vichara')}] ${r.bphs}</small></div>`;
-  const dd=JD.length?JD.map(d=>`<div class="kv" style="display:block"><b><span class="pill e">${d.title}</span></b><div>${d.rite}</div><small class="mute">[${d.source}]</small></div>`).join(''):`<div class="mute">${L('ಈ ಜನ್ಮದಲ್ಲಿ ಗ್ರಂಥೋಕ್ತ ಜನ್ಮಕಾಲ ದೋಷ (ಅಮಾವಾಸ್ಯೆ, ಭದ್ರಾ, ವ್ಯತೀಪಾತ, ಗಂಡಾಂತ ಇತ್ಯಾದಿ) ಕಂಡುಬರಲಿಲ್ಲ.','No birth-time dosha named in the book (Amavasya, Bhadra, Vyatipata, Gandanta and the like) is present.')}</div>`;
+  const row=(p,r)=>`<div class="kv" style="display:block"><b>${NM[p]||p}</b><div>${r.deity} · ${L('ಆರಂಭ','Start')}: ${r.vara}${r.nak?', '+r.nak:''} · ${r.days} ${L('ದಿನ ಪೂಜೆ, ಸಾತ್ವಿಕ ಭೋಜನ','days of puja with sattvic food')}</div><div>${L('ನಾಮ ಜಪ','Name japa')}: ${r.nama} ×${r.japa} ${L('ದಿನವೂ','daily')}</div><div>${L('ಸಮಿತ್','Samit')}: ${r.samit} · ${L('ನೈವೇದ್ಯ','Naivedya')}: ${r.food}</div><div>${L('ಪ್ರತಿಮೆ','Idol')}: ${r.metal} · ${L('ಪುಷ್ಪ','Flower')}: ${r.flower} · ${L('ದಾನ','Charity')}: ${r.gift}</div></div>`;
+  const dd=JD.length?JD.map(d=>`<div class="kv" style="display:block"><b><span class="pill e">${d.title}</span></b><div>${d.rite}</div></div>`).join(''):`<div class="mute">${L('ಈ ಜನ್ಮದಲ್ಲಿ ಗ್ರಂಥೋಕ್ತ ಜನ್ಮಕಾಲ ದೋಷ (ಅಮಾವಾಸ್ಯೆ, ಭದ್ರಾ, ವ್ಯತೀಪಾತ, ಗಂಡಾಂತ ಇತ್ಯಾದಿ) ಕಂಡುಬರಲಿಲ್ಲ.','No birth-time dosha named in the book (Amavasya, Bhadra, Vyatipata, Gandanta and the like) is present.')}</div>`;
   const ord=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'].filter(p=>RM[p]);
-  return `<div class="card"><h2>${L('ಪರಿಹಾರಗಳು (ಒಂಟಿಕೊಪ್ಪಲ್, ಬೃಹತ್ ಪರಾಶರ)','Remedies (Ontikoppal, Brihat Parashara)')}</h2><div class="mute">${L('ಜನ್ಮ ಕಾಲ ದೋಷ ಶಾಂತಿ (ಬೃಹತ್ ಪರಾಶರ) ಮತ್ತು ನವಗ್ರಹ ಪರಿಹಾರ (ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗ). ವಿಧಿಯನ್ನು ಪುರೋಹಿತರ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಮಾಡಿ.','Birth-time dosha rites (Brihat Parashara) and nine-planet remedies (Ontikoppal panchanga). Have the rites done under a priest.')}</div>${dd}<details class="dtl"><summary>${L('ನವಗ್ರಹ ಪರಿಹಾರ (ಎಲ್ಲಾ ಗ್ರಹ)','Nine-planet remedies (all planets)')}</summary>${ord.map(p=>row(p,RM[p])).join('')}</details></div>`;
+  return `<div class="card"><h2>${L('ಪರಿಹಾರಗಳು','Remedies')}</h2><div class="mute">${L('ಜನ್ಮ ಕಾಲ ದೋಷ ಶಾಂತಿ (ಬೃಹತ್ ಪರಾಶರ) ಮತ್ತು ನವಗ್ರಹ ಪರಿಹಾರ (ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗ). ವಿಧಿಯನ್ನು ಪುರೋಹಿತರ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಮಾಡಿ.','Birth-time dosha rites (Brihat Parashara) and nine-planet remedies (Ontikoppal panchanga). Have the rites done under a priest.')}</div>${dd}<details class="dtl"><summary>${L('ನವಗ್ರಹ ಪರಿಹಾರ (ಎಲ್ಲಾ ಗ್ರಹ)','Nine-planet remedies (all planets)')}</summary>${ord.map(p=>row(p,RM[p])).join('')}</details></div>`;
 }
 function summaryPdf(j){
   const kn=lang==='kn',L=(a,b)=>kn?a:b,R=j.dasha_reading||{},P=j.dasha_phala||{},RM=j.remedies||{},NM=P.names||{};
@@ -1272,7 +1284,7 @@ function chartTabs(j){
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
   <div class="cp" id="cp-info">${guideHtml('c_info')}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${remCard(j)}</div>
   <div class="cp" id="cp-dasha" hidden>${guideHtml('c_dasha')}${reflectCard(j)}<div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
-    <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
+    <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ':'See details'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
   <div class="cp" id="cp-bala" hidden>${guideHtml('c_bala')}${balaView(j.shadbala)}</div>
