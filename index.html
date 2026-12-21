@@ -259,6 +259,7 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 .bt.nx small{color:#fbe6dc}.bt.nx b{color:#fff;font-size:20px}.bt.nx .tm2{font-size:28px;font-weight:700;white-space:nowrap;padding-left:10px}
 .bt.sm{padding:14px 16px}.bt.sm b{font-size:17px;font-family:system-ui,sans-serif;font-weight:700}
 .dnav input{border-radius:14px}
+.guide{background:#e7eede;border-radius:20px;padding:4px 16px;margin:0 0 12px}.guide summary{display:flex;justify-content:flex-start;align-items:center;text-align:left;cursor:pointer;font-weight:700;color:#4f6b54;padding:9px 0;list-style:none}.guide summary::-webkit-details-marker{display:none}details.guide>summary::before,details.guide[open]>summary::before{content:"?";display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#5f7a63;color:#fff;font-size:12px;margin-right:8px}.guide p{margin:0 0 9px;font-size:14px;line-height:1.5;color:#26352a}.guide p b{color:#4f6b54}
 .rz{padding:11px 0;border-bottom:1px solid #eadfcd}.rz:last-child{border:0}.rz.now{background:#e6ecdc;border-radius:18px;padding:12px 14px;margin:6px 0;border:0}
 }
 </style>
@@ -275,6 +276,7 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
   </div>
 </header>
 <main>
+  <div id="guide"></div>
   <section class="sec on" id="s-today"></section>
   <section class="sec" id="s-cal"></section>
   <section class="sec" id="s-match"></section>
@@ -408,7 +410,41 @@ function buildNav(){
   const items=Object.keys(IC).map(k=>[k,IC[k]]);
   $('#nav').innerHTML=items.map(([k,i])=>`<button data-t="${k}" class="${tab===k?'on':''}"><span class="i">${i}</span>${t(k)}</button>`).join('');
   document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+  const gd=document.getElementById('guide');if(gd)gd.innerHTML=guideHtml(tab);
 }
+
+/* ---------------- How to read (learning guide) ---------------- */
+const GUIDE={
+ today:{en:["Today's tithi, nakshatra, yoga, karana and the good and bad time windows.","Green windows suit new work. Avoid starting anything important in Rahu kala, Yamaganda and Gulika.","Place the one task that matters most today inside a green window. Keep routine work for the rest."],
+        kn:["ಇಂದಿನ ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ ಮತ್ತು ಶುಭ–ಅಶುಭ ಸಮಯಗಳು.","ಶುಭ ಸಮಯ ಹೊಸ ಕಾರ್ಯಕ್ಕೆ ಅನುಕೂಲ. ರಾಹುಕಾಲ, ಯಮಗಂಡ, ಗುಳಿಕ ಕಾಲಗಳಲ್ಲಿ ಮುಖ್ಯ ಕಾರ್ಯದ ಆರಂಭವನ್ನು ತಪ್ಪಿಸಿ.","ದಿನದ ಅತಿ ಮುಖ್ಯ ಕೆಲಸವನ್ನು ಶುಭ ಸಮಯದಲ್ಲಿ ಇರಿಸಿ. ನಿತ್ಯದ ಕೆಲಸಕ್ಕೆ ಉಳಿದ ಸಮಯ."]},
+ cal:{en:["The month with tithis, festivals and fasts.","Tap a day for its details. Look a few weeks ahead.","Plan family events, fasts and travel around the days that matter to your family."],
+      kn:["ತಿಂಗಳ ತಿಥಿ, ಹಬ್ಬ ಮತ್ತು ವ್ರತಗಳು.","ದಿನವನ್ನು ಒತ್ತಿ ವಿವರ ನೋಡಿ. ಕೆಲವು ವಾರ ಮುಂಚಿತವಾಗಿ ನೋಡಿ.","ಕುಟುಂಬದ ಕಾರ್ಯಕ್ರಮ, ವ್ರತ ಮತ್ತು ಪ್ರಯಾಣವನ್ನು ಮುಖ್ಯ ದಿನಗಳ ಸುತ್ತ ಯೋಜಿಸಿ."]},
+ match:{en:["Two birth stars compared for marriage: 36 guna points and Kuja dosha.","A high score means an easier fit of temperament. A low one shows areas to talk through.","Use it to start an honest talk between the families. Character, values and health of the relationship matter more than the score."],
+        kn:["ವಿವಾಹಕ್ಕಾಗಿ ಎರಡು ಜನ್ಮ ನಕ್ಷತ್ರಗಳ ಹೋಲಿಕೆ: 36 ಗುಣ ಮತ್ತು ಕುಜ ದೋಷ.","ಹೆಚ್ಚು ಅಂಕ ಸ್ವಭಾವದ ಹೊಂದಾಣಿಕೆ ಸುಲಭ ಎಂದು ಸೂಚಿಸುತ್ತದೆ. ಕಡಿಮೆ ಅಂಕ ಮಾತನಾಡಬೇಕಾದ ವಿಷಯಗಳನ್ನು ತೋರಿಸುತ್ತದೆ.","ಕುಟುಂಬಗಳ ನಡುವೆ ಪ್ರಾಮಾಣಿಕ ಮಾತುಕತೆ ಆರಂಭಿಸಲು ಬಳಸಿ. ಅಂಕಕ್ಕಿಂತ ಸ್ವಭಾವ ಮತ್ತು ಮೌಲ್ಯಗಳು ಮುಖ್ಯ."]},
+ chart:{en:["Your birth chart, built from date, time and place of birth.","The birth time matters most: a few minutes can change the lagna. Use the exact time from the birth record.","Read the tabs below one at a time. Keep what fits you and leave the rest."],
+        kn:["ಜನ್ಮ ದಿನಾಂಕ, ಸಮಯ ಮತ್ತು ಸ್ಥಳದಿಂದ ರಚಿಸಿದ ನಿಮ್ಮ ಜಾತಕ.","ಜನ್ಮ ಸಮಯ ಅತಿ ಮುಖ್ಯ: ಕೆಲವು ನಿಮಿಷಗಳ ವ್ಯತ್ಯಾಸ ಲಗ್ನವನ್ನು ಬದಲಿಸಬಹುದು. ಜನ್ಮ ದಾಖಲೆಯ ನಿಖರ ಸಮಯ ಬಳಸಿ.","ಕೆಳಗಿನ ಟ್ಯಾಬ್‌ಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಓದಿ. ನಿಮಗೆ ಹೊಂದುವುದನ್ನು ಇರಿಸಿಕೊಳ್ಳಿ."]},
+ muhurta:{en:["Days suited to an event such as marriage or griha pravesha, within a date range.","Choose the best day your family can attend. Use the avoid list as a filter.","Confirm the final day with your purohit."],
+          kn:["ಒಂದು ದಿನಾಂಕ ವ್ಯಾಪ್ತಿಯಲ್ಲಿ ವಿವಾಹ, ಗೃಹಪ್ರವೇಶ ಮೊದಲಾದ ಕಾರ್ಯಕ್ಕೆ ಸೂಕ್ತ ದಿನಗಳು.","ಕುಟುಂಬದವರು ಹಾಜರಾಗಬಹುದಾದ ಉತ್ತಮ ದಿನವನ್ನು ಆರಿಸಿ. ನಿಷಿದ್ಧ ಪಟ್ಟಿಯನ್ನು ಶೋಧನೆಗೆ ಬಳಸಿ.","ಅಂತಿಮ ದಿನವನ್ನು ಪುರೋಹಿತರೊಂದಿಗೆ ದೃಢಪಡಿಸಿ."]},
+ info:{en:["Reference notes: Rahu direction, Vastu, Gowri and similar.","Open it when a term elsewhere in the app is unfamiliar.","Use it to learn the vocabulary, so the other tabs read easily."],
+       kn:["ಉಲ್ಲೇಖ ಮಾಹಿತಿ: ರಾಹು ದಿಕ್ಕು, ವಾಸ್ತು, ಗೌರಿ ಮೊದಲಾದವು.","ಬೇರೆಡೆ ಪರಿಚಯವಿಲ್ಲದ ಪದ ಕಂಡಾಗ ತೆರೆಯಿರಿ.","ಪದಗಳನ್ನು ಕಲಿಯಲು ಬಳಸಿ; ಆಗ ಇತರ ಟ್ಯಾಬ್‌ಗಳು ಸುಲಭವಾಗಿ ಓದಲು ಸಿಗುತ್ತವೆ."]},
+ c_info:{en:["Your nature: birth details, yogas, strengths and areas needing care.","Read it once, slowly. Notice which lines sound like you.","Use the strengths when choosing work and habits. Treat the care points as things to watch, not as fate."],
+         kn:["ನಿಮ್ಮ ಸ್ವಭಾವ: ಜನ್ಮ ವಿವರ, ಯೋಗ, ಬಲ ಮತ್ತು ಗಮನಿಸಬೇಕಾದ ಅಂಶಗಳು.","ಒಮ್ಮೆ ನಿಧಾನವಾಗಿ ಓದಿ. ನಿಮಗೆ ಹೊಂದುವ ಸಾಲುಗಳನ್ನು ಗುರುತಿಸಿ.","ಬಲಗಳನ್ನು ವೃತ್ತಿ ಮತ್ತು ಅಭ್ಯಾಸ ಆರಿಸುವಾಗ ಬಳಸಿ. ಗಮನಿಸಬೇಕಾದ ಅಂಶಗಳು ವಿಧಿಯಲ್ಲ, ಎಚ್ಚರಿಕೆಯ ಸೂಚನೆ."]},
+ c_dasha:{en:["The chapter of life you are in. Each period lasts one to three years.","Read only the period marked running now.","Put effort where the period supports you. Turn one care point into one small habit this month, and at month end ask if it fit."],
+          kn:["ನೀವು ಈಗ ಇರುವ ಜೀವನದ ಅಧ್ಯಾಯ. ಪ್ರತಿ ಅವಧಿ ಒಂದರಿಂದ ಮೂರು ವರ್ಷ.","ಈಗ ನಡೆಯುತ್ತಿರುವ ಅವಧಿಯನ್ನು ಮಾತ್ರ ಓದಿ.","ಅವಧಿ ಬೆಂಬಲಿಸುವಲ್ಲಿ ಪ್ರಯತ್ನ ಹಾಕಿ. ಒಂದು ಗಮನಿಸಬೇಕಾದ ಅಂಶವನ್ನು ಈ ತಿಂಗಳ ಒಂದು ಚಿಕ್ಕ ಅಭ್ಯಾಸವಾಗಿಸಿ; ತಿಂಗಳ ಕೊನೆಗೆ ಹೊಂದಿತೇ ಎಂದು ನೋಡಿ."]},
+ c_av:{en:["Points each sign receives from the planets. Higher means more support.","Look at the houses with the most and the fewest points.","Spend effort on well-supported areas, and give the low ones steadier, slower care."],
+       kn:["ಪ್ರತಿ ರಾಶಿಗೆ ಗ್ರಹಗಳಿಂದ ದೊರಕುವ ಅಂಕಗಳು. ಹೆಚ್ಚು ಅಂಕ ಹೆಚ್ಚು ಬೆಂಬಲ.","ಅತಿ ಹೆಚ್ಚು ಮತ್ತು ಅತಿ ಕಡಿಮೆ ಅಂಕದ ಭಾವಗಳನ್ನು ನೋಡಿ.","ಬೆಂಬಲ ಇರುವ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ಪ್ರಯತ್ನ ಹಾಕಿ; ಕಡಿಮೆ ಅಂಕದ ಕ್ಷೇತ್ರಗಳಿಗೆ ನಿಧಾನ, ಸ್ಥಿರ ಗಮನ ನೀಡಿ."]},
+ c_bala:{en:["The strength of each planet in your chart.","A strong planet gives its results more fully. A weaker one gives them with more effort.","For a weaker planet, support its area of life with a steady habit or its day of the week."],
+         kn:["ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ಪ್ರತಿ ಗ್ರಹದ ಬಲ.","ಬಲಿಷ್ಠ ಗ್ರಹ ಫಲವನ್ನು ಪೂರ್ಣವಾಗಿ ನೀಡುತ್ತದೆ. ಬಲ ಕಡಿಮೆಯಾದರೆ ಹೆಚ್ಚು ಪ್ರಯತ್ನ ಬೇಕಾಗುತ್ತದೆ.","ಬಲ ಕಡಿಮೆ ಇರುವ ಗ್ರಹದ ಕ್ಷೇತ್ರವನ್ನು ಸ್ಥಿರ ಅಭ್ಯಾಸ ಅಥವಾ ಆ ಗ್ರಹದ ವಾರದಿಂದ ಬೆಂಬಲಿಸಿ."]},
+ c_goch:{en:["Where the planets are today, compared with your birth chart.","Read it as the mood of the month, not as events. Saturn and Jupiter change slowly and matter most.","Use a heavy month for patience and steady routine, and an easy one for starting things."],
+         kn:["ಇಂದು ಗ್ರಹಗಳು ಎಲ್ಲಿವೆ ಎಂಬುದು, ನಿಮ್ಮ ಜನ್ಮ ಜಾತಕದೊಂದಿಗೆ ಹೋಲಿಸಿ.","ಇದನ್ನು ತಿಂಗಳ ವಾತಾವರಣವಾಗಿ ಓದಿ, ಘಟನೆಯಾಗಿ ಅಲ್ಲ. ಶನಿ ಮತ್ತು ಗುರು ನಿಧಾನವಾಗಿ ಚಲಿಸುತ್ತವೆ; ಅವು ಹೆಚ್ಚು ಮುಖ್ಯ.","ಭಾರವಾದ ತಿಂಗಳಲ್ಲಿ ತಾಳ್ಮೆ ಮತ್ತು ಸ್ಥಿರ ದಿನಚರಿ; ಸುಲಭ ತಿಂಗಳಲ್ಲಿ ಹೊಸ ಕೆಲಸ ಆರಂಭಿಸಿ."]}
+};
+function guideHtml(k){
+  const g=GUIDE[k];if(!g)return '';const kn=lang==='kn',a=g[kn?'kn':'en'];
+  const lb=kn?['ಏನು ತೋರಿಸುತ್ತದೆ','ಹೇಗೆ ಓದುವುದು','ಜೀವನದಲ್ಲಿ ಹೇಗೆ ಬಳಸುವುದು']:['What it shows','How to read it','Using it in life'];
+  let seen=false;try{seen=!!localStorage.getItem('g_'+k)}catch(e){}
+  return `<details class="guide" data-g="${k}"${seen?'':' open'}><summary>${kn?'ಹೇಗೆ ಓದುವುದು':'How to read this'}</summary>${a.map((x,i)=>`<p><b>${lb[i]}:</b> ${x}</p>`).join('')}</details>`;
+}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('guide')&&!d.open){try{localStorage.setItem('g_'+d.dataset.g,'1')}catch(x){}}},true);
 function show(k){tab=k;document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));buildNav();render()}
 function render(){({today:rToday,cal:rCal,match:rMatch,chart:rChart,muhurta:rMuhurta,info:rInfo})[tab]()}
 
@@ -1184,13 +1220,13 @@ function chartTabs(j){
   DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
-  <div class="cp" id="cp-info">${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${remCard(j)}</div>
-  <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
+  <div class="cp" id="cp-info">${guideHtml('c_info')}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${remCard(j)}</div>
+  <div class="cp" id="cp-dasha" hidden>${guideHtml('c_dasha')}<div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
-  <div class="cp" id="cp-av" hidden>${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
-  <div class="cp" id="cp-bala" hidden>${balaView(j.shadbala)}</div>
-  <div class="cp" id="cp-goch" hidden>${gochView(j.gochara)}</div>`;
+  <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
+  <div class="cp" id="cp-bala" hidden>${guideHtml('c_bala')}${balaView(j.shadbala)}</div>
+  <div class="cp" id="cp-goch" hidden>${guideHtml('c_goch')}${gochView(j.gochara)}</div>`;
 }
 function foldCards(root){
   const kn=lang==='kn',L=(a,b)=>kn?a:b;
