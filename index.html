@@ -286,6 +286,8 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 details.more{margin:6px 0 12px}details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:22px;background:#e7eede;color:#4f6b54;font-weight:700}details.more>summary::before{content:none!important}details.more>summary::after{content:'▾';font-size:14px}details.more[open]>summary::after{content:'▴'}details.more>.seg,details.more>.card{margin-top:10px}
 
 #setBtn{border:1px solid #e6dccb;background:#fbf7f0;color:#4f6b54;border-radius:16px;padding:7px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+
+details.earlier{margin-top:6px}details.earlier>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:#6d7d70;padding:8px 4px;display:flex;justify-content:flex-start;gap:6px}details.earlier>summary::before{content:'\25B8'!important;color:#6d7d70}details.earlier[open]>summary::before{content:'\25BE'!important}
 }
 </style>
 </head>
@@ -569,7 +571,7 @@ async function rToday(keep){
       if(a<sr&&nightSet.has(a+' – '+b)){return nowHM<sr?(nowHM>=a&&nowHM<b?'now':nowHM>=b?'past':''):''}
       return nowHM>=b?'past':nowHM>=a?'now':''};
     const row=(p,cls)=>`<div class="slot ${cls} ${slotState(p)}"><div><span class="nm">${p[0]}</span><span class="ds">${p[2]}</span></div><div class="tm">${p[1]}${nightKeys.has(p[1])&&p[1]<(d.sunrise||"06:00")?`<small class="nd">${lang==='kn'?'ಮರುದಿನ ಮುಂಜಾನೆ':'next day, early morning'}</small>`:''}</div></div>`;
-    const rowsLeft=(a,c)=>{const r=a.filter(x=>slotState(x)!=='past');return r.length?r.map(x=>row(x,c)).join(''):`<div class="mute" style="padding:6px 2px">${lang==='kn'?'ಇಂದಿನ ಉಳಿದ ಸಮಯದಲ್ಲಿ ಯಾವುದೂ ಇಲ್ಲ':'Nothing more for the rest of today'}</div>`};
+    const rowsLeft=(a,c)=>{const r=a.filter(x=>slotState(x)!=='past'),ps=a.filter(x=>slotState(x)==='past');const main=r.length?r.map(x=>row(x,c)).join(''):`<div class="mute" style="padding:6px 2px">${lang==='kn'?'ಇಂದಿನ ಉಳಿದ ಸಮಯದಲ್ಲಿ ಯಾವುದೂ ಇಲ್ಲ':'Nothing more for the rest of today'}</div>`;return main+(ps.length?`<details class="earlier"><summary>${lang==='kn'?'ಇಂದು ಕಳೆದ ಸಮಯಗಳು':'Earlier today'} (${ps.length})</summary>${ps.map(x=>row(x,c)).join('')}</details>`:'')};
     const nxtP=isToday?best.find(x=>slotState(x)===''&&x[1].split(' – ')[0]>nowHM)||best.find(x=>slotState(x)==='now')||null:best[0];
     const nxt=nxtP?[nxtP[0],nxtP[1],nxtP[2],isToday?(slotState(nxtP)==='now'?t('goodNow'):t('nextGood')):t('firstGood'),isToday&&slotState(nxtP)==='now']:null;
     const kindTxt={good:t('goodT'),bad:t('badT'),neutral:t('avgT')};
