@@ -260,6 +260,9 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 .bt.sm{padding:14px 16px}.bt.sm b{font-size:17px;font-family:system-ui,sans-serif;font-weight:700}
 .dnav input{border-radius:14px}
 .guide{background:#e7eede;border-radius:20px;padding:4px 16px;margin:0 0 12px}.guide summary{display:flex;justify-content:flex-start;align-items:center;text-align:left;cursor:pointer;font-weight:700;color:#4f6b54;padding:9px 0;list-style:none}.guide summary::-webkit-details-marker{display:none}details.guide>summary::before,details.guide[open]>summary::before{content:"?";display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#5f7a63;color:#fff;font-size:12px;margin-right:8px}.guide p{margin:0 0 9px;font-size:14px;line-height:1.5;color:#26352a}.guide p b{color:#4f6b54}
+.jch{border:0;background:#e7eede;color:#4f6b54;border-radius:99px;padding:7px 13px;margin:3px 4px 3px 0;font-size:13px}.jch.on{background:#5f7a63;color:#fff}#jr input[type=text]{width:100%;margin:6px 0}
+.jrres{display:flex;gap:6px}.jrres button{flex:1;border:1px solid #e6dccb;background:#fbf7f0;color:#26352a;border-radius:14px;padding:10px 4px;font-weight:600;font-size:13px}.jrres button.on{background:#5f7a63;color:#fff;border-color:#5f7a63}
+.jlink{border:0;background:none;color:#6d7d70;text-decoration:underline;font-size:13px;margin-top:8px;padding:4px 0}
 .rz{padding:11px 0;border-bottom:1px solid #eadfcd}.rz:last-child{border:0}.rz.now{background:#e6ecdc;border-radius:18px;padding:12px 14px;margin:6px 0;border:0}
 }
 </style>
@@ -445,6 +448,53 @@ function guideHtml(k){
   return `<details class="guide" data-g="${k}"${seen?'':' open'}><summary>${kn?'ಹೇಗೆ ಓದುವುದು':'How to read this'}</summary>${a.map((x,i)=>`<p><b>${lb[i]}:</b> ${x}</p>`).join('')}</details>`;
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('guide')&&!d.open){try{localStorage.setItem('g_'+d.dataset.g,'1')}catch(x){}}},true);
+
+/* ---------------- Monthly practice log (stored only on this phone) ---------------- */
+let JR_J=null;
+function jrLoad(){try{return JSON.parse(localStorage.getItem('jr_log')||'[]')}catch(e){return[]}}
+function jrSave(a){try{localStorage.setItem('jr_log',JSON.stringify(a))}catch(e){}}
+function jrCare(j){
+  const [md,ad]=runLords(j),P=j.dasha_phala||{},e=[((P.jp||{})[md]||{})[ad],((P.pd||{})[md]||{})[ad]],seen=new Set(),out=[];
+  e.forEach(x=>x&&(x.care||[]).forEach(t=>String(t).split(/\s*[,;·]\s*/).forEach(a=>{
+    a=a.trim().replace(/^[^:]{0,40}:\s*/,'');const k=a.toLowerCase();if(a&&a.length<60&&!seen.has(k)){seen.add(k);out.push(a)}})));
+  return out.slice(0,6);
+}
+function jrMonth(m){const [y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleDateString(lang==='kn'?'kn-IN':'en-IN',{month:'long',year:'numeric'})}
+function jrInner(){
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,j=JR_J,ym=iso(new Date()).slice(0,7),log=jrLoad(),cur=log.find(x=>x.m===ym);
+  const RS={held:L('ಹೊಂದಿತು','Held true'),part:L('ಭಾಗಶಃ','Partly'),no:L('ಹೊಂದಲಿಲ್ಲ','Did not fit')},ICO={held:'✓',part:'~',no:'✗'};
+  let h=`<h2>${L('ಈ ತಿಂಗಳ ಅಭ್ಯಾಸ','This month\'s practice')} · ${jrMonth(ym)}</h2>`;
+  if(!cur){
+    const ch=jrCare(j);
+    h+=`<div class="mute" style="margin-bottom:8px">${L('ನಿಮ್ಮ ಈಗಿನ ಅವಧಿಯಿಂದ ಗಮನಿಸಬೇಕಾದ ಒಂದು ಅಂಶ ಮತ್ತು ಒಂದು ಚಿಕ್ಕ ಅಭ್ಯಾಸವನ್ನು ಆರಿಸಿ. ತಿಂಗಳ ಕೊನೆಗೆ ಅದು ಹೊಂದಿತೇ ಎಂದು ಗುರುತಿಸಿ. ಇದು ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತದೆ.','Pick one thing from your running period to watch, and one small habit. At month end, note whether it fit. Saved only on this phone.')}</div>
+    <label>${L('ಗಮನಿಸಬೇಕಾದ ಅಂಶ','What to watch')}</label>${ch.map(c=>`<button type="button" class="jch" data-a="pick" data-v="${c.replace(/"/g,'&quot;')}">${c}</button>`).join('')}
+    <input type="text" id="jrf" maxlength="80" placeholder="${L('ಅಥವಾ ನಿಮ್ಮ ಸ್ವಂತ ಮಾತುಗಳಲ್ಲಿ','or in your own words')}">
+    <label>${L('ನನ್ನ ಚಿಕ್ಕ ಅಭ್ಯಾಸ','My small habit')}</label><input type="text" id="jrh" maxlength="100" placeholder="${L('ಉದಾ: ಕೋಪ ಬಂದಾಗ ಉತ್ತರಿಸುವ ಮೊದಲು ಹತ್ತು ಉಸಿರು','e.g. ten breaths before answering when angry')}">
+    <button type="button" class="btn" data-a="save">${L('ಈ ತಿಂಗಳಿಗೆ ಉಳಿಸಿ','Save for this month')}</button>`;
+  }else{
+    h+=`<div class="rz now"><div><b>${L('ಗಮನಿಸಬೇಕಾದ ಅಂಶ','Watch')}:</b> ${cur.f||'—'}</div><div><b>${L('ಅಭ್ಯಾಸ','Habit')}:</b> ${cur.h||'—'}</div></div>
+    <div style="margin:10px 0 4px"><b>${L('ಈ ತಿಂಗಳು ಇದು ಹೊಂದಿತೇ?','Did it fit this month?')}</b></div>
+    <div class="jrres">${['held','part','no'].map(k=>`<button type="button" class="${cur.r===k?'on':''}" data-a="res" data-v="${k}">${ICO[k]} ${RS[k]}</button>`).join('')}</div>
+    <button type="button" class="jlink" data-a="reset">${L('ಮತ್ತೆ ಆರಂಭಿಸಿ','Start again')}</button>`;
+  }
+  const old=log.filter(x=>x.m!==ym).sort((a,b)=>a.m<b.m?1:-1);
+  if(old.length){
+    const done=old.concat(cur?[cur]:[]).filter(x=>x.r),n=done.length,c=k=>done.filter(x=>x.r===k).length;
+    h+=`<div class="dvd">${L('ಹಿಂದಿನ ತಿಂಗಳುಗಳು','Earlier months')}</div>`+old.slice(0,6).map(x=>`<div class="rz"><b>${jrMonth(x.m)}</b> ${x.r?`<span class="pill ${x.r==='held'?'f':x.r==='no'?'e':''}">${ICO[x.r]} ${RS[x.r]}</span>`:''}<div class="mute">${x.f||'—'} · ${x.h||'—'}</div></div>`).join('');
+    if(n>=3)h+=`<div class="note">${L(`ನಿಮ್ಮ ಸ್ವಂತ ದಾಖಲೆ: ${n} ತಿಂಗಳಲ್ಲಿ ${c('held')} ಹೊಂದಿತು, ${c('part')} ಭಾಗಶಃ, ${c('no')} ಹೊಂದಲಿಲ್ಲ.`,`Your own record: of ${n} months, ${c('held')} held true, ${c('part')} partly, ${c('no')} did not fit.`)}</div>`;
+  }
+  return h;
+}
+function reflectCard(j){if(!j.dasha_phala||!runLords(j).length)return '';JR_J=j;return `<div class="card" id="jr">${jrInner()}</div>`}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#jr [data-a]');if(!b)return;const a=b.dataset.a,ym=iso(new Date()).slice(0,7);let log=jrLoad();
+  if(a==='pick'){const f=document.getElementById('jrf');if(f)f.value=b.dataset.v;document.querySelectorAll('#jr .jch').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(a==='save'){const f=(document.getElementById('jrf')||{}).value||'',h=(document.getElementById('jrh')||{}).value||'';if(!f.trim()&&!h.trim())return;
+    const [md,ad]=runLords(JR_J);log=log.filter(x=>x.m!==ym);log.push({m:ym,md,ad,f:f.trim(),h:h.trim(),r:''})}
+  if(a==='res'){const c=log.find(x=>x.m===ym);if(c)c.r=c.r===b.dataset.v?'':b.dataset.v}
+  if(a==='reset')log=log.filter(x=>x.m!==ym);
+  jrSave(log);document.getElementById('jr').innerHTML=jrInner();
+});
 function show(k){tab=k;document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));buildNav();render()}
 function render(){({today:rToday,cal:rCal,match:rMatch,chart:rChart,muhurta:rMuhurta,info:rInfo})[tab]()}
 
@@ -1221,7 +1271,7 @@ function chartTabs(j){
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
   <div class="cp" id="cp-info">${guideHtml('c_info')}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${remCard(j)}</div>
-  <div class="cp" id="cp-dasha" hidden>${guideHtml('c_dasha')}<div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
+  <div class="cp" id="cp-dasha" hidden>${guideHtml('c_dasha')}${reflectCard(j)}<div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ (ಗ್ರಂಥದ ಆಧಾರ ಸಹಿತ)':'See details (with book references)'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
