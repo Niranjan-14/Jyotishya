@@ -593,6 +593,47 @@ function mineCard(k,j){
   return `<div class="card mine"><h2>${L('ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ಇದರ ಅರ್ಥ','What this means for you')}</h2>${lines.map(x=>`<div style="margin:4px 0">${x}</div>`).join('')}${adv?`<div class="rz" style="margin-top:8px"><b>${L('ಜೀವನದಲ್ಲಿ','In life')}:</b> ${adv}</div>`:''}<div class="mute" style="font-size:12px;margin-top:6px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಭವಿಷ್ಯವಲ್ಲ.','Tendencies, not predictions.')}</div></div>`;
   }catch(e){return ''}
 }
+
+/* ---------------- Yogini dasha: what the running period means for this chart ---------------- */
+const YG=[
+ {n:['ಮಂಗಲಾ','Mangala'],p:'Moon',y:1,t:'good',m:['ಸುಖ, ಸದ್ಭಾವನೆ, ಕುಟುಂಬದ ಸಂತೋಷ ಮತ್ತು ಸ್ಥಿರ ಲಾಭ','comfort, goodwill, family happiness and steady gains'],d:['ಶುಭ ಕಾರ್ಯಗಳನ್ನು ಆರಂಭಿಸಿ, ಕುಟುಂಬದ ಬಂಧ ಬಲಪಡಿಸಿ, ಮುಂದಿನ ಯೋಜನೆಯನ್ನು ಶಾಂತವಾಗಿ ರೂಪಿಸಿ','begin auspicious undertakings, strengthen family bonds and plan ahead quietly'],a:['ಶುಭ ಸಮಯವೆಂದು ಅಜಾಗರೂಕರಾಗುವುದು ಮತ್ತು ಸಮಾರಂಭಗಳಿಗೆ ಅತಿ ಖರ್ಚು','taking the good time for granted, and overspending on celebrations']},
+ {n:['ಪಿಂಗಳಾ','Pingala'],p:'Sun',y:2,t:'care',m:['ಹಿರಿಯರು ಅಥವಾ ಅಧಿಕಾರಿಗಳೊಂದಿಗೆ ಘರ್ಷಣೆ, ಕೆಲಸದ ಒತ್ತಡ, ಸಿಟ್ಟು ಮತ್ತು ಆಯಾಸ','friction with seniors or authority, work pressure, a short temper and tiredness'],d:['ಶಾಂತ ದಿನಚರಿ ಇರಿಸಿ, ಮುಖ್ಯ ಮಾತುಗಳನ್ನು ಬರವಣಿಗೆಯಲ್ಲಿ ಇರಿಸಿ, ಹಿರಿಯರೊಂದಿಗೆ ತಾಳ್ಮೆಯಿಂದ ನಡೆಯಿರಿ, ವಿಶ್ರಾಂತಿ ತೆಗೆದುಕೊಳ್ಳಿ','keep a calm routine, put important things in writing, be patient with elders and bosses, and rest'],a:['ಅಹಂಕಾರದ ಘರ್ಷಣೆ, ಆತುರದ ಸಿಟ್ಟು ಮತ್ತು ಅತಿಯಾದ ಕೆಲಸ','ego clashes, hot tempers and overwork']},
+ {n:['ಧಾನ್ಯಾ','Dhanya'],p:'Jupiter',y:3,t:'good',m:['ಧನ ಮತ್ತು ಜ್ಞಾನದ ವೃದ್ಧಿ, ಹಿರಿಯರ ಮಾರ್ಗದರ್ಶನ, ಧರ್ಮ ಮತ್ತು ದಾನದ ಆಸಕ್ತಿ','growth of wealth and knowledge, guidance from elders, and a pull toward dharma and giving'],d:['ಓದಿ ಅಥವಾ ಕಲಿಸಿ, ಸ್ಥಿರವಾಗಿ ಉಳಿತಾಯ ಮತ್ತು ಹೂಡಿಕೆ ಮಾಡಿ, ಸೇವೆ ಮತ್ತು ದಾನ ಮಾಡಿ','study or teach, save and invest steadily, serve and give'],a:['ಎಲ್ಲವೂ ಚೆನ್ನಾಗಿದೆ ಎಂದು ಅತಿ ಮಾತು ಕೊಡುವುದು ಅಥವಾ ಅಜಾಗರೂಕರಾಗುವುದು','over-promising or becoming careless because things go well']},
+ {n:['ಭ್ರಾಮರೀ','Bhramari'],p:'Mars',y:4,t:'care',m:['ಹೆಚ್ಚಿನ ಓಡಾಟ, ಪ್ರಯಾಣ ಅಥವಾ ಸ್ಥಳ ಬದಲಾವಣೆ, ಚಂಚಲತೆ ಮತ್ತು ವಿವಾದಗಳು','a lot of movement, travel or change of place, restlessness and disputes'],d:['ಶಕ್ತಿಯನ್ನು ವ್ಯಾಯಾಮ ಮತ್ತು ಒಂದು ಸ್ಪಷ್ಟ ಗುರಿಗೆ ತಿರುಗಿಸಿ, ಪ್ರಯಾಣವನ್ನು ಎಚ್ಚರದಿಂದ ಯೋಜಿಸಿ, ದಾಖಲೆಗಳನ್ನು ಸರಿಯಾಗಿ ಇರಿಸಿ','channel your energy into exercise and one clear goal, plan travel carefully and keep documents in order'],a:['ಆತುರದ ಹೆಜ್ಜೆ, ಜಗಳ ಮತ್ತು ಅಪಾಯದ ಉದ್ಯಮಗಳು','impulsive moves, quarrels and risky ventures']},
+ {n:['ಭದ್ರಿಕಾ','Bhadrika'],p:'Mercury',y:5,t:'good',m:['ಬುದ್ಧಿ, ವ್ಯವಹಾರ, ಸಂವಹನ ಮತ್ತು ಕೌಶಲ್ಯದಿಂದ ಲಾಭ, ಸುಖ','gains through intellect, business, communication and skill, with comfort'],d:['ಒಂದು ಕೌಶಲ್ಯವನ್ನು ಕಲಿಯಿರಿ, ಸಂಪರ್ಕ ಬೆಳೆಸಿ, ವ್ಯವಹಾರದ ಲೆಕ್ಕವನ್ನು ಎಚ್ಚರದಿಂದ ಇರಿಸಿ','learn a skill, build contacts and keep accounts carefully'],a:['ಚದುರಿದ ಗಮನ, ಕಠಿಣ ಮಾತು ಮತ್ತು ಅತಿಚತುರ ವ್ಯವಹಾರ','scattered attention, sharp words and over-clever deals']},
+ {n:['ಉಲ್ಕಾ','Ulka'],p:'Saturn',y:6,t:'care',m:['ಕಠಿಣ ಶ್ರಮ, ವಿಳಂಬ, ಜವಾಬ್ದಾರಿಯ ಭಾರ ಮತ್ತು ಮನಸ್ಸಿನ ಭಾರ','hard work, delays, the weight of responsibility and a heavy mind'],d:['ಶಿಸ್ತಿನಿಂದ ನಿರಂತರ ಕೆಲಸ ಮಾಡಿ, ಬಾಕಿ ಕರ್ತವ್ಯ ಮುಗಿಸಿ, ಆರೋಗ್ಯದ ದಿನಚರಿ ಇರಿಸಿ, ಜೀವನವನ್ನು ಸರಳಗೊಳಿಸಿ','work steadily with discipline, finish pending duties, keep a health routine and simplify life'],a:['ಅಡ್ಡದಾರಿ, ನಿರಾಶೆ ಮತ್ತು ಶಕ್ತಿ ಮೀರಿದ ಸಾಲ','shortcuts, hopelessness and borrowing beyond your means']},
+ {n:['ಸಿದ್ಧಾ','Siddha'],p:'Venus',y:7,t:'good',m:['ಪ್ರಯತ್ನಗಳ ಫಲ, ಸುಖ, ಸಂಬಂಧಗಳು ಮತ್ತು ಮನ್ನಣೆ','fulfilment of efforts, comfort, relationships and recognition'],d:['ಬಹುದಿನದ ಗುರಿಯನ್ನು ಮುಂದುವರಿಸಿ, ಸಂಬಂಧಗಳನ್ನು ಪೋಷಿಸಿ, ಮಿತವಾಗಿ ಆನಂದಿಸಿ','pursue a long-held goal, nurture relationships and enjoy things in moderation'],a:['ಭೋಗದಲ್ಲಿ ಮುಳುಗುವುದು, ಆಲಸ್ಯ ಮತ್ತು ವಿಲಾಸದ ಖರ್ಚು','indulgence, laziness and spending on luxuries']},
+ {n:['ಸಂಕಟಾ','Sankata'],p:'Rahu',y:8,t:'care',m:['ಆತಂಕ, ಹಠಾತ್ ತಿರುವುಗಳು, ಗೊಂದಲ ಮತ್ತು ಅಡೆತಡೆ','anxiety, sudden turns, confusion and obstacles'],d:['ಜೀವನವನ್ನು ಸರಳವಾಗಿ ಇರಿಸಿ, ಸಹಿ ಮಾಡುವ ಮೊದಲು ಅಥವಾ ನಂಬುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ, ಪ್ರಾರ್ಥನೆ ಅಥವಾ ಧ್ಯಾನ ಮಾಡಿ, ಸಲಹೆ ಕೇಳಿ','keep life simple, verify before signing or trusting, pray or meditate and ask for advice'],a:['ಆತುರದ ನಿರ್ಧಾರ, ಅಪಾಯದ ಯೋಜನೆ ಮತ್ತು ವದಂತಿಗಳನ್ನು ನಂಬುವುದು','rash decisions, risky schemes and believing rumours']}
+];
+function yoginiMine(j){
+  try{
+  const y=j.yogini;if(!y||!y.mahadasha)return '';const kn=lang==='kn',i=kn?0:1,L=(a,b)=>kn?a:b,nm=(j.dasha_phala||{}).names||{};
+  const now=Date.now(),pd=x=>new Date(x).getTime(),YD=365.25*864e5;
+  const ix=y.mahadasha.findIndex(m=>pd(m.start_dt)<=now&&now<pd(m.end_dt));if(ix<0)return '';
+  const m=y.mahadasha[ix],g=YG[+m.key],nx=y.mahadasha[ix+1],gn=nx&&YG[+nx.key];
+  const my=d=>new Date(d).toLocaleDateString(kn?'kn-IN':'en-IN',{month:'long',year:'numeric'});
+  const pl=k=>nm[k]||k;
+  // sub-period: same cycle, length = period years x sub-yogini years / 36
+  let t=pd(m.start_dt),sub=null;for(let k=0;k<8;k++){const q=(+m.key+k)%8,len=m.years*YG[q].y/36*YD;if(now>=t&&now<t+len){sub={g:YG[q],end:t+len};break}t+=len}
+  const tone=g.t==='good'?L('ಸಹಾಯಕ ಸಮಯ','a supportive time'):L('ಎಚ್ಚರ ಬೇಕಾದ ಸಮಯ','a time that needs care');
+  const lines=[
+    L(`ಈಗ ನಿಮಗೆ ${g.n[0]} ಯೋಗಿನಿ ದಶೆ (${pl(g.p)}) ನಡೆಯುತ್ತಿದೆ; ಇದು ${my(m.end)} ವರೆಗೆ ಇರುತ್ತದೆ.`,`You are now in the ${g.n[1]} Yogini period (${pl(g.p)}), which runs until ${my(m.end)}.`)];
+  if(sub)lines.push(L(`ಇದರೊಳಗೆ ಈಗ ${sub.g.n[0]} ಭುಕ್ತಿ, ${my(sub.end)} ವರೆಗೆ.`,`Inside it, the ${sub.g.n[1]} sub-period is running until ${my(sub.end)}.`));
+  lines.push(L(`ಇದು ${tone}. ಈ ದಶೆ ಸಾಮಾನ್ಯವಾಗಿ ತರುವುದು: ${g.m[0]}.`,`This is ${tone}. This period tends to bring: ${g.m[1]}.`));
+  // compare with Vimshottari
+  const r=runLords(j);let cmp='';
+  if(r.length){const v=(((j.dasha_phala||{}).pairs||{})[r[0]]||{})[r[1]];
+    if(v){const vg=v.rating==='great'||v.rating==='good'?'good':v.rating==='hard'?'care':'mixed';
+      cmp=vg==='mixed'?L('ವಿಂಶೋತ್ತರಿ ದಶೆ ಮಿಶ್ರ ಫಲ ತೋರಿಸುತ್ತದೆ; ಆದ್ದರಿಂದ ಈ ಅವಧಿಯನ್ನು ಮಿಶ್ರವೆಂದು ಪರಿಗಣಿಸಿ.','The Vimshottari dasha shows a mixed picture, so treat this period as mixed.')
+        :vg===g.t?L(`ವಿಂಶೋತ್ತರಿ ದಶೆಯೂ ಇದೇ ದಿಕ್ಕನ್ನು ತೋರಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ಈ ಸೂಚನೆಗೆ ಹೆಚ್ಚು ತೂಕ ಕೊಡಿ.`,`The Vimshottari dasha points the same way, so give this reading more weight.`)
+        :L('ವಿಂಶೋತ್ತರಿ ದಶೆ ಬೇರೆ ದಿಕ್ಕನ್ನು ತೋರಿಸುತ್ತದೆ; ಮುಖ್ಯವಾಗಿ ವಿಂಶೋತ್ತರಿಯನ್ನು ಅನುಸರಿಸಿ, ಇದನ್ನು ಸಣ್ಣ ಸೂಚನೆಯಾಗಿ ಮಾತ್ರ ಬಳಸಿ.','The Vimshottari dasha points the other way, so follow Vimshottari mainly and use this only as a minor hint.')}}
+  if(cmp)lines.push(cmp);
+  const nxt=nx?L(`ಮುಂದೆ ${my(nx.start)} ರಿಂದ ${gn.n[0]} ದಶೆ: ${gn.t==='good'?'ಸಹಾಯಕ ಸಮಯ':'ಎಚ್ಚರ ಬೇಕಾದ ಸಮಯ'}.`,`Next, from ${my(nx.start)}: the ${gn.n[1]} period, ${gn.t==='good'?'a supportive time':'a time that needs care'}.`):'';
+  return `<div class="card mine"><h2>${L('ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ಇದರ ಅರ್ಥ','What this means for you')}</h2>${lines.map(x=>`<div style="margin:4px 0">${x}</div>`).join('')}
+   <div class="rz" style="margin-top:8px"><div><b>${L('ಮಾಡಿ','Do')}:</b> ${g.d[i]}.</div><div style="margin-top:4px"><b>${L('ತಪ್ಪಿಸಿ','Avoid')}:</b> ${g.a[i]}.</div></div>
+   ${nxt?`<div class="mute" style="margin-top:8px">${nxt}</div>`:''}<div class="mute" style="font-size:12px;margin-top:6px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಭವಿಷ್ಯವಲ್ಲ.','Tendencies, not predictions.')}</div></div>`;
+  }catch(e){return ''}
+}
 function reflectCard(j){if(!j.dasha_phala||!runLords(j).length)return '';JR_J=j;return `<div class="card" id="jr">${jrInner()}</div>`}
 document.addEventListener('click',e=>{
   const b=e.target.closest('#jr [data-a]');if(!b)return;const a=b.dataset.a,ym=iso(new Date()).slice(0,7);let log=jrLoad();
@@ -1412,7 +1453,7 @@ function chartTabs(j){
   <div class="cp" id="cp-info">${guideHtml('c_info')}${mineCard('c_info',j)}${(window.LA_J=j,lifeCard(j))}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${remCard(j)}</div>
   <div class="cp" id="cp-dasha" hidden>${guideHtml('c_dasha')}${mineCard('c_dasha',j)}${reflectCard(j)}<div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ':'See details'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
-    <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
+    <div id="dv-yog" hidden>${yoginiMine(j)}<div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${mineCard('c_av',j)}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
   <div class="cp" id="cp-bala" hidden>${guideHtml('c_bala')}${mineCard('c_bala',j)}${balaView(j.shadbala)}</div>
   <div class="cp" id="cp-goch" hidden>${guideHtml('c_goch')}${mineCard('c_goch',j)}${gochView(j.gochara)}</div>`;
