@@ -27,6 +27,29 @@ MOON = {
  10: {"Mercury": (MA_KN, MA), "Jupiter": ("ಅಧಿಕಾರಕ್ಕೆ ಸಮೀಪದ ಸ್ಥಾನ", "a standing close to authority"),
       "other": ("ಪರಸ್ತ್ರೀ ಆಸಕ್ತಿಯ ಪ್ರವೃತ್ತಿ", "a pull toward others' spouses")},
 }
+# Added from Kadri Srinivasa Sharma's Kannada edition (ch. 17, Drishtiphala): the six signs the English text lacked.
+# A third item "c" puts the line under areas needing care. Lines on a spouse's or children's paternity, a body defect,
+# and a washerman's trade are not used.
+MOON.update({
+ 0: {"Mars": (MA_KN, MA), "Mercury": ("ವಿದ್ಯಾವಂತ", "learned"), "Jupiter": ("ಅಧಿಕಾರಕ್ಕೆ ಸಮಾನ ಸ್ಥಾನ", "a standing close to authority"),
+     "Venus": ("ಸದ್ಗುಣಿ", "virtuous"), "Saturn": ("ಅಪ್ರಾಮಾಣಿಕ ಪ್ರವೃತ್ತಿ", "a streak of dishonesty", "c"),
+     "Sun": ("ಧನದ ಕೊರತೆ", "lack of wealth", "c")},
+ 1: {"Mars": ("ಧನದ ಕೊರತೆ", "lack of wealth", "c"), "Mercury": ("ಅಪ್ರಾಮಾಣಿಕ ಪ್ರವೃತ್ತಿ", "a streak of dishonesty", "c"),
+     "Jupiter": ("ಜನರಿಂದ ಮಾನ್ಯತೆ", "respected by people"), "Venus": (MA_KN, MA), "Saturn": ("ಧನವಂತ", "wealthy"),
+     "Sun": ("ಇತರರ ಸೇವೆಯಲ್ಲಿ ಕೆಲಸ", "work in service to others")},
+ 2: {"Mars": ("ಕಬ್ಬಿಣದ ವ್ಯಾಪಾರ", "trade in iron"), "Mercury": (MA_KN, MA), "Jupiter": ("ವಿದ್ಯಾವಂತ", "learned"),
+     "Venus": ("ನಿರ್ಭಯ", "fearless"), "Saturn": ("ನೇಯ್ಗೆಯ ಕೆಲಸ", "weaving work"), "Sun": ("ನಿರ್ಭಯ", "fearless")},
+ 3: {"Mars": ("ಯೋಧ ಸ್ವಭಾವ", "a warrior's nature"), "Mercury": ("ಕವಿ", "a poet"), "Jupiter": ("ಪ್ರಾಜ್ಞ", "wise"),
+     "Venus": (MA_KN, MA), "Saturn": ("ಕಬ್ಬಿಣದ ವ್ಯಾಪಾರದಿಂದ ಜೀವನ", "livelihood from trade in iron"),
+     "Sun": ("ಕಣ್ಣಿನ ಬಗ್ಗೆ ಕಾಳಜಿ", "care for the eyes", "c")},
+ 7: {"Mars": (MA_KN, MA), "Jupiter": ("ನಯಶೀಲ", "gentle and well-mannered"), "Sun": ("ಧನದ ಕೊರತೆ", "lack of wealth", "c")},
+ 11: {"Mercury": ("ಹಾಸ್ಯಪ್ರಿಯ", "fond of wit and humour"), "Jupiter": (MA_KN, MA), "Venus": ("ವಿದ್ಯಾವಂತ", "learned"),
+      "mal": ("ನಡತೆಯಲ್ಲಿ ಸಂಯಮ ಅಗತ್ಯ", "restraint needed in conduct")},
+})
+# the English text lists the Sun's aspect on the Moon in Makara as lack of wealth: an area needing care
+MOON[9]["Sun"] = ("ಧನದ ಕೊರತೆ", "lack of wealth", "c")
+MOON_SRC = {0: ("XIX (Kannada ed. 17)", 1, "156"), 1: ("XIX (Kannada ed. 17)", 1, "156"), 2: ("XIX (Kannada ed. 17)", 1, "156"),
+            3: ("XIX (Kannada ed. 17)", 1, "156"), 7: ("XIX (Kannada ed. 17)", 2, "157"), 11: ("XIX (Kannada ed. 17)", 3, "157")}
 CARE_IN = ("mal", "other")
 SOWN = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"]
 TRI_OWN = {"Mars": (("ಉತ್ತಮ ಪತ್ನಿ, ಬಲ, ಆಭರಣ, ಉದಾರ ಸ್ವಭಾವ ಮತ್ತು ತೇಜಸ್ವಿ ರೂಪ; ಆತುರದ ಪ್ರವೃತ್ತಿ", "a good wife, strength, ornaments, a magnanimous nature and bright looks; a rash streak"), False),
@@ -62,9 +85,9 @@ def compute(lons, lagna, lang="en"):
     def add(key, kind, title, good, care, ch_no, sl, page):
         txt = good
         if care:
-            txt += (" · ಗಮನಿಸಬೇಕಾದದ್ದು: " if kn else " · Needing care: ") + care
+            txt = (txt + " · " if txt else "") + (("ಗಮನಿಸಬೇಕಾದದ್ದು: " if kn else "Needing care: ") + care)
         out.append({"kind": kind, "key": key, "title": title[i], "text": txt,
-                    "source": f"{SRC[i]} {'ಅಧ್ಯಾಯ' if kn else 'Ch.'} {ch_no}, {'ಶ್ಲೋ' if kn else 'sl.'} {sl}, {'ಪು.' if kn else 'p.'} {page}"})
+                    "source": f"{SRC[i]} {'ಅಧ್ಯಾಯ' if kn else 'Ch.'} {str(ch_no).replace('Kannada ed.', 'ಕನ್ನಡ ಆವೃತ್ತಿ') if kn else ch_no}, {'ಶ್ಲೋ' if kn else 'sl.'} {sl}, {'ಪು.' if kn else 'p.'} {page}"})
 
     # Ch. XIX: the Moon in a sign, aspected by planets
     tab = MOON.get(sg["Moon"])
@@ -75,14 +98,14 @@ def compute(lons, lagna, lang="en"):
                 continue
             nm = PKN[p] if kn else p
             if p in tab:
-                goods.append(f"{nm}: {tab[p][i]}")
+                (cares if len(tab[p]) == 3 else goods).append(f"{nm}: {tab[p][i]}")
             elif "mal" in tab and p in ("Saturn", "Sun", "Mars"):
                 cares.append(f"{nm}: {tab['mal'][i]}")
             elif "other" in tab and p != "Mercury" and p != "Jupiter":
                 cares.append(f"{nm}: {tab['other'][i]}")
         if goods or cares:
             add("bj_moonasp", "raja", ("ಚಂದ್ರನ ಮೇಲೆ ಗ್ರಹ ದೃಷ್ಟಿ", "Planets aspecting the Moon"),
-                "; ".join(goods), "; ".join(cares), "XIX", "2-3", "366-367")
+                "; ".join(goods), "; ".join(cares), *MOON_SRC.get(sg["Moon"], ("XIX", "2-3", "366-367")))
 
     # Ch. XXI sl.1: planets in own signs
     own = [p for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn") if sg[p] in OWN[p]]
