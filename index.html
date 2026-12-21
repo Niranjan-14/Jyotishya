@@ -522,7 +522,7 @@ function lifeCard(j){
   const sum=(strong.length?`<div><b>${L('ಸಹಜ ಬೆಂಬಲ','Natural support')}:</b> ${strong.join(', ')}</div>`:'')+(weak.length?`<div><b>${L('ಹೆಚ್ಚು ಪ್ರಯತ್ನ ಬೇಕಾದದ್ದು','Needs more effort')}:</b> ${weak.join(', ')}</div>`:'');
   const rows=A.map(x=>`<details class="dn l1 la"><summary><span>${x.house}. ${x.area} <span class="dchip ${ST[x.status][1]}">${ST[x.status][0]}</span></span></summary>
     <div style="padding:2px 10px 12px"><div>${x.line}</div>${x.link?`<div class="mute" style="margin-top:4px">${x.link}</div>`:''}
-    ${x.good.length?`<div style="margin-top:6px"><span class="pill f">＋</span> ${x.good.join(' · ')}</div>`:''}${x.care.length?`<div style="margin-top:4px"><span class="pill e">－</span> ${x.care.join(' · ')}</div>`:''}
+    ${x.good.length?`<div style="margin-top:6px"><span class="pill f">＋</span> ${x.good.join(' · ')}</div>`:''}${(x.note||[]).length?`<div class="mute" style="margin-top:4px">${x.note.join(' · ')}</div>`:''}${x.care.length?`<div style="margin-top:4px"><span class="pill e">－</span> ${x.care.join(' · ')}</div>`:''}
     <div class="rz" style="margin-top:8px"><b>${L('ಚಿಕ್ಕ ಅಭ್ಯಾಸ','A small habit')}:</b> ${x.habit}</div>
     <button type="button" class="jlink" data-la="${x.house}">${L('ಇದನ್ನು ಈ ತಿಂಗಳ ಅಭ್ಯಾಸವಾಗಿಸಿ','Use as this month\'s practice')}</button></div></details>`).join('');
   return `<div class="card" id="la"><h2>${L('ಜೀವನದ 12 ಕ್ಷೇತ್ರಗಳು','Your 12 life areas')}</h2>

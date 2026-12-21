@@ -52,11 +52,37 @@ STAT = {
 }
 
 
-def compute(c, lang="en"):
+NEG = ("blunt by nature", "frugal to a fault", "hesitant in speaking before assemblies", "income and means fluctuate",
+       "relies on others' resources", "restless by nature", "rivalry from own community", "tendency to anger",
+       "tendency to greed", "unsteady mind", "wishes are not easily fulfilled", "work under others")
+NEUTRAL = ("tends to live away from home", "detached outlook", "gain through rivals or competition")
+
+
+def _split(e, en_e):
+    """Sort the house-lord traits into favourable, neutral and care. Uses the English list to judge each trait,
+    so the same trait lands in the same group in Kannada."""
+    g = list(e.get("good", []))
+    c = list(e.get("care", []))
+    ref = list(en_e.get("good", [])) if en_e else g
+    if len(ref) != len(g):
+        return g, [], c
+    good, note = [], []
+    for t, r in zip(g, ref):
+        if r in NEG:
+            c.append(t)
+        elif r in NEUTRAL:
+            note.append(t)
+        else:
+            good.append(t)
+    return good, note, c
+
+
+def compute(c, lang="en", en_bhavesha=None):
     kn = lang == "kn"
     i = 0 if kn else 1
     bb = {x["house"]: x for x in c.get("bhavabala") or []}
     be = {x["house"]: x for x in c.get("bhavesha") or []}
+    ben = {x["house"]: x for x in (en_bhavesha or c.get("bhavesha") or [])}
     out = []
     for h in range(1, 13):
         b = bb.get(h)
@@ -74,11 +100,11 @@ def compute(c, lang="en"):
                 a2 = AREA[lh][i]
                 link = (f"ಇದರ ಅಧಿಪ {e['lord']} {lh}ನೇ ಭಾವದಲ್ಲಿ ({a2}) ಇರುವುದರಿಂದ ಈ ಎರಡು ವಿಷಯಗಳು ಪರಸ್ಪರ ಬೆಸೆದಿವೆ." if kn else
                         f"Its lord {e['lord']} sits in your {lh}{'th' if lh not in (1,2,3,22) else ('st' if lh==1 else 'nd' if lh==2 else 'rd')} house ({a2}), so the two areas are linked.")
-        good = (e or {}).get("good", [])[:3]
-        care = (e or {}).get("care", [])[:2]
+        good, note, care = _split(e, ben.get(h)) if e else ([], [], [])
+        good, note, care = good[:3], note[:2], care[:3]
         out.append({
             "house": h, "area": AREA[h][i], "status": st,
-            "line": STAT[st][i], "link": link, "good": good, "care": care,
+            "line": STAT[st][i], "link": link, "good": good, "note": note, "care": care,
             "habit": HABIT[h][0 if st == "strong" else 1][i],
         })
     return out
