@@ -259,6 +259,7 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 .bt.nx small{color:#fbe6dc}.bt.nx b{color:#fff;font-size:20px}.bt.nx .tm2{font-size:28px;font-weight:700;white-space:nowrap;padding-left:10px}
 .bt.sm{padding:14px 16px}.bt.sm b{font-size:17px;font-family:system-ui,sans-serif;font-weight:700}
 .dnav input{border-radius:14px}
+.rz{padding:11px 0;border-bottom:1px solid #eadfcd}.rz:last-child{border:0}.rz.now{background:#e6ecdc;border-radius:18px;padding:12px 14px;margin:6px 0;border:0}
 }
 </style>
 </head>
@@ -1069,13 +1070,24 @@ function bbalaCard(j){
   return `<div class="card"><h2>${L('12 ಭಾವಗಳ ಬಲ (ಜಾತಕ ಪಾರಿಜಾತ)','Strength of the 12 houses (Jataka Parijata)')}</h2>${rows}
    <div class="note" style="margin-top:8px">${L('ಶುಭ ಗ್ರಹ ಅಥವಾ ಭಾವಾಧಿಪನ ದೃಷ್ಟಿ, ಭಾವಾಧಿಪನ ಸ್ಥಾನ ಮತ್ತು ಪಾಪಗ್ರಹರ ಪ್ರಭಾವ ನೋಡಿ ಗ್ರಂಥದ ನಿಯಮದಂತೆ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ. ಇದು ಭಾವ ಎಷ್ಟು ಬೆಂಬಲಿತವಾಗಿದೆ ಎಂಬ ಸೂಚನೆ ಮಾತ್ರ, ಭವಿಷ್ಯವಲ್ಲ.','Worked out from the book\'s rules: benefic or lord influence, where the lord stands, and malefic influence. It shows how well each house is supported, not a prediction.')}</div></div>`;
 }
+function runLords(j){
+  const SQ=['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'],t=iso(new Date());
+  const md=((j.dasha||{}).mahadasha||[]).find(m=>m.start<=t&&t<m.end);if(!md)return [];
+  const k=(md.antardasha||[]).findIndex(a=>a.start<=t&&t<a.end);if(k<0)return [md.key];
+  return [md.key,SQ[(SQ.indexOf(md.key)+k)%9]];
+}
 function bjRasiCard(j){
   const a=j.bj_rasi;if(!a||!a.length)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
-  const rows=a.map(x=>`<details class="dtl"><summary style="display:block;text-align:left"><b>${x.planet}</b> — ${x.rasi}</summary>
-    ${x.good?`<div>${x.good}</div>`:''}${x.care?`<div class="mute">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${x.care}</div>`:''}<small class="mute">[${x.source}]</small></details>`).join('');
-  const jp=j.bj_jup?`<details class="dtl"><summary style="display:block;text-align:left"><b>${L('ಗುರು','Jupiter')}</b> — ${L(j.bj_jup.house+'ನೇ ಭಾವ',j.bj_jup.house+'th house')}</summary>${j.bj_jup.good?`<div>${j.bj_jup.good}</div>`:''}${j.bj_jup.care?`<div class="mute">${L('ಗಮನಿಸಬೇಕಾದದ್ದು','Needing care')}: ${j.bj_jup.care}</div>`:''}<small class="mute">[${j.bj_jup.source}]</small></details>`:'';
-  return `<div class="card"><h2>${L('ಗ್ರಹಗಳು ಇರುವ ರಾಶಿಯ ಫಲ (ಬೃಹಜ್ಜಾತಕ)','Planets by sign (Brihat Jataka)')}</h2>${rows}${jp}
-   <div class="note" style="margin-top:8px">${L('ಪ್ರತಿ ಗ್ರಹ ಜನ್ಮ ಕಾಲದಲ್ಲಿ ಇರುವ ರಾಶಿಯ ಫಲ. ಇವು ಪ್ರವೃತ್ತಿಗಳು; ಗ್ರಹ ಬಲ ಮತ್ತು ದೃಷ್ಟಿಗಳೊಂದಿಗೆ ಓದಿ.','The result of each planet in the sign it holds at birth. These are tendencies; read them with the planet\'s strength and aspects.')}</div></div>`;
+  const NM=(j.dasha_phala||{}).names||{},run=runLords(j).map(k=>NM[k]||k);
+  const one=(p,head,good,care,now)=>`<div class="rz${now?' now':''}"><b>${p}</b> · ${head}${now?` <span class="pill f">${L('ಈಗಿನ ಅವಧಿ','Your period now')}</span>`:''}
+    ${good?`<div>${good}</div>`:''}${care?`<div class="mute">${L('ಗಮನಿಸಿ','Watch')}: ${care}</div>`:''}</div>`;
+  const items=a.map(x=>({p:x.planet,h:x.rasi,g:x.good,c:x.care}));
+  if(j.bj_jup)items.push({p:L('ಗುರು','Jupiter'),h:L(j.bj_jup.house+'ನೇ ಭಾವ',j.bj_jup.house+'th house'),g:j.bj_jup.good,c:j.bj_jup.care});
+  const now=items.filter(x=>run.includes(x.p)),rest=items.filter(x=>!run.includes(x.p));
+  const nowH=now.map(x=>one(x.p,x.h,x.g,x.c,true)).join(''),restH=rest.map(x=>one(x.p,x.h,x.g,x.c,false)).join('');
+  return `<div class="card"><h2>${L('ಗ್ರಹಗಳು ಇರುವ ರಾಶಿಯ ಫಲ','How each planet sits in your chart')}</h2>${nowH}
+   ${rest.length?`<details class="dtl"><summary>${now.length?L('ಇತರ ಗ್ರಹಗಳು','Other planets'):L('ಎಲ್ಲ ಗ್ರಹಗಳು','All planets')} (${rest.length})</summary>${restH}</details>`:''}
+   <div class="note" style="margin-top:8px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಘಟನೆಗಳ ಭವಿಷ್ಯವಲ್ಲ. ಈಗ ನಡೆಯುತ್ತಿರುವ ಅವಧಿಯ ಗ್ರಹಗಳ ಫಲ ಈಗ ಹೆಚ್ಚು ಅನ್ವಯ. ನಿಮಗೆ ಹೊಂದುವುದನ್ನು ನೀವೇ ಗಮನಿಸಿ.','These are tendencies, not predicted events. The planets of your running period matter most right now. Notice what fits you.')}</div></div>`;
 }
 function bjNakCard(j){
   const n=j.bj_nakshatra;if(!n)return '';const kn=lang==='kn',L=(x,y)=>kn?x:y;
