@@ -284,6 +284,8 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 .slot .tm .nd{display:block;font-size:11px;font-weight:600;color:#c9795a;margin-top:2px}
 
 details.more{margin:6px 0 12px}details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:22px;background:#e7eede;color:#4f6b54;font-weight:700}details.more>summary::before{content:none!important}details.more>summary::after{content:'▾';font-size:14px}details.more[open]>summary::after{content:'▴'}details.more>.seg,details.more>.card{margin-top:10px}
+
+#setBtn{border:1px solid #e6dccb;background:#fbf7f0;color:#4f6b54;border-radius:16px;padding:7px 12px;font-weight:700;font-size:13px;white-space:nowrap}
 }
 </style>
 </head>
@@ -291,7 +293,8 @@ details.more{margin:6px 0 12px}details.more>summary{cursor:pointer;list-style:no
 <header>
   <div class="row">
     <h1 id="title">ಪಂಚಾಂಗ · Panchanga</h1>
-    <div style="display:flex;gap:6px;flex:1 1 100%;min-width:0">
+    <button type="button" id="setBtn" aria-expanded="false" aria-label="Settings"></button>
+    <div id="setRow" style="display:none;gap:6px;flex:1 1 100%;min-width:0">
       <select id="city" aria-label="City"></select>
       <select id="sysSel" class="hsel" aria-label="Panchanga type"></select>
       <select id="langSel" class="hsel" aria-label="Language"></select>
@@ -1527,6 +1530,11 @@ async function boot(){
   };
   $('#sysSel').onchange=e=>{sysm=e.target.value;localStorage.setItem('sys',sysm);render()};
   window.fillSel=fillSel;
+
+  const setChip=()=>{const b=$('#setBtn');if(b)b.textContent='\u2699 '+city+' \u00b7 '+(lang==='kn'?'ಕನ್ನಡ':'EN')};
+  setChip();
+  $('#setBtn').onclick=()=>{const r=$('#setRow'),o=r.style.display==='none';r.style.display=o?'flex':'none';$('#setBtn').setAttribute('aria-expanded',o)};
+  ['city','sysSel','langSel'].forEach(i=>$('#'+i).addEventListener('change',()=>{setTimeout(setChip,0);$('#setRow').style.display='none';$('#setBtn').setAttribute('aria-expanded',false)}));
   const setLang=()=>{fillSel();document.documentElement.lang=lang;$('#title').textContent=lang==='kn'?'ಪಂಚಾಂಗ':'Panchanga';buildNav()};
   $('#langSel').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);setLang();render()};
   setLang();render();
