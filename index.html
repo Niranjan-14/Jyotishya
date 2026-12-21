@@ -538,6 +538,61 @@ document.addEventListener('click',e=>{
   b.textContent=lang==='kn'?'✓ ಉಳಿಸಲಾಗಿದೆ — "ದಶಾ" ಟ್ಯಾಬ್‌ನಲ್ಲಿ ನೋಡಿ':'✓ Saved — see the Dasha tab';b.disabled=true;
   const jr=document.getElementById('jr');if(jr){JR_J=LA_J;jr.innerHTML=jrInner()}
 });
+
+/* ---------------- "What this means for you": chart-specific summary for each Jataka sub-tab ---------------- */
+const MN={
+ lag:[['ಉತ್ಸಾಹಿ ಮತ್ತು ಮುಂದಾಳತ್ವದ ಸ್ವಭಾವ','energetic and quick to take the lead'],['ಸ್ಥಿರ, ಸುಖಪ್ರಿಯ ಮತ್ತು ತಾಳ್ಮೆಯ ಸ್ವಭಾವ','steady, comfort-loving and patient'],['ಕುತೂಹಲಿ, ಮಾತುಗಾರ ಮತ್ತು ಬಹುಮುಖ ಸ್ವಭಾವ','curious, talkative and versatile'],['ಭಾವುಕ, ಕಾಳಜಿಯುಳ್ಳ ಮತ್ತು ಮನೆಪ್ರಿಯ ಸ್ವಭಾವ','sensitive, caring and home-loving'],['ಆತ್ಮವಿಶ್ವಾಸಿ, ಉದಾರ ಮತ್ತು ನಾಯಕತ್ವದ ಸ್ವಭಾವ','confident, generous and leader-like'],['ಸೂಕ್ಷ್ಮ, ವಿಶ್ಲೇಷಕ ಮತ್ತು ಸೇವಾಭಾವದ ಸ್ವಭಾವ','careful, analytical and service-minded'],['ಸಮತೋಲನ ಬಯಸುವ ಮತ್ತು ಸಂಬಂಧಪ್ರಿಯ ಸ್ವಭಾವ','balanced, fair and relationship-minded'],['ತೀವ್ರ, ಆಳವಾದ ಮತ್ತು ಛಲದ ಸ್ವಭಾವ','intense, deep and determined'],['ಆಶಾವಾದಿ, ಸ್ವಾತಂತ್ರ್ಯಪ್ರಿಯ ಮತ್ತು ಜ್ಞಾನದಾಹಿ ಸ್ವಭಾವ','optimistic, freedom-loving and eager to learn'],['ಪ್ರಾಯೋಗಿಕ, ಶಿಸ್ತಿನ ಮತ್ತು ಶ್ರಮಜೀವಿ ಸ್ವಭಾವ','practical, disciplined and hard-working'],['ಸ್ವತಂತ್ರ ಚಿಂತನೆಯ ಮತ್ತು ಸಮಾಜಮುಖಿ ಸ್ವಭಾವ','independent-minded and community-oriented'],['ಕರುಣಾಳು, ಕಲ್ಪನಾಶೀಲ ಮತ್ತು ಭಾವುಕ ಸ್ವಭಾವ','compassionate, imaginative and intuitive']],
+ moon:[['ತ್ವರಿತವಾಗಿ ಸ್ಪಂದಿಸುವ ಮನಸ್ಸು','a quick-reacting mind'],['ಶಾಂತ, ಸ್ಥಿರ ಮನಸ್ಸು','a calm, steady mind'],['ಚಂಚಲ, ಕುತೂಹಲದ ಮನಸ್ಸು','a restless, curious mind'],['ಆಳವಾಗಿ ಅನುಭವಿಸುವ ಮನಸ್ಸು','a deeply feeling mind'],['ಹೆಮ್ಮೆಯ, ಬೆಚ್ಚಗಿನ ಮನಸ್ಸು','a proud, warm mind'],['ಜಾಗರೂಕ, ವಿವರಗಳನ್ನು ಗಮನಿಸುವ ಮನಸ್ಸು','a careful, detail-minded mind'],['ಸಮತೋಲನ ಬಯಸುವ ಮನಸ್ಸು','a balance-seeking mind'],['ತೀವ್ರ, ಗುಪ್ತ ಮನಸ್ಸು','an intense, private mind'],['ಆಶಾವಾದಿ, ಹುಡುಕುವ ಮನಸ್ಸು','a hopeful, searching mind'],['ಗಂಭೀರ, ಜವಾಬ್ದಾರಿಯ ಮನಸ್ಸು','a serious, responsible mind'],['ನಿರ್ಲಿಪ್ತ, ಚಿಂತನಶೀಲ ಮನಸ್ಸು','a detached, thoughtful mind'],['ಮೃದು, ಕನಸಿನ ಮನಸ್ಸು','a gentle, dreamy mind']],
+ pl:{Sun:['ಚೈತನ್ಯ, ಆತ್ಮವಿಶ್ವಾಸ, ಅಧಿಕಾರ','vitality, confidence, authority'],Moon:['ಮನಸ್ಸು, ಭಾವನೆ, ವಿಶ್ರಾಂತಿ','mind, emotions, rest'],Mars:['ಉತ್ಸಾಹ, ಧೈರ್ಯ, ಕ್ರಿಯಾಶಕ್ತಿ','energy, courage, drive'],Mercury:['ಬುದ್ಧಿ, ಮಾತು, ವ್ಯವಹಾರ','intellect, speech, business'],Jupiter:['ಮಾರ್ಗದರ್ಶನ, ವಿವೇಕ, ಸಲಹೆ','guidance, wisdom, advice'],Venus:['ಸುಖ, ಸಂಬಂಧ, ಕಲೆ','comfort, relationships, arts'],Saturn:['ಶಿಸ್ತು, ತಾಳ್ಮೆ, ನಿರಂತರ ಕೆಲಸ','discipline, patience, steady work']}
+};
+function mineCard(k,j){
+  try{
+  const kn=lang==='kn',i=kn?0:1,L=(a,b)=>kn?a:b,nm=(j.dasha_phala||{}).names||{};let lines=[],adv='';
+  const area=h=>{const a=((j.life_areas||[])[h-1]||{}).area||('#'+h);return a.split(/ ಮತ್ತು |, | and /)[0]};
+  if(k==='c_info'){
+    const lg=j.lagna&&j.lagna.rasi_no,mn=j.moon&&j.moon.rasi_no;
+    if(lg)lines.push(L(`ಲಗ್ನ ${j.lagna.rasi}: ${MN.lag[lg-1][0]}.`,`Lagna ${j.lagna.rasi}: ${MN.lag[lg-1][1]}.`));
+    if(mn)lines.push(L(`ಚಂದ್ರನ ಸ್ಥಾನದಿಂದ: ${MN.moon[mn-1][0]}.`,`From the Moon: ${MN.moon[mn-1][1]}.`));
+    const ys=(j.yogas||[]).filter(y=>y.kind==='raja'&&/yoga|ಯೋಗ/i.test(y.title)&&!/Nabhasa|ನಾಭಸ|Dominant|Nature|Moon's place|aspecting|ಪ್ರಾಬಲ್ಯ|ಸ್ವಭಾವ/i.test(y.title)).map(y=>y.title.replace(/\s*\(.*\)/,'')).slice(0,4);
+    if(ys.length)lines.push(L(`ಬಲದ ಯೋಗಗಳು: ${ys.join(', ')}.`,`Strong combinations: ${ys.join(', ')}.`));
+    const cs=(j.yogas||[]).filter(y=>y.kind==='care').map(y=>y.title).slice(0,2);
+    if(cs.length)lines.push(L(`ಎಚ್ಚರ ಬೇಕಾದ ಅಂಶ: ${cs.join(', ')}.`,`Points needing care: ${cs.join(', ')}.`));
+    adv=L('ಬಲಗಳನ್ನು ಕೆಲಸ ಮತ್ತು ನಿರ್ಧಾರಗಳಲ್ಲಿ ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಳಸಿ; ಎಚ್ಚರದ ಅಂಶಗಳಿಗೆ ಒಂದು ಸ್ಥಿರ ಅಭ್ಯಾಸ ಇರಿಸಿ.','Use the strengths on purpose in work and decisions, and keep one steady habit for each care point.');
+  }else if(k==='c_dasha'){
+    const r=runLords(j);if(!r.length)return '';const [md,ad]=r,pp=((j.dasha_phala||{}).pairs||{})[md]||{},v=pp[ad]||((j.dasha_phala||{}).lords||{})[md];
+    const mds=(j.dasha||{}).mahadasha||[],ix=mds.findIndex(m=>m.key===md),cur=mds[ix],nx=mds[ix+1];
+    const my=d=>new Date(d).toLocaleDateString(kn?'kn-IN':'en-IN',{month:'long',year:'numeric'});
+    lines.push(L(`ಈಗ ${nm[md]} ದಶೆ, ${nm[ad]} ಭುಕ್ತಿ ನಡೆಯುತ್ತಿದೆ${v?` (ಫಲ: ${v.label})`:''}.`,`You are in the ${nm[md]} period with ${nm[ad]} as the sub-period${v?` (rated ${v.label})`:''}.`));
+    if(cur)lines.push(L(`${nm[md]} ದಶೆ ${my(cur.end)} ವರೆಗೆ ಇರುತ್ತದೆ${nx?`; ನಂತರ ${nm[nx.key]} ದಶೆ`:''}.`,`The ${nm[md]} period runs until ${my(cur.end)}${nx?`, then ${nm[nx.key]} follows`:''}.`));
+    const R=v&&DD_RATE[v.rating];
+    adv=R?L(`ಮಾಡಿ: ${R.d[0]}. ತಪ್ಪಿಸಿ: ${R.a[0]}.`,`Do: ${R.d[1]}. Avoid: ${R.a[1]}.`):'';
+  }else if(k==='c_av'){
+    const av=j.ashtakavarga,lg=j.lagna&&j.lagna.rasi_no;if(!av||!lg)return '';
+    const hs=Array.from({length:12},(_,h)=>({h:h+1,v:av.sav[(lg-1+h)%12]})).sort((a,b)=>b.v-a.v);
+    const top=hs.slice(0,3).map(x=>`${area(x.h)} (${x.v})`).join(', '),low=hs.slice(-2).reverse().map(x=>`${area(x.h)} (${x.v})`).join(', ');
+    lines.push(L(`ಒಟ್ಟು ${av.total} ಬಿಂದುಗಳು; ಪ್ರತಿ ಕ್ಷೇತ್ರಕ್ಕೆ ಸುಮಾರು 28 ಸಾಮಾನ್ಯ.`,`${av.total} dots in all; about 28 per area is average.`));
+    lines.push(L(`ಹೆಚ್ಚು ಬೆಂಬಲ: ${top}. ಕಡಿಮೆ ಬೆಂಬಲ: ${low}.`,`Most support: ${top}. Least support: ${low}.`));
+    const t=(j.av_phala||{}).transit;if(t)lines.push(L(`ಈಗಿನ ಗೋಚಾರ ಬಿಂದು ${t.total}/${t.max}: ${t.level==='good'?'ಬೆಂಬಲದ ಸಮಯ':t.level==='low'?'ಕಡಿಮೆ ಬೆಂಬಲದ ಸಮಯ, ಎಚ್ಚರ':'ಮಿಶ್ರ ಸಮಯ'}.`,`Transit score right now ${t.total}/${t.max}: ${t.level==='good'?'a supportive time':t.level==='low'?'a less supportive time, take care':'a mixed time'}.`));
+    adv=L('ಹೆಚ್ಚು ಬೆಂಬಲ ಇರುವ ಕ್ಷೇತ್ರಗಳನ್ನು ಆಧಾರವಾಗಿ ಬಳಸಿ; ಕಡಿಮೆ ಬೆಂಬಲದ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ತಾಳ್ಮೆಯಿಂದ ಪ್ರತಿದಿನ ಸ್ವಲ್ಪ ಪ್ರಯತ್ನ ಮಾಡಿ.','Lean on the best-supported areas, and in the weaker ones put in a little patient effort every day.');
+  }else if(k==='c_bala'){
+    const rows=((j.shadbala||{}).rows||[]).filter(r=>MN.pl[r.planet]);if(rows.length<3)return '';
+    const so=[...rows].sort((a,b)=>b.ratio-a.ratio),a=so[0],z=so[so.length-1],ok=rows.filter(r=>r.ratio>=1).length;
+    lines.push(L(`ಅತಿ ಬಲಿಷ್ಠ: ${nm[a.planet]||a.planet} (${MN.pl[a.planet][0]}).`,`Strongest: ${nm[a.planet]||a.planet} (${MN.pl[a.planet][1]}).`));
+    lines.push(L(`ಕಡಿಮೆ ಬಲ: ${nm[z.planet]||z.planet} (${MN.pl[z.planet][0]}).`,`Weakest: ${nm[z.planet]||z.planet} (${MN.pl[z.planet][1]}).`));
+    lines.push(L(`${rows.length} ಗ್ರಹಗಳಲ್ಲಿ ${ok} ಗ್ರಹಗಳು ಅಗತ್ಯ ಬಲವನ್ನು ತಲುಪಿವೆ.`,`${ok} of ${rows.length} planets reach their required strength.`));
+    adv=L(`ಬಲಿಷ್ಠ ಗುಣವನ್ನು ಬಳಸಿ; ಕಡಿಮೆ ಬಲದ ಕ್ಷೇತ್ರದಲ್ಲಿ (${MN.pl[z.planet][0]}) ವಿಶ್ವಾಸಾರ್ಹ ಹಿರಿಯರ ಸಲಹೆ ಮತ್ತು ನಿಯಮಿತ ಅಭ್ಯಾಸ ಇರಲಿ.`,`Use the strong quality, and in the weak one (${MN.pl[z.planet][1]}) take a trusted elder's advice and keep a regular practice.`);
+  }else if(k==='c_goch'){
+    const rows=(j.gochara||{}).rows||[];if(!rows.length)return '';
+    const fav=rows.filter(r=>r.nature>0),un=rows.filter(r=>r.nature<0),th=[...new Set(un.map(r=>r.result))].slice(0,3);
+    lines.push(L(`ಇಂದು ${rows.length} ಗ್ರಹಗಳಲ್ಲಿ ${fav.length} ಗ್ರಹಗಳು ನಿಮ್ಮ ಚಂದ್ರನಿಂದ ಶುಭ ಸ್ಥಾನದಲ್ಲಿವೆ.`,`Today ${fav.length} of ${rows.length} planets stand favourably from your Moon.`));
+    if(th.length)lines.push(L(`ಈಗ ಗಮನಿಸಬೇಕಾದ ವಿಷಯಗಳು: ${th.join(', ')}.`,`Themes to watch now: ${th.join(', ')}.`));
+    if(fav.length)lines.push(L(`ಶುಭ: ${fav.map(r=>r.planet+' – '+r.result).slice(0,3).join(', ')}.`,`Favourable: ${fav.map(r=>r.planet+' – '+r.result).slice(0,3).join(', ')}.`));
+    adv=L('ಗೋಚಾರ ಹವಾಮಾನದಂತೆ, ಬದಲಾಗುತ್ತಲೇ ಇರುತ್ತದೆ. ಅಶುಭ ಸಮಯದಲ್ಲಿ ಖರ್ಚು ಮತ್ತು ಮಾತಿನಲ್ಲಿ ಎಚ್ಚರ ವಹಿಸಿ; ಶುಭ ಸಮಯದಲ್ಲಿ ಮುಂದೂಡಿದ ಕೆಲಸ ಮುಗಿಸಿ.','Transits are like weather and keep changing. In the unfavourable spells take care with spending and words; in the favourable ones finish what you have postponed.');
+  }
+  if(!lines.length)return '';
+  return `<div class="card mine"><h2>${L('ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ಇದರ ಅರ್ಥ','What this means for you')}</h2>${lines.map(x=>`<div style="margin:4px 0">${x}</div>`).join('')}${adv?`<div class="rz" style="margin-top:8px"><b>${L('ಜೀವನದಲ್ಲಿ','In life')}:</b> ${adv}</div>`:''}<div class="mute" style="font-size:12px;margin-top:6px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಭವಿಷ್ಯವಲ್ಲ.','Tendencies, not predictions.')}</div></div>`;
+  }catch(e){return ''}
+}
 function reflectCard(j){if(!j.dasha_phala||!runLords(j).length)return '';JR_J=j;return `<div class="card" id="jr">${jrInner()}</div>`}
 document.addEventListener('click',e=>{
   const b=e.target.closest('#jr [data-a]');if(!b)return;const a=b.dataset.a,ym=iso(new Date()).slice(0,7);let log=jrLoad();
@@ -1354,13 +1409,13 @@ function chartTabs(j){
   DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="info" class="on">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
-  <div class="cp" id="cp-info">${guideHtml('c_info')}${(window.LA_J=j,lifeCard(j))}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${remCard(j)}</div>
-  <div class="cp" id="cp-dasha" hidden>${guideHtml('c_dasha')}${reflectCard(j)}<div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
+  <div class="cp" id="cp-info">${guideHtml('c_info')}${mineCard('c_info',j)}${(window.LA_J=j,lifeCard(j))}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${remCard(j)}</div>
+  <div class="cp" id="cp-dasha" hidden>${guideHtml('c_dasha')}${mineCard('c_dasha',j)}${reflectCard(j)}<div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>
     <div id="dv-vim">${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ':'See details'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden><div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
-  <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
-  <div class="cp" id="cp-bala" hidden>${guideHtml('c_bala')}${balaView(j.shadbala)}</div>
-  <div class="cp" id="cp-goch" hidden>${guideHtml('c_goch')}${gochView(j.gochara)}</div>`;
+  <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${mineCard('c_av',j)}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
+  <div class="cp" id="cp-bala" hidden>${guideHtml('c_bala')}${mineCard('c_bala',j)}${balaView(j.shadbala)}</div>
+  <div class="cp" id="cp-goch" hidden>${guideHtml('c_goch')}${mineCard('c_goch',j)}${gochView(j.gochara)}</div>`;
 }
 function foldCards(root){
   const kn=lang==='kn',L=(a,b)=>kn?a:b;
