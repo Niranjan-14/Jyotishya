@@ -554,9 +554,10 @@ async function rToday(){
     avoid.sort((p,q)=>p[1]<q[1]?-1:1);
     const nowHM=(()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')})();
     const isToday=iso(curDate)===iso(new Date());
+    const nightSet=new Set((d.choghadiya.night||[]).map(x=>x.start+' – '+x.end));
     const slotState=p=>{if(!isToday)return '';const m=String(p[1]).match(/(\d\d:\d\d)\D+(\d\d:\d\d)/);if(!m)return '';const a=m[1],b=m[2],sr=d.sunrise;
       if(b<a)return nowHM>=a||nowHM<b?'now':'';
-      if(a<sr){return nowHM<sr?(nowHM>=a&&nowHM<b?'now':nowHM>=b?'past':''):''}
+      if(a<sr&&nightSet.has(a+' – '+b)){return nowHM<sr?(nowHM>=a&&nowHM<b?'now':nowHM>=b?'past':''):''}
       return nowHM>=b?'past':nowHM>=a?'now':''};
     const row=(p,cls)=>`<div class="slot ${cls} ${slotState(p)}"><div><span class="nm">${p[0]}</span><span class="ds">${p[2]}</span></div><div class="tm">${p[1]}</div></div>`;
     const nxtP=isToday?best.find(x=>slotState(x)===''&&x[1].split(' – ')[0]>nowHM)||best.find(x=>slotState(x)==='now')||null:best[0];
