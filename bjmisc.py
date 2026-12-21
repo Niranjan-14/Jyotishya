@@ -1,11 +1,14 @@
 """More yogas from Brihat Jataka (Varahamihira; English translation with notes by V. Subrahmanya Sastri).
+Also from Kadri Srinivasa Sharma's Kannada edition: ch. 17 (the six Moon signs missing from the English text) and ch. 20
+sl.1-2 (Karaka yoga). Its ch. 21 (Anishta yogas, harm to wife and children) is deliberately not used.
 Ch. XIX sl.2-3: the Moon in a sign aspected by a planet (Leo, Virgo, Libra, Sagittarius, Capricorn, Aquarius; the
 other signs are incomplete in the available text and are not encoded).
 Ch. XXI sl.1: planets in their own signs, sl.4-5: malefics in the solar hora of odd signs and benefics in the lunar hora
 of even signs, sl.8-10: a planet in its own trimsamsa.  Lines on death of a wife, disease and sexual conduct are left out.
 Kingship is worded as authority. All are tendencies."""
 import yogas as Y
-from bala import OWN
+from bala import OWN, MOOLA
+from dashaphala import EXALT as EXSIGN
 from dashaphala import KN as PKN
 
 SRC = ("ಬೃಹಜ್ಜಾತಕ", "Brihat Jataka")
@@ -106,6 +109,22 @@ def compute(lons, lagna, lang="en"):
         if goods or cares:
             add("bj_moonasp", "raja", ("ಚಂದ್ರನ ಮೇಲೆ ಗ್ರಹ ದೃಷ್ಟಿ", "Planets aspecting the Moon"),
                 "; ".join(goods), "; ".join(cares), *MOON_SRC.get(sg["Moon"], ("XIX", "2-3", "366-367")))
+
+    # Kannada ed. ch. 20 (Prakirna) sl.1-2: planets that are strong (own, exalted or moolatrikona sign) and stand in the
+    # angles from the Lagna support one another (karaka). Two or more are needed.
+    def strong(p):
+        if sg[p] in OWN[p] or sg[p] == EXSIGN[p]:
+            return True
+        m = MOOLA.get(p)
+        return bool(m) and sg[p] == m[0] and m[1] <= lons[p] % 30 < m[2]
+    kar = [p for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
+           if ch.house[p] in (1, 4, 7, 10) and strong(p)]
+    if len(kar) >= 2:
+        names = ", ".join(PKN[p] if kn else p for p in kar)
+        add("bj_karaka", "raja", ("ಕಾರಕ ಯೋಗ", "Karaka yoga: planets that support one another"),
+            (f"{names}: " + ("ಸ್ವಕ್ಷೇತ್ರ, ಉಚ್ಚ ಅಥವಾ ಮೂಲತ್ರಿಕೋಣದಲ್ಲಿ ಬಲಿಷ್ಠರಾಗಿ ಕೇಂದ್ರಗಳಲ್ಲಿದ್ದು ಪರಸ್ಪರ ಸಹಾಯಕರು; ಇವರ ದಶಾ-ಭುಕ್ತಿಗಳು ಹೆಚ್ಚು ಫಲದಾಯಕ"
+                             if kn else "strong in their own, exalted or moolatrikona signs and standing in the angles, they support one another; "
+                             "their dasha and bhukti periods are the more fruitful ones")), "", "XX (Kannada ed. 20)", "1-2", "169-170")
 
     # Ch. XXI sl.1: planets in own signs
     own = [p for p in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn") if sg[p] in OWN[p]]
