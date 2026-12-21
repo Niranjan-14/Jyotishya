@@ -259,7 +259,7 @@ details.dn.l0.now,details.md.now{background:#e6ecdc;border-color:#9db39f}
 .bt.nx small{color:#fbe6dc}.bt.nx b{color:#fff;font-size:20px}.bt.nx .tm2{font-size:28px;font-weight:700;white-space:nowrap;padding-left:10px}
 .bt.sm{padding:14px 16px}.bt.sm b{font-size:17px;font-family:system-ui,sans-serif;font-weight:700}
 .dnav input{border-radius:14px}
-.guide{background:#e7eede;border-radius:20px;padding:4px 16px;margin:0 0 12px}.guide summary{display:flex;justify-content:flex-start;align-items:center;text-align:left;cursor:pointer;font-weight:700;color:#4f6b54;padding:9px 0;list-style:none}.guide summary::-webkit-details-marker{display:none}details.guide>summary::before,details.guide[open]>summary::before{content:"?";display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#5f7a63;color:#fff;font-size:12px;margin-right:8px}.guide p{margin:0 0 9px;font-size:14px;line-height:1.5;color:#26352a}.guide p b{color:#4f6b54}
+.guide.deep{background:transparent;padding:0;margin:8px 0 4px;border-top:1px solid rgba(79,107,84,.25);border-radius:0}.guide{background:#e7eede;border-radius:20px;padding:4px 16px;margin:0 0 12px}.guide summary{display:flex;justify-content:flex-start;align-items:center;text-align:left;cursor:pointer;font-weight:700;color:#4f6b54;padding:9px 0;list-style:none}.guide summary::-webkit-details-marker{display:none}details.guide>summary::before,details.guide[open]>summary::before{content:"?";display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#5f7a63;color:#fff;font-size:12px;margin-right:8px}.guide p{margin:0 0 9px;font-size:14px;line-height:1.5;color:#26352a}.guide p b{color:#4f6b54}
 .jch{border:0;background:#e7eede;color:#4f6b54;border-radius:99px;padding:7px 13px;margin:3px 4px 3px 0;font-size:13px}.jch.on{background:#5f7a63;color:#fff}#jr input[type=text]{width:100%;margin:6px 0}
 .jrres{display:flex;gap:6px}.jrres button{flex:1;border:1px solid #e6dccb;background:#fbf7f0;color:#26352a;border-radius:14px;padding:10px 4px;font-weight:600;font-size:13px}.jrres button.on{background:#5f7a63;color:#fff;border-color:#5f7a63}
 .jlink{border:0;background:none;color:#6d7d70;text-decoration:underline;font-size:13px;margin-top:8px;padding:4px 0}
@@ -470,11 +470,121 @@ const GUIDE={
  c_goch:{en:["Where the planets are today, compared with your birth chart.","Read it as the mood of the month, not as events. Saturn and Jupiter change slowly and matter most.","Use a heavy month for patience and steady routine, and an easy one for starting things."],
          kn:["ಇಂದು ಗ್ರಹಗಳು ಎಲ್ಲಿವೆ ಎಂಬುದು, ನಿಮ್ಮ ಜನ್ಮ ಜಾತಕದೊಂದಿಗೆ ಹೋಲಿಸಿ.","ಇದನ್ನು ತಿಂಗಳ ವಾತಾವರಣವಾಗಿ ಓದಿ, ಘಟನೆಯಾಗಿ ಅಲ್ಲ. ಶನಿ ಮತ್ತು ಗುರು ನಿಧಾನವಾಗಿ ಚಲಿಸುತ್ತವೆ; ಅವು ಹೆಚ್ಚು ಮುಖ್ಯ.","ಭಾರವಾದ ತಿಂಗಳಲ್ಲಿ ತಾಳ್ಮೆ ಮತ್ತು ಸ್ಥಿರ ದಿನಚರಿ; ಸುಲಭ ತಿಂಗಳಲ್ಲಿ ಹೊಸ ಕೆಲಸ ಆರಂಭಿಸಿ."]}
 };
+/* ---------------- Detailed explanation for every tab ("More detail" under each guide) ---------------- */
+function deepHtml(k){
+  try{
+  const kn=lang==='kn',j=window.LA_J,L=(a,b)=>kn?a:b;
+  const P=(h,b)=>`<p><b>${h}</b><br>${b}</p>`,U=a=>'<ul style="margin:4px 0 8px 18px;padding:0">'+a.map(x=>`<li style="margin:3px 0">${x}</li>`).join('')+'</ul>';
+  const fst=a=>String(a).split(/ ಮತ್ತು |, | and /)[0];
+  const nmP=p=>({Sun:L('ಸೂರ್ಯ','Sun'),Moon:L('ಚಂದ್ರ','Moon'),Mars:L('ಕುಜ','Mars'),Mercury:L('ಬುಧ','Mercury'),Jupiter:L('ಗುರು','Jupiter'),Venus:L('ಶುಕ್ರ','Venus'),Saturn:L('ಶನಿ','Saturn')}[p]||p);
+  let h='';
+  if(k==='today'){
+    h=P(L('ಇದು ಏನು','What this page is'),L('ಇದು ಇಂದಿನ ಪಂಚಾಂಗ: ಐದು ಅಂಗಗಳು (ತಿಥಿ, ವಾರ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ) ಮತ್ತು ದಿನದ ಸಮಯದ ವಿಭಾಗಗಳು. ಲೆಕ್ಕಾಚಾರ ಲಾಹಿರಿ ಅಯನಾಂಶದಲ್ಲಿ, ನಿಮ್ಮ ನಗರದ ಸೂರ್ಯೋದಯದಿಂದ ಮಾಡಲಾಗಿದೆ.','This is the day\'s panchang: its five limbs (tithi, vara, nakshatra, yoga, karana) and the time windows of the day. It is calculated for your city\'s sunrise.'))+
+      P(L('ಸಮಯಗಳನ್ನು ಓದುವ ಕ್ರಮ','How to read the time windows'),U([
+        L('ಶುಭ ಸಮಯ (ಚೌಘಡಿಯ, ಹೋರೆ, ಅಭಿಜಿತ್): ಹೊಸ ಕಾರ್ಯ, ಮಾತುಕತೆ, ಪ್ರಯಾಣ ಆರಂಭಕ್ಕೆ ಅನುಕೂಲ.','Good windows (choghadiya, hora, Abhijit): suited to starting work, talks and journeys.'),
+        L('ಅಶುಭ ಸಮಯ (ರಾಹುಕಾಲ, ಯಮಗಂಡ, ಗುಳಿಕ): ಹೊಸ ಕಾರ್ಯದ ಆರಂಭ ನಿಷಿದ್ಧ; ನಡೆಯುತ್ತಿರುವ ಕೆಲಸ ಮುಂದುವರಿಸಬಹುದು.','Avoid windows (Rahu kala, Yamaganda, Gulika): do not begin new work; continuing existing work is fine.'),
+        L('ಕಳೆದ ಸಮಯಗಳು ಮಸುಕಾಗಿ ಕಾಣುತ್ತವೆ; ಈಗಿನ ಸಮಯ ಹೈಲೈಟ್ ಆಗಿರುತ್ತದೆ.','Passed windows fade and the current one is highlighted.')]))+
+      P(L('ತಾರಾ ಬಲ ಮತ್ತು ಚಂದ್ರ ಬಲ','Tara Bala and Chandra Bala'),L('ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ರಾಶಿ ಆರಿಸಿದರೆ, ಇಂದಿನ ದಿನ ನಿಮಗೆ ವೈಯಕ್ತಿಕವಾಗಿ ಅನುಕೂಲವೇ ಎಂದು ತಿಳಿಯುತ್ತದೆ. ಇವೆರಡೂ ಶುಭವಾದರೆ ಮುಖ್ಯ ಕಾರ್ಯಕ್ಕೆ ಉತ್ತಮ ದಿನ.','Choose your birth star and moon sign to see whether today suits you personally. When both are favourable, it is a good day for something important.'))+
+      P(L('ಜೀವನದಲ್ಲಿ ಬಳಸುವ ಕ್ರಮ','Using it in life'),L('ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ ಒಂದು ನಿಮಿಷ ನೋಡಿ: ಅತಿ ಮುಖ್ಯ ಕೆಲಸವನ್ನು ಶುಭ ಸಮಯದಲ್ಲಿ ಇರಿಸಿ, ಉಳಿದ ಸಾಮಾನ್ಯ ಕೆಲಸ ಯಾವಾಗ ಬೇಕಾದರೂ.','Look for a minute each morning: place the one important task in a good window; ordinary work can go anywhere.'));
+  }else if(k==='cal'){
+    h=P(L('ಇದು ಏನು','What this page is'),L('ತಿಂಗಳ ಪ್ರತಿ ದಿನದ ತಿಥಿ, ನಕ್ಷತ್ರ, ಹಬ್ಬ, ವ್ರತ ಮತ್ತು ಗ್ರಹಣ. ಒಂದು ದಿನವನ್ನು ಒತ್ತಿದರೆ ಆ ದಿನದ ವಿವರ ತೆರೆಯುತ್ತದೆ.','Each day of the month with its tithi, nakshatra, festivals, fasts and eclipses. Tap a day to open its details.'))+
+      P(L('ಓದುವ ಕ್ರಮ','How to read it'),U([L('ಹಬ್ಬ ಮತ್ತು ವ್ರತಗಳು ಆ ದಿನದ ತಿಥಿಯ ಆಧಾರದ ಮೇಲೆ ಬರುತ್ತವೆ; ಒಂದೇ ಹಬ್ಬ ಎರಡು ದಿನ ಬಂದರೆ ಕಾರಣ ತಿಥಿ ಸೂರ್ಯೋದಯ ಮತ್ತು ಮಧ್ಯಾಹ್ನದಲ್ಲಿ ಹೇಗೆ ಹರಡಿದೆ ಎಂಬುದು.','Festivals and fasts follow the tithi of the day; when a festival seems to fall on two days, it is because of how the tithi spreads over sunrise and midday.'),
+        L('ಪಕ್ಷ, ಮಾಸ ಮತ್ತು ಸಂವತ್ಸರದ ಹೆಸರು ಮೇಲ್ಭಾಗದಲ್ಲಿ ಇರುತ್ತದೆ.','The paksha, masa and samvatsara names appear at the top.')]))+
+      P(L('ಬಳಸುವ ಕ್ರಮ','Using it'),L('ತಿಂಗಳ ಆರಂಭದಲ್ಲಿ ಒಮ್ಮೆ ನೋಡಿ: ಹಬ್ಬ, ವ್ರತ, ಶ್ರಾದ್ಧ ಮತ್ತು ಕುಟುಂಬ ಕಾರ್ಯಗಳನ್ನು ಮೊದಲೇ ಯೋಜಿಸಿ.','Look once at the start of the month and plan festivals, fasts, shraddha and family functions ahead.'));
+  }else if(k==='match'){
+    h=P(L('ಇದು ಏನು','What this page is'),L('ವರ ಮತ್ತು ವಧುವಿನ ಜನ್ಮ ನಕ್ಷತ್ರಗಳನ್ನು ಹೋಲಿಸಿ ಅಷ್ಟಕೂಟ (36 ಗುಣ) ಮತ್ತು ಕುಜ ದೋಷವನ್ನು ತೋರಿಸುತ್ತದೆ.','It compares the birth stars of the two people and shows the ashtakuta score out of 36 and Kuja dosha.'))+
+      P(L('ಅಂಕಗಳು ಏನು ಹೇಳುತ್ತವೆ','What the score says'),U([L('ಎಂಟು ಕೂಟಗಳು: ವರ್ಣ, ವಶ್ಯ, ತಾರಾ, ಯೋನಿ, ಗ್ರಹಮೈತ್ರಿ, ಗಣ, ಭಕೂಟ, ನಾಡಿ. ಪ್ರತಿಯೊಂದು ಸ್ವಭಾವ, ಆರೋಗ್ಯ, ಮನಸ್ಸು ಅಥವಾ ಕುಟುಂಬದ ಒಂದು ಆಯಾಮವನ್ನು ನೋಡುತ್ತದೆ.','Eight kootas: varna, vashya, tara, yoni, graha maitri, gana, bhakoota, nadi. Each looks at one side of temperament, health, mind or family life.'),
+        L('18ಕ್ಕಿಂತ ಕಡಿಮೆ ಕಷ್ಟ; 18–24 ಮಧ್ಯಮ; 25ಕ್ಕಿಂತ ಹೆಚ್ಚು ಶುಭ ಎಂದು ಗ್ರಂಥಗಳ ಲೆಕ್ಕ.','Below 18 is difficult, 18–24 average, above 25 favourable, by the texts.'),
+        L('ನಾಡಿ ಮತ್ತು ಭಕೂಟ ದೋಷಗಳಿಗೆ ಪರಿಹಾರ ನಿಯಮಗಳೂ ಇವೆ; ಪುಟದ ಟಿಪ್ಪಣಿ ನೋಡಿ.','Nadi and bhakoota doshas also have exceptions; see the notes on the page.')]))+
+      P(L('ಜೀವನದಲ್ಲಿ ಬಳಸುವ ಕ್ರಮ','Using it in life'),L('ಇದು ಮಾತುಕತೆಯ ಆರಂಭ ಮಾತ್ರ. ಅಂಕ ಕಡಿಮೆಯಿದ್ದರೆ ಯಾವ ವಿಷಯದಲ್ಲಿ ಹೊಂದಾಣಿಕೆಗೆ ಹೆಚ್ಚು ಶ್ರಮ ಬೇಕೆಂದು ತಿಳಿದು, ಅದನ್ನು ಮುಕ್ತವಾಗಿ ಮಾತನಾಡಿ. ಇಬ್ಬರ ಇಚ್ಛೆ, ಸ್ವಭಾವ ಮತ್ತು ಕುಟುಂಬದ ಅಭಿಪ್ರಾಯ ಇದಕ್ಕಿಂತ ಮುಖ್ಯ.','It is a starting point for a conversation. If the score is low, see which area needs more adjustment and talk about it openly. Their wishes, nature and family views matter more than the number.'));
+  }else if(k==='muhurta'){
+    h=P(L('ಇದು ಏನು','What this page is'),L('ಮದುವೆ, ಗೃಹಪ್ರವೇಶ, ವಾಹನ ಖರೀದಿ ಮುಂತಾದ ಕಾರ್ಯಕ್ಕೆ ನೀವು ಕೊಟ್ಟ ದಿನಾಂಕಗಳ ನಡುವೆ ಅನುಕೂಲ ದಿನಗಳನ್ನು ಹುಡುಕುತ್ತದೆ.','It looks for suitable days between the dates you give for an event such as marriage, griha pravesha or buying a vehicle.'))+
+      P(L('ಹೇಗೆ ಆರಿಸುತ್ತದೆ','How it chooses'),U([L('ಕಾರ್ಯಕ್ಕೆ ನಿಷಿದ್ಧ ತಿಥಿ, ನಕ್ಷತ್ರ, ವಾರ ಮತ್ತು ಮಾಸಗಳನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ.','It removes tithis, nakshatras, weekdays and months that are forbidden for the event.'),
+        L('ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ನೀಡಿದರೆ ತಾರಾ ಬಲ ಮತ್ತು ಚಂದ್ರ ಬಲವನ್ನೂ ಪರಿಶೀಲಿಸುತ್ತದೆ.','If you give your birth star it also checks Tara Bala and Chandra Bala.'),
+        L('ಉಳಿದ ದಿನಗಳನ್ನು ಶುದ್ಧಿಯ ಆಧಾರದಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ.','The remaining days are listed by how clean they are.')]))+
+      P(L('ಬಳಸುವ ಕ್ರಮ','Using it'),L('ಪಟ್ಟಿಯ ಮೊದಲ ಕೆಲವು ದಿನಗಳನ್ನು ಆರಿಸಿ, ಅಂತಿಮ ನಿರ್ಧಾರಕ್ಕೆ ಮೊದಲು ನಿಮ್ಮ ಕುಲ ಪುರೋಹಿತರೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.','Pick the first few days on the list and confirm with your family priest before deciding.'));
+  }else if(k==='chart'||k==='info'){return ''}
+  else if(k==='c_sum'){
+    h=P(L('ಇದು ಏನು','What this page is'),L('ನಿಮ್ಮ ಜಾತಕದ ಎಲ್ಲ ಟ್ಯಾಬ್‌ಗಳ ಸಾರ ಒಂದೇ ಪುಟದಲ್ಲಿ. ಇಲ್ಲಿರುವ ಪ್ರತಿ ಮಾತು ಬೇರೆ ಟ್ಯಾಬ್‌ನ ಲೆಕ್ಕದಿಂದ ಬಂದಿದೆ.','The gist of all your chart tabs on one page. Every line here comes from a calculation in another tab.'))+
+      P(L('ಪ್ರತಿ ಭಾಗದ ಅರ್ಥ','What each part means'),U([
+        L('<b>ನೀವು ಯಾರು:</b> ಲಗ್ನ (ಸ್ವಭಾವ) ಮತ್ತು ಚಂದ್ರ (ಮನಸ್ಸು).','<b>Who you are:</b> lagna (nature) and Moon (mind).'),
+        L('<b>ಬಲಗಳು:</b> ಭಾವಬಲ ಹೆಚ್ಚಿರುವ ಕ್ಷೇತ್ರಗಳು, ಬಲಿಷ್ಠ ಗ್ರಹ ಮತ್ತು ಯೋಗಗಳು.','<b>Strengths:</b> houses with strong bhava bala, your strongest planet and yogas.'),
+        L('<b>ಬೆಳೆಸಿಕೊಳ್ಳಬೇಕಾದ ಕ್ಷೇತ್ರಗಳು:</b> ಬಲ ಕಡಿಮೆ ಇರುವ ಭಾವಗಳಿಗೆ ಅಭ್ಯಾಸ; ಇದು ದೌರ್ಬಲ್ಯದ ತೀರ್ಪಲ್ಲ, ಪ್ರಯತ್ನ ಎಲ್ಲಿ ಬೇಕು ಎಂಬ ಸೂಚನೆ.','<b>Where to grow:</b> habits for houses with less strength; not a verdict of weakness, just where effort is needed.'),
+        L('<b>ಹೊಣೆಗಳು:</b> ಧರ್ಮ (1,5,9), ಅರ್ಥ (2,6,10), ಕಾಮ (3,7,11), ಮೋಕ್ಷ (4,8,12) ಭಾವಗಳ ಒಟ್ಟು ಬಲ. ಕಡಿಮೆ ಬಲದ ಪುರುಷಾರ್ಥವೇ ನಿಮ್ಮ ಮುಖ್ಯ ಪಾಠ.','<b>Responsibilities:</b> the combined strength of the houses for dharma (1,5,9), artha (2,6,10), kama (3,7,11) and moksha (4,8,12). The weakest aim is your main lesson.'),
+        L('<b>ಈಗಿನ ಹಂತ:</b> ನಡೆಯುತ್ತಿರುವ ದಶೆ-ಭುಕ್ತಿ ಮತ್ತು ಶನಿ.','<b>The phase you are in:</b> the running dasha-bhukti and Saturn.')]))+
+      P(L('ಬಳಸುವ ಕ್ರಮ','Using it'),L('ಒಮ್ಮೆ ಓದಿ; ಹೊಂದುವ ಮತ್ತು ಹೊಂದದ ಮಾತುಗಳನ್ನು ಗಮನಿಸಿ. ಈ ತಿಂಗಳಿಗೆ ಒಂದು ಅಭ್ಯಾಸ ಆರಿಸಿ. ಇದು ಭವಿಷ್ಯವಲ್ಲ, ನಿಮ್ಮ ಪ್ರವೃತ್ತಿಗಳ ಕನ್ನಡಿ.','Read it once and notice what fits and what does not. Pick one habit for the month. It is a mirror of tendencies, not a forecast.'));
+  }else if(k==='c_info'){
+    h=P(L('ಇದು ಏನು','What this tab is'),L('ನಿಮ್ಮ ಜಾತಕದ ಮೂಲ ವಿವರ ಮತ್ತು ಸ್ವಭಾವದ ಪದರಗಳು. ಪ್ರತಿ ಕಾರ್ಡ್ ಒಂದು ಕೋನದಿಂದ ನಿಮ್ಮನ್ನು ನೋಡುತ್ತದೆ.','The base details of your chart and the layers of your nature. Each card looks at you from one angle.'))+
+      P(L('ಕಾರ್ಡ್‌ಗಳ ಅರ್ಥ','What the cards mean'),U([
+        L('<b>ಜೀವನದ ಕ್ಷೇತ್ರಗಳು:</b> 12 ಭಾವಗಳು (ದೇಹ, ಹಣ, ಧೈರ್ಯ, ಮನೆ, ವಿದ್ಯೆ, ಆರೋಗ್ಯ, ದಾಂಪತ್ಯ, ಬದಲಾವಣೆ, ಅದೃಷ್ಟ, ಉದ್ಯೋಗ, ಲಾಭ, ವ್ಯಯ) ಮತ್ತು ಪ್ರತಿಯೊಂದಕ್ಕೆ ಒಂದು ಅಭ್ಯಾಸ.','<b>Life areas:</b> the 12 houses (body, money, courage, home, learning, health, marriage, change, fortune, work, gains, expenses), each with a habit.'),
+        L('<b>ಯೋಗಗಳು:</b> ಗ್ರಹಗಳ ವಿಶೇಷ ಜೋಡಣೆಗಳು; ಶುಭ ಯೋಗ ಬೆಂಬಲ ನೀಡುತ್ತವೆ, ಎಚ್ಚರದ ಯೋಗ ಎಲ್ಲಿ ಜಾಗರೂಕರಾಗಬೇಕು ಎಂದು ಹೇಳುತ್ತವೆ.','<b>Yogas:</b> special planet combinations; supportive ones give help, caution ones show where to be careful.'),
+        L('<b>ಭಾವೇಶರ ಫಲ:</b> ಪ್ರತಿ ಮನೆಯ ಅಧಿಪತಿ ಎಲ್ಲಿ ಕುಳಿತಿದ್ದಾನೆ ಎಂಬುದು ಆ ಕ್ಷೇತ್ರದ ಶಕ್ತಿ ಎಲ್ಲಿ ಹರಿಯುತ್ತದೆ ಎಂದು ತೋರಿಸುತ್ತದೆ.','<b>Bhavesha phala:</b> where each house\'s lord sits shows where the energy of that area flows.'),
+        L('<b>ಭಾವಗಳ ಬಲ:</b> ಪ್ರತಿ ಮನೆಯ ಶಕ್ತಿ: ಬಲಿಷ್ಠ, ಮಿಶ್ರ ಅಥವಾ ಪ್ರಯತ್ನ ಬೇಕು.','<b>Bhava bala:</b> the strength of each house: strong, mixed or needing effort.'),
+        L('<b>ನಕ್ಷತ್ರ ಮತ್ತು ರಾಶಿ:</b> ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಚಂದ್ರ ರಾಶಿಯ ಸ್ವಭಾವ.','<b>Nakshatra and rasi:</b> the nature of your birth star and moon sign.'),
+        L('<b>ಕರ್ಮ-ಜೀವನ, ಗ್ರಹಗಳು ಮತ್ತು ಸಂಯೋಗಗಳು:</b> ಉದ್ಯೋಗದ ಶೈಲಿ, ಪ್ರತಿ ಗ್ರಹದ ಮನೆಯ ಫಲ ಮತ್ತು ಒಂದೇ ಮನೆಯಲ್ಲಿರುವ ಗ್ರಹಗಳ ಪರಿಣಾಮ.','<b>Karma-jiva, planets and conjunctions:</b> your work style, each planet\'s house result and the effect of planets sharing a house.')]))+
+      P(L('ಬಳಸುವ ಕ್ರಮ','Using it'),L('ಎಲ್ಲವನ್ನೂ ಒಮ್ಮೆಗೆ ಓದುವ ಅಗತ್ಯವಿಲ್ಲ. ಪ್ರತಿ ವಾರ ಒಂದು ಕಾರ್ಡ್ ತೆರೆದು, ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಅದು ಹೊಂದುತ್ತದೆಯೇ ಎಂದು ಪರೀಕ್ಷಿಸಿ.','Do not read everything at once. Open one card a week and check whether it fits your life.'));
+  }else if(k==='c_dasha'){
+    const r=j?runLords(j):[],nm=((j||{}).dasha_phala||{}).names||{};
+    h=P(L('ದಶೆ ಎಂದರೇನು','What a dasha is'),L('ದಶೆ ಎಂದರೆ ಜೀವನದ ಅಧ್ಯಾಯ. ಪ್ರತಿ ಅಧ್ಯಾಯವನ್ನು ಒಂದು ಗ್ರಹ ನಡೆಸುತ್ತದೆ; ಆ ಗ್ರಹ ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ಎಲ್ಲಿದೆ ಮತ್ತು ಎಷ್ಟು ಬಲವಾಗಿದೆ ಎಂಬುದರ ಮೇಲೆ ಆ ಅವಧಿಯ ಸ್ವರೂಪ ಅವಲಂಬಿತ.','A dasha is a chapter of life. One planet runs each chapter, and the character of the period depends on where that planet sits in your chart and how strong it is.'))+
+      P(L('ಮಹಾದಶೆ ಮತ್ತು ಭುಕ್ತಿ','Mahadasha and bhukti'),L('ಮಹಾದಶೆ ದೊಡ್ಡ ಅಧ್ಯಾಯ (6–20 ವರ್ಷ). ಅದರೊಳಗೆ ಭುಕ್ತಿಗಳು ಉಪ-ಅಧ್ಯಾಯಗಳು (ಕೆಲವು ತಿಂಗಳಿಂದ ಮೂರು ವರ್ಷ). ಮಹಾದಶೆ ಮೂಲ ಸ್ವರವನ್ನೂ, ಭುಕ್ತಿ ಆ ಕಾಲದ ಛಾಯೆಯನ್ನೂ ಕೊಡುತ್ತದೆ.','The mahadasha is the big chapter (6–20 years). The bhuktis inside it are sub-chapters (months to three years). The mahadasha sets the main tone and the bhukti the shade of the moment.'))+
+      P(L('ವಿಂಶೋತ್ತರಿ ಮತ್ತು ಯೋಗಿನಿ','Vimshottari and Yogini'),U([L('<b>ವಿಂಶೋತ್ತರಿ:</b> 120 ವರ್ಷದ ಚಕ್ರ, ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ ಆರಂಭ. ಮುಖ್ಯ ಆಧಾರ.','<b>Vimshottari:</b> a 120-year cycle that begins from your birth star. The main reference.'),
+        L('<b>ಯೋಗಿನಿ:</b> 36 ವರ್ಷದ ಚಕ್ರ, ಎರಡನೇ ಅಭಿಪ್ರಾಯವಾಗಿ ಬಳಸಿ. ಎರಡೂ ಒಂದೇ ದಿಕ್ಕು ತೋರಿಸಿದರೆ ಆ ಸೂಚನೆ ಹೆಚ್ಚು ಸ್ಪಷ್ಟ.','<b>Yogini:</b> a 36-year cycle to use as a second opinion. When both point the same way, the hint is clearer.')]))+
+      P(L('ಬಣ್ಣಗಳ ಅರ್ಥ','What the colours mean'),L('ಹಸಿರು = ಶುಭ ಅವಧಿ; ಹಳದಿ = ಮಿಶ್ರ; ಕೆಂಪು = ಎಚ್ಚರ ಬೇಕಾದ ಅವಧಿ. ಕೆಂಪು ಎಂದರೆ ಅಶುಭ ಫಲ ಖಚಿತವೆಂದಲ್ಲ; ನಿರ್ಧಾರಗಳಲ್ಲಿ ಸಲಹೆ ಮತ್ತು ತಾಳ್ಮೆ ಬೇಕು ಎಂದರ್ಥ.','Green = favourable period; amber = mixed; red = a period needing care. Red does not mean something bad will happen; it means decisions need advice and patience.'))+
+      (r.length?P(L('ನಿಮ್ಮ ಈಗಿನ ಅವಧಿ','Your period now'),L(`ಈಗ ${nm[r[0]]||r[0]} ಮಹಾದಶೆ, ${nm[r[1]]||r[1]} ಭುಕ್ತಿ. "ಈ ಅವಧಿಯ ಫಲ" ಮತ್ತು ಮಾಡಿ/ತಪ್ಪಿಸಿ ಭಾಗಗಳನ್ನು ಓದಿ.`,`You are in ${nm[r[0]]||r[0]} mahadasha with ${nm[r[1]]||r[1]} bhukti. Read the "what this period tends to bring" and Do/Avoid parts.`)):'')+
+      P(L('ಬಳಸುವ ಕ್ರಮ','Using it'),L('ಶುಭ ಅವಧಿಯಲ್ಲಿ ಪ್ರಯತ್ನವನ್ನು ವಿಸ್ತರಿಸಿ; ಎಚ್ಚರದ ಅವಧಿಯಲ್ಲಿ ಹೊಸ ದೊಡ್ಡ ಬದ್ಧತೆಗಳನ್ನು ಮುಂದೂಡಿ, ಆರೋಗ್ಯ, ಉಳಿತಾಯ ಮತ್ತು ಸಂಬಂಧಗಳನ್ನು ಬಲಪಡಿಸಿ.','Expand your efforts in favourable periods. In careful periods, postpone big new commitments and strengthen health, savings and relationships.'));
+  }else if(k==='c_av'){
+    const A=j&&j.ashtakavarga;let pers='';
+    if(A&&j.lagna&&j.life_areas&&j.life_areas.length){
+      const lg=j.lagna.rasi_no-1,hs=A.sav.length?[...Array(12)].map((_,i)=>({h:i+1,v:A.sav[(lg+i)%12]})):[];
+      const so=[...hs].sort((a,b)=>b.v-a.v),ar=h=>fst(j.life_areas[h-1].area);
+      const hv=n=>hs[n-1].v;
+      pers=P(L('ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ','In your chart'),U([
+        L(`ಅತಿ ಹೆಚ್ಚು ಬೆಂಬಲ: ${so.slice(0,2).map(x=>`${x.h}ನೇ ಮನೆ (${ar(x.h)}) ${x.v}`).join(', ')}.`,`Most support: ${so.slice(0,2).map(x=>`house ${x.h} (${ar(x.h)}) ${x.v}`).join(', ')}.`),
+        L(`ಕಡಿಮೆ ಬೆಂಬಲ: ${so.slice(-2).reverse().map(x=>`${x.h}ನೇ ಮನೆ (${ar(x.h)}) ${x.v}`).join(', ')}; ಇಲ್ಲಿ ಸ್ಥಿರ ಪ್ರಯತ್ನ ಬೇಕು.`,`Least support: ${so.slice(-2).reverse().map(x=>`house ${x.h} (${ar(x.h)}) ${x.v}`).join(', ')}; steady effort is needed here.`),
+        hv(11)>=hv(12)?L('11ನೇ ಮನೆ (ಲಾಭ) 12ನೇ ಮನೆಗಿಂತ (ವ್ಯಯ) ಹೆಚ್ಚಿದೆ: ಇದು ಶುಭ ಸೂಚನೆ.','Your 11th (gains) is higher than your 12th (expenses): a good sign.'):L('12ನೇ ಮನೆ (ವ್ಯಯ) 11ನೇ ಮನೆಗಿಂತ (ಲಾಭ) ಹೆಚ್ಚಿದೆ: ಖರ್ಚು ಮತ್ತು ಉಳಿತಾಯದ ಮೇಲೆ ಗಮನ ಇರಿಸಿ.','Your 12th (expenses) is higher than your 11th (gains): keep a close watch on spending and saving.')]));
+      const gr=(j.gochara||{}).rows||[],mo=j.moon&&j.moon.rasi_no,bits=[];
+      ['Saturn','Jupiter'].forEach(p=>{const g=gr.find(x=>x.key===p);if(g&&mo&&A.bav&&A.bav[p]){const idx=(mo-1+g.from_moon-1)%12,v=A.bav[p][idx];bits.push(L(`${nmP(p)} ${g.rasi} ರಾಶಿಯಲ್ಲಿ: ${v} ಅಂಕ (${v>=4?'ಬೆಂಬಲ':'ಕಡಿಮೆ ಬೆಂಬಲ'})`,`${nmP(p)} in ${g.rasi}: ${v} points (${v>=4?'supported':'less support'})`))}});
+      if(bits.length)pers+=P(L('ಈಗಿನ ಸಂಚಾರ','Current transits'),U(bits));
+    }
+    h=P(L('ಇದು ಏನು','What this tab is'),L('ಅಷ್ಟಕವರ್ಗ ಎಂದರೆ 12 ರಾಶಿಗಳ ಅಂಕಪಟ್ಟಿ. ಏಳು ಗ್ರಹಗಳು (ಸೂರ್ಯನಿಂದ ಶನಿಯವರೆಗೆ) ಪ್ರತಿ ರಾಶಿಗೆ ಒಂದು ಬಿಂದು ಕೊಡುತ್ತವೆ ಅಥವಾ ಕೊಡುವುದಿಲ್ಲ; ಇದು ಹುಟ್ಟಿನ ಸಮಯದ ಗ್ರಹಸ್ಥಿತಿಯ ಶಾಸ್ತ್ರೀಯ ನಿಯಮದಿಂದ ನಿರ್ಧಾರ.','Ashtakavarga is a score sheet for the 12 signs. Each of the seven planets (Sun to Saturn) gives a point to a sign or does not, by classical rules from the planets\' places at your birth.'))+
+      P(L('ಎರಡು ಕೋಷ್ಟಕಗಳು','The two tables'),U([L('<b>ಪ್ರತಿ ಗ್ರಹದ ಸಾಲು (ಭಿನ್ನಾಷ್ಟಕವರ್ಗ):</b> ಒಂದು ಗ್ರಹ ಪ್ರತಿ ರಾಶಿಗೆ ಕೊಟ್ಟ ಅಂಕ, 0ರಿಂದ 8. ಆ ಗ್ರಹ ಆ ರಾಶಿಯಲ್ಲಿ ಸಂಚರಿಸುವಾಗ ಅದರ ಫಲದ ಬಲವನ್ನು ಇದು ಹೇಳುತ್ತದೆ.','<b>Each planet\'s row (Bhinnashtakavarga):</b> the points one planet gives each sign, 0 to 8. It tells how strong that planet\'s results are when it transits that sign.'),
+        L('<b>ಕೊನೆಯ ಸಾಲು (ಸರ್ವಾಷ್ಟಕವರ್ಗ):</b> ಏಳು ಗ್ರಹಗಳ ಒಟ್ಟು ಅಂಕ ಪ್ರತಿ ರಾಶಿಗೆ. ಎಲ್ಲ ರಾಶಿಗಳ ಮೊತ್ತ ಯಾವಾಗಲೂ 337; ಸರಾಸರಿ ಸುಮಾರು 28.','<b>The last row (Sarvashtakavarga):</b> the total of the seven planets for each sign. All signs always add up to 337, an average of about 28.')]))+
+      P(L('ಅಂಕಗಳನ್ನು ಓದುವ ಕ್ರಮ','How to read the numbers'),U([L('ಒಟ್ಟು ಅಂಕ 30 ಅಥವಾ ಹೆಚ್ಚು: ಆ ಕ್ಷೇತ್ರಕ್ಕೆ ಸಹಜ ಬೆಂಬಲ.','Total 30 or more: natural support for that area.'),
+        L('25ಕ್ಕಿಂತ ಕಡಿಮೆ: ಹೆಚ್ಚು ಪ್ರಯತ್ನ ಮತ್ತು ಎಚ್ಚರ ಬೇಕು.','Below 25: more effort and care are needed.'),
+        L('ಗ್ರಹದ ಸಾಲಿನಲ್ಲಿ 4 ಅಥವಾ ಹೆಚ್ಚು: ಆ ಗ್ರಹ ಆ ರಾಶಿಯಲ್ಲಿ ಸಂಚರಿಸುವಾಗ ಬೆಂಬಲ; 3 ಅಥವಾ ಕಡಿಮೆ: ಕಡಿಮೆ ಬೆಂಬಲ.','In a planet\'s row, 4 or more: that planet\'s transit through that sign is supportive; 3 or less: less support.'),
+        L('ರಾಶಿಯ ಸಂಖ್ಯೆಯನ್ನು ಲಗ್ನದಿಂದ ಮನೆಗಳ ಕ್ರಮದಲ್ಲಿ ಓದಿ: 1ನೇ ಮನೆ ನೀವು, 2ನೇ ಹಣ, 10ನೇ ಉದ್ಯೋಗ, 11ನೇ ಲಾಭ ಇತ್ಯಾದಿ.','Read the signs as houses counted from your lagna: 1st is you, 2nd money, 10th work, 11th gains, and so on.')]))+
+      pers+
+      P(L('ಬಳಸುವ ಕ್ರಮ','Using it in life'),L('ದೊಡ್ಡ ಪ್ರಯತ್ನಗಳನ್ನು (ಉದ್ಯೋಗ ಬದಲಾವಣೆ, ಹೊಸ ಉದ್ಯಮ) ಬೆಂಬಲ ಹೆಚ್ಚಿರುವ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ಇರಿಸಿ. ಕಡಿಮೆ ಅಂಕದ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ಅಭ್ಯಾಸ ಮತ್ತು ಪರ್ಯಾಯ ಯೋಜನೆ ಇರಿಸಿ. ಕಡಿಮೆ ಅಂಕ ಭಯಪಡುವ ವಿಷಯವಲ್ಲ; ಎಲ್ಲಿ ಶ್ರಮ ಬೇಕು ಎಂಬ ಸೂಚನೆ.','Place big efforts such as a job change or a new venture in areas with more support. In low areas, keep habits and a backup plan. A low score is not something to fear; it shows where effort is needed.'));
+  }else if(k==='c_bala'){
+    let pers='';
+    if(j&&j.shadbala){const rs=[...j.shadbala.rows].sort((a,b)=>b.ratio-a.ratio),m=(typeof MN!=='undefined'&&MN.pl)||{};
+      const d=r=>m[r.planet]?` (${m[r.planet][kn?0:1]})`:'';
+      pers=P(L('ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ','In your chart'),U([L(`ಅತಿ ಬಲಿಷ್ಠ: ${nmP(rs[0].planet)}${d(rs[0])}; ಈ ಗ್ರಹದ ವಿಷಯಗಳು ನಿಮಗೆ ಸಹಜವಾಗಿ ಒಲಿಯುತ್ತವೆ.`,`Strongest: ${nmP(rs[0].planet)}${d(rs[0])}; the themes of this planet come naturally to you.`),
+        L(`ಕಡಿಮೆ ಬಲ: ${nmP(rs[rs.length-1].planet)}${d(rs[rs.length-1])}; ಆ ವಿಷಯಗಳಲ್ಲಿ ಹಿರಿಯರ ಸಲಹೆ ಮತ್ತು ನಿಯಮಿತ ಅಭ್ಯಾಸ ಸಹಾಯ ಮಾಡುತ್ತದೆ.`,`Least strong: ${nmP(rs[rs.length-1].planet)}${d(rs[rs.length-1])}; elders\' advice and regular practice help in those themes.`)]))}
+    h=P(L('ಇದು ಏನು','What this tab is'),L('ಷಡ್ಬಲ ಎಂದರೆ ಪ್ರತಿ ಗ್ರಹಕ್ಕೆ ಆರು ವಿಧದ ಬಲದ ಅಳತೆ: ಸ್ಥಾನ, ದಿಕ್, ಕಾಲ, ಚೇಷ್ಟ, ನೈಸರ್ಗಿಕ ಮತ್ತು ದೃಕ್ ಬಲ. ಇವುಗಳ ಮೊತ್ತವೇ ಗ್ರಹದ ಒಟ್ಟು ಬಲ.','Shadbala is a six-part measure of each planet\'s strength: positional, directional, temporal, motional, natural and aspectual. Their sum is the planet\'s total strength.'))+
+      P(L('ಓದುವ ಕ್ರಮ','How to read it'),U([L('ಅನುಪಾತ 1 ಅಥವಾ ಹೆಚ್ಚು: ಗ್ರಹ ಶಾಸ್ತ್ರೀಯ ಕನಿಷ್ಠ ಬಲವನ್ನು ತಲುಪಿದೆ. 1ಕ್ಕಿಂತ ಕಡಿಮೆ: ಸ್ವಲ್ಪ ಕಡಿಮೆ.','A ratio of 1 or more means the planet meets the classical minimum. Below 1 means a little short.'),
+        L('ಶ್ರೇಣಿ (#1 ರಿಂದ #7) ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ಯಾವ ಗ್ರಹ ಹೆಚ್ಚು ಬಲಿಷ್ಠ ಎಂದು ತೋರಿಸುತ್ತದೆ.','The rank (#1 to #7) shows which planet is strongest in your chart.'),
+        L('ಬಲಿಷ್ಠ ಗ್ರಹ ತನ್ನ ದಶೆ-ಭುಕ್ತಿಯಲ್ಲಿ ಹೆಚ್ಚು ಫಲ ಕೊಡುತ್ತದೆ; ಕಡಿಮೆ ಬಲದ ಗ್ರಹದ ಅವಧಿಯಲ್ಲಿ ಪ್ರಯತ್ನ ಹೆಚ್ಚು ಬೇಕು.','A strong planet gives more in its own dasha-bhukti; in the period of a weaker planet more effort is needed.')]))+pers+
+      P(L('ಬಳಸುವ ಕ್ರಮ','Using it'),L('ನಿಮ್ಮ ಬಲಿಷ್ಠ ಗ್ರಹದ ವಿಷಯಗಳ ಮೇಲೆ ನಿಮ್ಮ ಜೀವನವನ್ನು ಕಟ್ಟಿ; ಕಡಿಮೆ ಬಲದ ಗ್ರಹದ ವಿಷಯಗಳಲ್ಲಿ (ಉದಾ. ಶನಿ: ಶಿಸ್ತು; ಗುರು: ಮಾರ್ಗದರ್ಶನ; ಬುಧ: ವ್ಯವಹಾರ) ಸಣ್ಣ ದೈನಂದಿನ ಅಭ್ಯಾಸ ಇರಿಸಿ.','Build your life on the themes of your strongest planet. For the themes of a weaker one (e.g. Saturn: discipline; Jupiter: guidance; Mercury: business) keep a small daily practice.'));
+  }else if(k==='c_goch'){
+    let pers='';
+    if(j&&j.gochara){const sc=j.gochara.score,lv=((j.av_phala||{}).transit||{}).level;
+      pers=P(L('ಈಗ ನಿಮಗೆ','Right now for you'),L(`ಗೋಚಾರ ಅಂಕ ${sc>=0?'+':''}${sc}. ${sc>=3?'ಒಟ್ಟಾರೆ ಅನುಕೂಲ ವಾತಾವರಣ.':sc<=-3?'ಒಟ್ಟಾರೆ ಎಚ್ಚರದ ವಾತಾವರಣ.':'ಒಟ್ಟಾರೆ ಮಿಶ್ರ ವಾತಾವರಣ.'}${lv?' ಅಷ್ಟಕವರ್ಗದ ಪ್ರಕಾರ ಸಂಚಾರ: '+({good:'ಶುಭ',mixed:'ಮಿಶ್ರ',low:'ಕಡಿಮೆ'}[lv]||lv)+'.':''}`,`Your transit score is ${sc>=0?'+':''}${sc}. ${sc>=3?'Overall a supportive climate.':sc<=-3?'Overall a careful climate.':'Overall a mixed climate.'}${lv?' By ashtakavarga the transit is '+lv+'.':''}`))}
+    h=P(L('ಇದು ಏನು','What this tab is'),L('ಗೋಚಾರ ಎಂದರೆ ಇಂದಿನ ಆಕಾಶದ ಗ್ರಹಗಳನ್ನು ನಿಮ್ಮ ಜನ್ಮ ಚಂದ್ರನಿಂದ ಎಣಿಸಿ ನೋಡುವುದು. ಜಾತಕ ಹುಟ್ಟಿನ ಚಿತ್ರ; ಗೋಚಾರ ಇಂದಿನ ಹವಾಮಾನ.','Gochara means reading today\'s planets counted from your birth Moon. The chart is the picture at birth; gochara is today\'s weather.'))+
+      P(L('ಓದುವ ಕ್ರಮ','How to read it'),U([L('ಪ್ರತಿ ಗ್ರಹ ನಿಮ್ಮ ಚಂದ್ರನಿಂದ ಎಷ್ಟನೇ ಮನೆಯಲ್ಲಿದೆ ಎಂದು ತೋರಿಸುತ್ತದೆ; ಆ ಮನೆಗೆ ಶಾಸ್ತ್ರ ಹೇಳಿದ ಫಲ ಅಲ್ಲಿ ಇರುತ್ತದೆ.','Each planet shows its house from your Moon, with the result the texts give for that house.'),
+        L('+ ಅನುಕೂಲ, − ಎಚ್ಚರ. ಒಟ್ಟು ಅಂಕ ಇಂದಿನ ಸಾಮಾನ್ಯ ವಾತಾವರಣವನ್ನು ಹೇಳುತ್ತದೆ.','+ is supportive, − asks for care. The total gives the general climate of the day.'),
+        L('ಶನಿ, ಗುರು, ರಾಹು, ಕೇತು ನಿಧಾನ; ಇವು ವರ್ಷಗಳ ಹಂತಗಳನ್ನು ಸೂಚಿಸುತ್ತವೆ. ಸೂರ್ಯ, ಚಂದ್ರ, ಕುಜ, ಬುಧ, ಶುಕ್ರ ವೇಗ; ಇವು ದಿನ-ತಿಂಗಳ ವಾತಾವರಣ.','Saturn, Jupiter, Rahu and Ketu are slow and mark seasons of years. Sun, Moon, Mars, Mercury and Venus are quick and mark days to months.'),
+        L('ಮೇಲಿನ ಕಾರ್ಡ್ ಶನಿ ಮತ್ತು ಗುರುವಿನ ದೊಡ್ಡ ಹಂತಗಳನ್ನು (ಸಾಡೇಸಾತಿ ಸೇರಿ) ಮಾಡಿ/ತಪ್ಪಿಸಿಯೊಂದಿಗೆ ವಿವರಿಸುತ್ತದೆ.','The card above explains the big phases of Saturn and Jupiter (including Sade Sati) with Do and Avoid.')]))+pers+
+      P(L('ಬಳಸುವ ಕ್ರಮ','Using it'),L('ದಶೆ ಜೀವನದ ಅಧ್ಯಾಯ; ಗೋಚಾರ ಆ ಅಧ್ಯಾಯದ ಇಂದಿನ ಹವಾಮಾನ. ಎರಡೂ ಅನುಕೂಲವಾದಾಗ ದೊಡ್ಡ ಹೆಜ್ಜೆ; ಎರಡೂ ಎಚ್ಚರದಲ್ಲಿದ್ದಾಗ ತಾಳ್ಮೆ.','The dasha is the chapter of life and gochara its weather today. When both are supportive, take the big step; when both ask for care, be patient.'));
+  }
+  return h?`<details class="guide deep" data-g="${k}_deep"><summary>${L('ಇನ್ನಷ್ಟು ವಿವರ','More detail')}</summary>${h}</details>`:'';
+  }catch(e){console.error('deep',k,e);return ''}
+}
 function guideHtml(k){
   const g=GUIDE[k];if(!g)return '';const kn=lang==='kn',a=g[kn?'kn':'en'];
   const lb=kn?['ಏನು ತೋರಿಸುತ್ತದೆ','ಹೇಗೆ ಓದುವುದು','ಜೀವನದಲ್ಲಿ ಹೇಗೆ ಬಳಸುವುದು']:['What it shows','How to read it','Using it in life'];
   let seen=false;try{seen=!!localStorage.getItem('g_'+k)}catch(e){}
-  return `<details class="guide" data-g="${k}"${seen?'':' open'}><summary>${kn?'ಹೇಗೆ ಓದುವುದು':'How to read this'}</summary>${a.map((x,i)=>`<p><b>${lb[i]}:</b> ${x}</p>`).join('')}</details>`;
+  return `<details class="guide" data-g="${k}"${seen?'':' open'}><summary>${kn?'ಹೇಗೆ ಓದುವುದು':'How to read this'}</summary>${a.map((x,i)=>`<p><b>${lb[i]}:</b> ${x}</p>`).join('')}${deepHtml(k)}</details>`;
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('guide')&&!d.open){try{localStorage.setItem('g_'+d.dataset.g,'1')}catch(x){}}},true);
 
@@ -1517,7 +1627,7 @@ function summaryPdf(j){
   const done=()=>{document.body.classList.remove('psum');el.remove();pg.remove();window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
 }
-function chartTabs(j){
+function chartTabs(j){window.LA_J=j;
   DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="sum" class="on">${t('tSum')}</button><button data-p="info">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
