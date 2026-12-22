@@ -78,6 +78,9 @@ def lagna_ok(event, lag, pos, allowed, bad_lagnas):
     elif event == "griha_pravesha":                       # dvadasha shuddhi + 8th free of malefics
         if occ(12) or mal(8):
             return None
+    elif event == "prayana":                              # Ontikoppal: ashtama shuddhi; Muhurta Chintamani (yatra lagna): Moon not in 1/6/8/12, Saturn not in 10, Venus not in 7
+        if occ(8) or house["Moon"] == 1 or house["Saturn"] == 10 or house["Venus"] == 7:
+            return None
     return ("B" if minor else "A"), sum(1 for p in ("Jupiter", "Venus", "Mercury", "Moon") if house[p] in (1, 4, 5, 7, 9, 10))
 
 

@@ -310,6 +310,32 @@ def personal_windows(c, d, tz_name, pnak, prasi, lang="en", allowed_nak=None, ra
     return wins
 
 
+def general_windows(c, d, tz_name, event, lat, lon, cfg, lang="en"):
+    """Rising-sign (lagna) hours for a work that is not personalised: the allowed stars and tithis, no bad yoga, Vishti, Rahu Kala,
+    Yamaganda, Varjyam or eclipse, then the Ontikoppal lagna set with lagna and house shuddhi."""
+    import shuddhi
+    tz = ZoneInfo(tz_name)
+    ns = _segments(c, "nakshatra", "end_iso", "number", d, tz_name)
+    ys = _segments(c, "yoga", "end_iso", "number", d, tz_name)
+    ks = _segments(c, "karana", "end_iso", "name", d, tz_name)
+    ts = _segments(c, "tithi", "end_iso", "number", d, tz_name)
+    base = [(a0, a1) for a0, a1, nno in ns if (nno - 1) in cfg["nak"]]
+    bads = [(t0, t1) for t0, t1, tn in ts if tn == 30 or (tn - 1) % 15 + 1 not in cfg["tithi"]]
+    bads += [(y0, y1) for y0, y1, yn in ys if yn in BAD_YOGA] + [(k0, k1) for k0, k1, kn_ in ks if "Vishti" in kn_]
+    for key in ("rahu_kala", "yamaganda"):
+        if c.get(key):
+            bads.append((datetime.fromisoformat(c[key]["start_iso"]), datetime.fromisoformat(c[key]["end_iso"])))
+    for v in c.get("varjyam") or []:
+        bads.append((datetime.fromisoformat(v["start_iso"]), datetime.fromisoformat(v["end_iso"])))
+    for e0, e1 in shuddhi.eclipse_spans(d.year, lat, lon):
+        bads.append((e0.astimezone(tz), e1.astimezone(tz)))
+    base = _cut(base, bads)
+    allowed = set(cfg["lagna"]) | set(cfg.get("lagna_mid", ()))
+    lw = shuddhi.lagna_windows(event, base, lat, lon, allowed, set())
+    return [{"start": s.strftime("%H:%M"), "end": e.strftime("%H:%M"), "start_iso": s.isoformat(), "end_iso": e.isoformat(),
+             "lagna": N.pick(N.RASI_EN, N.RASI_KN, lag, lang), "grade": sc[0], "score": sc[1]} for s, e, lag, sc in lw]
+
+
 GURU_BEST = {2, 5, 7, 9, 11}    # Muhurta Chintamani (Upanayana, v.46; applied to the bride): Jupiter from the janma rasi
 GURU_PUJA = {1, 3, 6, 10}       # acceptable only with Jupiter puja
 GURU_AVOID = {4, 8, 12}         # condemned even with puja
@@ -356,7 +382,18 @@ def vivaha_pair(start, end, lat, lon, tz_name, lang, system, bride, groom, stric
                 if (e - s).total_seconds() >= 15 * 60:
                     wins.append({"start": s.strftime("%H:%M"), "end": e.strftime("%H:%M"),
                                  "bride": {"tara": a["tara"], "tara_ok": a["tara_no"] in TARA_OK, "chandra_house": a["chandra_house"]},
-                                 "groom": {"tara": b["tara"], "tara_ok": b["tara_no"] in TARA_OK, "chandra_house": b["chandra_house"]}})
+                                 "groom": {"tara": b["tara"], "tara_ok": b["tara_no"] in TARA_OK, "chandra_house": b["chandra_house"]},
+                                 "start_iso": s.isoformat(), "end_iso": e.isoformat()})
+        if wins and cfg["lagna"]:     # keep only the hours when the rising sign and the houses are shuddha (Ontikoppal lagna set)
+            allowed_l = set(cfg["lagna"]) | set(cfg.get("lagna_mid", ()))
+            cut = []
+            for w in wins:
+                s0 = datetime.fromisoformat(w["start_iso"])
+                e0 = datetime.fromisoformat(w["end_iso"])
+                for s1, e1, lag, sc in shuddhi.lagna_windows("vivaha", [(s0, e0)], lat, lon, allowed_l, set()):
+                    cut.append({**w, "start": s1.strftime("%H:%M"), "end": e1.strftime("%H:%M"),
+                                "lagna": N.pick(N.RASI_EN, N.RASI_KN, lag, lang), "grade": sc[0]})
+            wins = cut
         if not wins:
             skipped["hours"] += 1
             d += timedelta(days=1)
@@ -379,7 +416,7 @@ def vivaha_pair(start, end, lat, lon, tz_name, lang, system, bride, groom, stric
                           "Lagna shuddhi and family custom must be confirmed with a qualified purohit."}
 
 
-def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en", system="ontikoppal", person=None):
+def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en", system="ontikoppal", person=None, lagna=False):
     """person = (janma nakshatra 0..26, janma rasi 0..11) personalises namakarana / griha pravesha."""
     cfg = EVENTS[event]
     if person is not None and event not in PERSONAL:
@@ -416,6 +453,12 @@ def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en
                              "score": score, "of": 4}
             card["rahu_kala"] = c["rahu_kala"]
             card["abhijit"] = c["abhijit_muhurta"]
+            if person is None and lagna and cfg.get("lagna"):
+                lwn = general_windows(c, d, tz_name, event, lat, lon, cfg, lang)
+                if not lwn:
+                    d += timedelta(days=1)
+                    continue
+                card["lagna_windows"] = lwn
             if person is not None:
                 w = personal_windows(c, d, tz_name, person[0], person[1], lang, cfg["nak"], c["rahu_kala"], event, lat, lon,
                                      person[2] if len(person) > 2 else None, cfg)

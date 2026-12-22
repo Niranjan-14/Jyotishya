@@ -186,7 +186,7 @@ def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
                 nak: Optional[int] = Query(None, ge=1, le=27), pada: Optional[int] = Query(None, ge=1, le=4),
                 jl: Optional[int] = Query(None, ge=1, le=12),
                 nak2: Optional[int] = Query(None, ge=1, le=27), pada2: Optional[int] = Query(None, ge=1, le=4),
-                strict: int = 0):
+                strict: int = 0, lagna: int = 0):
     if event not in cal.EVENTS:
         raise HTTPException(400, f"event must be one of {list(cal.EVENTS)}")
     if end < start or (end - start).days > (400 if nak is not None else 180):
@@ -203,7 +203,7 @@ def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
         if r is None:
             raise HTTPException(400, "pada is needed for this nakshatra (it spans two rasis)")
         person = (nak - 1, r, None if jl is None else jl - 1)
-    return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang), _sys(system, start, end), person)
+    return cal.muhurta_days(event, start, end, la, lo, tzn, lang_of(lang), _sys(system, start, end), person, bool(lagna))
 
 
 class Birth(BaseModel):
