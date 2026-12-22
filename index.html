@@ -870,6 +870,12 @@ function myBala(d){
   const chN={en:['','Bodily comfort','Quarrel','Gain of wealth','Fear of disease','Changes in work','Destruction of enemies','Growth of comfort','Increase of illness','Delay in work','Growth in career','Fulfilment of wishes','Expense'],kn:['','ದೇಹಸೌಖ್ಯ','ಕಲಹ','ದ್ರವ್ಯಲಾಭ','ರೋಗಭಯ','ಕಾರ್ಯವಿಕಲ್ಪ','ಶತ್ರುನಾಶ','ಸೌಖ್ಯವೃದ್ಧಿ','ರೋಗವೃದ್ಧಿ','ಕಾರ್ಯತಾಮಸ','ಉದ್ಯೋಗವೃದ್ಧಿ','ಇಷ್ಟಾರ್ಥಸಿದ್ಧಿ','ಧನವ್ಯಯ']}[L];
   const okT=[true,false,true,false,true,false,true,false,true],okC=[0,1,0,1,0,0,1,1,0,0,1,1,0];
   let body='';
+  const _now=new Date(),_isT=iso(curDate)===iso(_now),_hm=String(_now.getHours()).padStart(2,'0')+':'+String(_now.getMinutes()).padStart(2,'0');
+  const _cur=arr=>!_isT?arr[0]:(arr.find(x=>x.ends_next_day||String(x.end)>_hm)||arr[arr.length-1]);
+  const bl={};
+  if(ms){const x=_cur(d.nakshatra),i=((x.number-ms+27)%27+1)%9;bl.tara={t:taraN[i],ok:okT[i]}}
+  if(mr){const x=_cur(d.moon_rasis),h=(x.rasi_no-mr+12)%12+1;bl.chandra={t:chN[h],ok:!!okC[h]}}
+  window._bala=bl;
   if(ms){body+=`<h3>${t('taraB')}</h3>`+d.nakshatra.map(x=>{const n=(x.number-ms+27)%27+1,i=n%9;return `<div class="kv"><span>${x.name}</span><b><span class="pill ${okT[i]?'f':'e'}">${taraN[i]}</span> <span class="mute">${t('upto')} ${x.end}</span></b></div>`}).join('')}
   if(mr){body+=`<h3>${t('chandraB')}</h3>`+d.moon_rasis.map(x=>{const h=(x.rasi_no-mr+12)%12+1;return `<div class="kv"><span>${x.name} <span class="mute">(${h})</span></span><b><span class="pill ${okC[h]?'f':'e'}">${chN[h]}</span> <span class="mute">${t('upto')} ${x.end}</span></b></div>`}).join('')}
   return `<div class="card"><h2>${t('myBala')}</h2><div class="two"><div><label>${t('jnak')}</label><select id="msS">${opt(NAKS,ms)}</select></div><div><label>${t('jrasi')}</label><select id="msR">${opt(RASIS,mr)}</select></div></div>${body}<div class="note">${t('myBalaN')}</div></div>`;
@@ -880,6 +886,32 @@ function ananCards(d){
   return `<div class="card"><h2>${t('anand')}</h2>${an}<div class="note">${t('anandN')}</div></div>
   <div class="card"><h2>${t('panch')}</h2><div class="mute">${t('panchP')}</div><div>${pkRow(d.panchaka.paksha)}</div><div class="mute" style="margin-top:6px">${t('panchM')}</div><div>${pkRow(d.panchaka.masa)}</div><div class="note">${t('panchN')}</div></div>
   <div class="card"><h2>${t('yogiD')}</h2><div class="kv"><span>${t('yogiD')}</span><b>${d.yogini_direction}</b></div><div class="note">${t('yogiN')}</div></div>`;
+}
+async function shareDay(f){
+  try{
+    const kn=lang==='kn',ff=getComputedStyle(document.body).fontFamily||'sans-serif';
+    try{await document.fonts.ready}catch(e){}
+    const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1608');g.addColorStop(1,'#5a2a10');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle='#e2c27a';x.lineWidth=6;x.strokeRect(36,36,W-72,H-72);
+    x.textAlign='center';let y=250;
+    const line=(txt,size,col,wt)=>{x.font=`${wt||500} ${size}px ${ff}`;x.fillStyle=col||'#fff3dc';
+      let s=String(txt);while(x.measureText(s).width>W-160&&size>26){size-=2;x.font=`${wt||500} ${size}px ${ff}`}
+      x.fillText(s,W/2,y);y+=size*1.55};
+    line(kn?'ಪಂಚಾಂಗ':'Panchang',48,'#e2c27a',700);y+=10;
+    line(f.date,64,'#fff3dc',700);line(f.vara,56,'#fff3dc',600);y+=24;
+    line((kn?'ತಿಥಿ: ':'Tithi: ')+f.tithi,52);line((kn?'ನಕ್ಷತ್ರ: ':'Nakshatra: ')+f.nak,52);y+=24;
+    if(f.tara||f.chandra){const p=[];if(f.tara)p.push((kn?'ತಾರಾಬಲ: ':'Tara: ')+f.tara.t);if(f.chandra)p.push((kn?'ಚಂದ್ರಬಲ: ':'Chandra: ')+f.chandra.t);
+      line(p.join('  ·  '),44,'#ffd98a',600);line(f.verdict,38,'#fff3dc',400);y+=24}
+    if(f.good)line((kn?'ಶುಭ ಸಮಯ: ':'Good time: ')+f.good,44,'#b6f0b0',600);
+    line((kn?'ರಾಹುಕಾಲ: ':'Rahu Kala: ')+f.rahu,44,'#ffb0a0',600);
+    x.font=`500 34px ${ff}`;x.fillStyle='#e2c27a99';x.fillText('Jyotishya · '+(f.city||''),W/2,H-90);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const file=new File([blob],'panchang.png',{type:'image/png'});
+    const txt=`${f.date} ${f.vara}\n${f.tithi} · ${f.nak}\n${kn?'ರಾಹುಕಾಲ':'Rahu Kala'}: ${f.rahu}`;
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='panchang.png';document.body.appendChild(a);a.click();a.remove();
+  }catch(e){if(e&&e.name!=='AbortError')console.error('share',e)}
 }
 let moreOpen=false;
 async function rToday(keep){
@@ -914,11 +946,32 @@ async function rToday(keep){
     const nxt=nxtP?[nxtP[0],nxtP[1],nxtP[2],isToday?(slotState(nxtP)==='now'?t('goodNow'):t('nextGood')):t('firstGood'),isToday&&slotState(nxtP)==='now']:null;
     const kindTxt={good:t('goodT'),bad:t('badT'),neutral:t('avgT')};
     const chRows=a=>a.map(x=>`<div class="kv"><span><span class="pill ${x.kind==='good'?'f':x.kind==='bad'?'e':''}">${t(x.name)}</span> <small class="mute">${kindTxt[x.kind]}</small></span><b>${x.start} – ${x.end}</b></div>`).join('');
+    const mb=myBala(d),bl=window._bala||{};
+    const _cn=arr=>{const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');return isToday?(arr.find(x=>x.ends_next_day||String(x.end)>hm)||arr[arr.length-1]):arr[0]};
+    const curNak=_cn(d.nakshatra),curTithi=_cn(d.tithi);
+    let verdict='';
+    if(bl.tara||bl.chandra){const oks=[bl.tara,bl.chandra].filter(Boolean),n=oks.filter(x=>x.ok).length;
+      verdict=n===oks.length?(lang==='kn'?'ಇಂದು ಅನುಕೂಲ ದಿನ; ಮುಖ್ಯ ಕೆಲಸಗಳಿಗೆ ಒಳ್ಳೆಯ ಸಮಯ ನೋಡಿ ಮುಂದುವರಿಯಿರಿ.':'A supportive day for you; go ahead with important work in a good time slot.'):n===0?(lang==='kn'?'ಇಂದು ಎಚ್ಚರ ವಹಿಸಿ; ದೊಡ್ಡ ನಿರ್ಧಾರ ಮತ್ತು ಖರ್ಚು ಮುಂದೂಡಿ, ಸಾಮಾನ್ಯ ಕೆಲಸ ಮಾಡಿ.':'A day for care; put off big decisions and spending and keep to routine work.'):(lang==='kn'?'ಇಂದು ಮಿಶ್ರ ದಿನ; ಶುಭ ಸಮಯದಲ್ಲಿ ಮುಖ್ಯ ಕೆಲಸ ಮಾಡಿ.':'A mixed day for you; do important work in a good time slot.')}
+    const _iv=s=>{const m=String(s).match(/(\d\d:\d\d)\D+(\d\d:\d\d)/);return m&&m[1]<m[2]?[m[1],m[2]]:null};
+    const _bad=[d.rahu_kala,d.yamaganda,d.gulika].filter(Boolean).map(s=>[s.start,s.end]).concat(d.varjyam.map(v=>[v.start,v.end]));
+    const _clean=p=>{const iv=_iv(p[1]);return iv&&iv[1]>(isToday?nowHM:'00:00')&&!_bad.some(b=>b[0]<b[1]&&iv[0]<b[1]&&b[0]<iv[1])};
+    const gp=best.find(_clean);
+    const gTxt=gp?gp[0]+'  '+gp[1]:'';
+    const fyData={date:d.date,vara:d.vara.name,tithi:curTithi.name,nak:curNak.name,good:gTxt,rahu:span(d.rahu_kala),tara:bl.tara,chandra:bl.chandra,verdict,city};
+    window._fy=fyData;
+    const forYou=`<div class="card mine" id="fy"><h2>${isToday?(lang==='kn'?'ಇಂದು ನಿಮಗೆ':'Today for you'):(lang==='kn'?'ಈ ದಿನ ನಿಮಗೆ':'This day for you')}</h2>
+      <div><b>${curTithi.name}</b> · ${curNak.name}</div>
+      ${(bl.tara||bl.chandra)?`<div style="margin-top:6px">${bl.tara?`<span class="pill ${bl.tara.ok?'f':'e'}">${lang==='kn'?'ತಾರಾಬಲ':'Tara Bala'}: ${bl.tara.t}</span> `:''}${bl.chandra?`<span class="pill ${bl.chandra.ok?'f':'e'}">${lang==='kn'?'ಚಂದ್ರಬಲ':'Chandra Bala'}: ${bl.chandra.t}</span>`:''}</div><div style="margin-top:6px">${verdict}</div>`
+        :`<div class="mute" style="margin-top:6px">${lang==='kn'?'ನಿಮ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ರಾಶಿ ಆರಿಸಿದರೆ ನಿಮ್ಮ ದಿನದ ಸಾರಾಂಶ ಇಲ್ಲಿ ಬರುತ್ತದೆ.':'Choose your star and rashi below to see your own summary for the day.'}</div><button class="fold-btn" id="fyPick" type="button">${lang==='kn'?'ನಕ್ಷತ್ರ-ರಾಶಿ ಆರಿಸಿ':'Choose star and rashi'}</button>`}
+      ${gp?`<div class="kv"><span>${lang==='kn'?'ರಾಹುಕಾಲ ಬಿಟ್ಟು ಶುಭ ಸಮಯ':'Good time, clear of Rahu Kala'}</span><b>${gp[0]} · ${gp[1]}</b></div>`:''}
+      <div class="kv"><span>${t('rahu')}</span><b>${span(d.rahu_kala)}</b></div>
+      <button class="fold-btn" id="fyShare" type="button">${lang==='kn'?'ಹಂಚಿಕೊಳ್ಳಿ':'Share this day'}</button></div>`;
     el.innerHTML=`
     <div class="dnav"><button id="pv">‹</button><input type="date" id="dt" value="${iso(curDate)}"><button id="nx">›</button><button id="td">${t('today_')}</button></div>
     <div class="tday"><div class="dn">${d.date}</div><div class="vn">${d.vara.name}</div>
       <div class="ms">${d.masa}${d.adhika_masa?' ('+t('adhika')+')':''} · ${d.tithi[0].paksha} · ${d.samvatsara} ${t('samvat')}</div>
       <div class="ms">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div></div>
+    ${forYou}
     <div class="bento">
       <div class="bt th"><small>${t('tithi')}</small><b>${d.tithi[0].name}</b><div class="sb">${t('upto')} ${d.tithi[0].end}</div><div class="mn">${moonSvg(d.tithi[0].number,48)}</div></div>
       <div class="bt"><small>${t('nak')}</small><b>${d.nakshatra[0].name}</b><div class="sb">${t('upto')} ${d.nakshatra[0].end}</div></div>
@@ -929,7 +982,7 @@ async function rToday(keep){
     </div>
     <div class="card"><h2>${t('bestH')}</h2>${rowsLeft(best,'f')}</div>
     <div class="card"><h2>${t('avoidH')}</h2>${rowsLeft(avoid,'e')}</div>
-    ${myBala(d)}
+    ${mb}
     <details class="more" id="moreD" ${moreOpen?'open':''}><summary>${lang==='kn'?'ಇನ್ನಷ್ಟು ವಿವರಗಳು':'More details'}</summary>
     <div class="seg sm" id="sysTabs"><button data-s="ontikoppal" class="${sysm==='ontikoppal'?'on':''}">${t('sysOnt')}</button><button data-s="modern" class="${sysm==='modern'?'on':''}">${t('sysMod')}</button></div>
     <div class="mute" style="margin:-2px 2px 8px;font-size:12px">${d.system==='ontikoppal'?t('sysOntNote'):(sysm==='ontikoppal'?t('sysFall'):t('sysModNote'))}</div>
@@ -952,6 +1005,8 @@ async function rToday(keep){
     $('#sysTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sysm=b.dataset.s;localStorage.setItem('sys',sysm);if(window.fillSel)window.fillSel();rToday(true)};
     const keepY=async()=>{const y=window.scrollY;await rToday(true);window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y))};
     $('#msS').onchange=e=>{localStorage.setItem('mystar',e.target.value);keepY()};$('#msR').onchange=e=>{localStorage.setItem('myrasi',e.target.value);keepY()};
+    $('#fyShare').onclick=()=>shareDay(window._fy);
+    if($('#fyPick'))$('#fyPick').onclick=()=>{const s=$('#msS');if(s){s.scrollIntoView({block:'center'});s.focus()}};
     $('#pv').onclick=()=>{curDate.setDate(curDate.getDate()-1);rToday()};
     $('#nx').onclick=()=>{curDate.setDate(curDate.getDate()+1);rToday()};
     $('#td').onclick=()=>{curDate=new Date();rToday()};
