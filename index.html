@@ -1801,7 +1801,17 @@ function avReadCard(j){
   const e8=s8<=25?L(`8ನೇ ಭಾವ (${s8}) ಕಡಿಮೆ: ಈ ಭಾವಕ್ಕೆ ಕಡಿಮೆ ಅಂಕ ಒಳ್ಳೆಯದು, ಹಠಾತ್ ಬದಲಾವಣೆ ಕಡಿಮೆ. ತುರ್ತು ನಿಧಿ ಇನ್ನೂ ಸೂಕ್ತ.`,`The 8th house (${s8}) is low, which is the better side for this house: fewer sudden shocks. An emergency fund is still wise.`):s8>=30?L(`8ನೇ ಭಾವ (${s8}) ಹೆಚ್ಚು: ಹಠಾತ್ ಬದಲಾವಣೆ ಮತ್ತು ಅನಿರೀಕ್ಷಿತ ಖರ್ಚಿಗೆ ಸಿದ್ಧರಾಗಿರಿ; ವಿಮೆ ಮತ್ತು ತುರ್ತು ನಿಧಿ ಇರಿಸಿ.`,`The 8th house (${s8}) is high: be ready for sudden changes and unexpected costs; keep insurance and an emergency fund.`):L(`8ನೇ ಭಾವ (${s8}) ಸಾಮಾನ್ಯ.`,`The 8th house (${s8}) is ordinary.`);
   return `<div class="card" id="avr"><h2>${L('ನಿಮ್ಮ ಅಷ್ಟಕವರ್ಗ: ಸರಳ ಓದು','Your Ashtakavarga in plain words')}</h2>
    <div class="mute" style="font-size:13px">${L('ಪ್ರತಿ ಭಾವದ ಒಟ್ಟು ಅಂಕ; ಸರಾಸರಿ ಸುಮಾರು 28. 30ಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಲಿಷ್ಠ, 25ಕ್ಕಿಂತ ಕಡಿಮೆ ಪ್ರಯತ್ನ ಬೇಕು.','Each house\'s total; the average is about 28. Above 30 is strong, below 25 needs more effort.')}</div>
-   ${row(L('ಬಲಿಷ್ಠ ಭಾವಗಳು','Strong houses'),li(strong.map(chip)))}
+<details class="dtl" style="margin:8px 0"><summary><b>${L('ಅಷ್ಟಕವರ್ಗ ಎಂದರೇನು?','What is Ashtakavarga?')}</b></summary>
+    <div style="padding:6px 2px">
+     <div>${L('ಪ್ರತಿ ರಾಶಿಗೆ ಎಂಟು ಸಹಾಯಕರು ಅಂಕ ನೀಡುತ್ತಾರೆ: ಸೂರ್ಯನಿಂದ ಶನಿಯವರೆಗಿನ ಏಳು ಗ್ರಹಗಳು ಮತ್ತು ಲಗ್ನ. ಒಂದು ರಾಶಿಯಲ್ಲಿ ಒಂದು ಗ್ರಹಕ್ಕೆ 0 ರಿಂದ 8 ಅಂಕ ಸಿಗುತ್ತದೆ.','Eight helpers give points to every sign: the seven planets from Sun to Saturn and the lagna. A planet can get 0 to 8 points in a sign.')}</div>
+     <ul style="margin:6px 0 0 18px;padding:0">
+      <li>${L('ಗ್ರಹದ ಅಂಕ 5 ರಿಂದ 8: ಆ ರಾಶಿಯಲ್ಲಿ ಗ್ರಹ ಚೆನ್ನಾಗಿ ಫಲ ನೀಡುತ್ತದೆ. 4: ಸಾಮಾನ್ಯ. 0 ರಿಂದ 3: ಬೆಂಬಲ ಕಡಿಮೆ.','A planet\'s score of 5 to 8: it delivers well in that sign. 4: average. 0 to 3: less support.')}</li>
+      <li>${L('ರಾಶಿಯ ಒಟ್ಟು ಅಂಕ: ಎಲ್ಲ ಗ್ರಹಗಳ ಅಂಕ ಕೂಡಿಸಿದ್ದು. ಸರಾಸರಿ ಸುಮಾರು 28; 30ಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಲಿಷ್ಠ, 25ಕ್ಕಿಂತ ಕಡಿಮೆ ಹೆಚ್ಚು ಪ್ರಯತ್ನ ಬೇಕು.','A sign\'s total adds all the planets\' points. The average is about 28; above 30 is strong, below 25 needs more effort.')}</li>
+      <li>${L('ನಿಮ್ಮ ಲಗ್ನದಿಂದ ರಾಶಿಗಳನ್ನು 1 ರಿಂದ 12 ಭಾವಗಳಾಗಿ ಎಣಿಸಿ: ಹೆಚ್ಚು ಅಂಕದ ಭಾವ ಸಹಜ ಬೆಂಬಲ ಇರುವ ಕ್ಷೇತ್ರ.','Count the signs from your lagna as houses 1 to 12: a house with a high total is an area with natural support.')}</li>
+      <li>${L('ಗೋಚಾರದಲ್ಲಿ ಗ್ರಹ 4 ಅಥವಾ ಹೆಚ್ಚು ಅಂಕದ ರಾಶಿಯಲ್ಲಿ ಹಾದುಹೋದರೆ ಆ ಅವಧಿ ಸುಲಭ; 3 ಅಥವಾ ಕಡಿಮೆ ಇದ್ದರೆ ನಿಧಾನವಾಗಿ ಮುಂದುವರಿಯಿರಿ.','When a planet passes through a sign where it has 4 or more points, that stretch is easier; with 3 or fewer, go more slowly.')}</li>
+      <li>${L('8ನೇ ಭಾವಕ್ಕೆ ಕಡಿಮೆ ಅಂಕ ಒಳ್ಳೆಯದು: ಹಠಾತ್ ಬದಲಾವಣೆ ಕಡಿಮೆ.','For the 8th house a low total is better: fewer sudden shocks.')}</li>
+     </ul><div class="mute" style="font-size:12px;margin-top:6px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು; ನಿಶ್ಚಿತ ಫಲವಲ್ಲ.','These are tendencies, not fixed outcomes.')}</div></div></details>
+      ${row(L('ಬಲಿಷ್ಠ ಭಾವಗಳು','Strong houses'),li(strong.map(chip)))}
    ${row(L('ಸಾಮಾನ್ಯ','Ordinary'),mid.map(chip).join(' · '))}
    ${row(L('ಹೆಚ್ಚು ಪ್ರಯತ್ನ ಬೇಕಾದ ಭಾವಗಳು','Houses needing more effort'),li(low.map(chip)))}
    ${row(L('8ನೇ ಭಾವ','8th house'),e8)}
@@ -1859,7 +1869,7 @@ function compassCard(j){
   const rows=(j.shadbala||{}).rows||[],top=[...rows].sort((a,b)=>b.ratio-a.ratio).find(r=>GWORK[r.planet]);
   const flav=top?L(`ನಿಮ್ಮ ಸಹಜ ಕೆಲಸದ ಶೈಲಿ: ${GWORK[top.planet][0]}.`,`Your natural working style leans to ${GWORK[top.planet][1]}.`):'';
   const pl=periodList(j),t0=iso(new Date()),ci=pl.findIndex(x=>x.start<=t0&&t0<x.end);
-  const MK={good:[L('ಬೆಂಬಲ','supported'),'f'],mid:[L('ಸ್ಥಿರ','steady'),''],bad:[L('ಎಚ್ಚರ ಬೇಕು','needs care'),'e'],none:[L('ವಿಶೇಷವಿಲ್ಲ','neutral'),'']};
+  const MK={good:[L('ಬೆಂಬಲ','supported'),'f'],mid:[L('ಸ್ಥಿರ','steady'),''],bad:[L('ಎಚ್ಚರ ಬೇಕು','needs care'),'e'],none:[L('ತಟಸ್ಥ','no strong push'),'']};
   const per=(p,lab)=>{const mk=p&&pairMarks(j,p.md,p.ad);if(!mk)return '';const c=MK[mk.career]||MK.none,m=MK[mk.money]||MK.none;
     return `<div style="margin:6px 0"><b>${lab}</b> (${nm[p.md]} – ${nm[p.ad]}, ${GFMT(p.start.slice(0,7)+'-01')} – ${GFMT(p.end.slice(0,7)+'-01')}): ${L('ಉದ್ಯೋಗ','work')}: <span class="pill ${c[1]}">${c[0]}</span> ${L('ಹಣ','money')}: <span class="pill ${m[1]}">${m[0]}</span></div>`};
   const nowCareer=ci>=0&&((pairMarks(j,pl[ci].md,pl[ci].ad)||{}).career);
@@ -1870,7 +1880,7 @@ function compassCard(j){
   return `<div class="card" id="cmp"><h2>${L('ವೃತ್ತಿ ಮತ್ತು ಹಣದ ದಿಕ್ಸೂಚಿ','Career and money compass')}</h2>
    ${sec(L('ಕೆಲಸ','Work'),`<div>${WT[i]}</div>${flav?`<div style="margin-top:4px">${flav}</div>`:''}`)}
    ${sec(L('ಸಂಪಾದನೆ ಮತ್ತು ಉಳಿತಾಯ','Earning and keeping'),`<div>${ET[i]}</div>${keep?`<div style="margin-top:4px">${keep}</div>`:''}${emer?`<div style="margin-top:4px">${emer}</div>`:''}`)}
-   ${sec(L('ಈ ಹಂತದಲ್ಲಿ','In the periods around now'),ci>=0?per(pl[ci],L('ಈಗ','Now'))+per(pl[ci+1],L('ಮುಂದೆ','Next'))+per(pl[ci+2],L('ನಂತರ','After')):'')}
+   ${sec(L('ಈ ಹಂತದಲ್ಲಿ','In the periods around now'),(ci>=0?per(pl[ci],L('ಈಗ','Now'))+per(pl[ci+1],L('ಮುಂದೆ','Next'))+per(pl[ci+2],L('ನಂತರ','After')):'')+(ci>=0?`<div class="mute" style="font-size:12px;margin-top:6px">${L('ಬೆಂಬಲ: ಸ್ಪಷ್ಟ ಸಹಾಯ. ಸ್ಥಿರ: ಸ್ಥಿರ ಸ್ಥಿತಿ. ತಟಸ್ಥ: ಯಾವ ಕಡೆಯೂ ಸ್ಪಷ್ಟ ಪ್ರಭಾವ ಇಲ್ಲ, ಫಲ ನಿಮ್ಮ ಪ್ರಯತ್ನದ ಮೇಲೆ. ಎಚ್ಚರ ಬೇಕು: ಜಾಗರೂಕತೆ ಅಗತ್ಯ.','Supported: clear help. Steady: a stable footing. No strong push: neither help nor strain from this period, so results rest on your own effort. Needs care: be cautious.')}</div>`:''))}
    ${sec(L('ಮಾಡಿ','Do'),'<ul style="margin:4px 0 0 18px;padding:0">'+doL.map(x=>`<li>${x}</li>`).join('')+'</ul>')}
    ${sec(L('ತಪ್ಪಿಸಿ','Avoid'),'<ul style="margin:4px 0 0 18px;padding:0">'+dontL.map(x=>`<li>${x}</li>`).join('')+'</ul>')}
    <div class="mute" style="font-size:12px;margin-top:10px">${L('ಇವು ಅಭ್ಯಾಸ ಸೂಚನೆಗಳು ಮತ್ತು ಪ್ರವೃತ್ತಿಗಳು; ಹೂಡಿಕೆ ಅಥವಾ ಹಣಕಾಸಿನ ಸಲಹೆಯಲ್ಲ.','These are habit suggestions and tendencies; not investment or financial advice.')}</div></div>`;
