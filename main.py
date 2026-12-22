@@ -18,6 +18,7 @@ import groupstudy
 import phalaconj
 import gulika
 import svstate
+import svdasha
 import lifeareas
 import phases
 import grahabhava
@@ -260,7 +261,7 @@ def post_chart(r: ChartReq):
     c["dasha_phala"] = dashaphala.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["dasha_phala"]["lords"] = dashareading.lords(lons, lag, lang_of(r.lang))
     for _p, _v in c["dasha_phala"]["lords"].items():
-        for _tone, _t in svstate.entries(_p, lons, lang_of(r.lang)):
+        for _tone, _t in svstate.entries(_p, lons, lang_of(r.lang)) + svdasha.entries(_p, lons, lag, lang_of(r.lang)):
             _v["reasons"].insert(max(len(_v["reasons"]) - 1, 0), {"s": "+" if _tone == "good" else "-", "t": _t})
     c["dasha_phala"]["pairs"] = dashareading.pairs(lons, lag, lang_of(r.lang), dashareading.pair_results(lons, lag, retro, lang_of(r.lang)))
     c["dasha_phala"]["jp"] = dashabhukti.compute(lang_of(r.lang))
