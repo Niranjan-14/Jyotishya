@@ -1,7 +1,7 @@
 """Results of the Sun, Moon, Mars, Mercury, Jupiter, Venus and Saturn placed in each house, from
 Phaladeepika (Mantreswara; English translation by V. Subrahmanya Sastri, 2nd ed., 1950), Adhyaya VIII.
 Verses about death, short life, a spouse's or children's death and similar are left out on purpose.
-Sun in houses 1-7 (slokas 1-3, book pp.82-83) is missing from the uploaded scan and is not encoded.
+Sun in houses 1-7 (slokas 1-3, book pp.82-83) is read from the second scan (2015_92117); lines on short life, deformity and blindness are left out.
 Rahu and Ketu in houses 1-12: slokas 25-33, book pp.94-97 (read from page images). Short life, death-like
 and deformity lines are left out; results are worded as tendencies."""
 from dashaphala import LORD, KN as PKN
@@ -9,6 +9,7 @@ import bhavesha as B
 
 T = dict(B.T)
 T.update({
+ "kin_care": ("ಬಂಧು-ಮಿತ್ರರ ವಿಷಯದಲ್ಲಿ ಎಚ್ಚರ", "area needing care: relatives and friends"),
  "strong_body": ("ದೃಢ ಶರೀರ", "sturdy constitution"), "handsome": ("ಆಕರ್ಷಕ ರೂಪ", "pleasing appearance"),
  "fearless": ("ನಿರ್ಭಯ", "fearless"), "sweet_speech": ("ಮಧುರ ಮಾತು", "sweet speech"),
  "sensual": ("ಭೋಗ ಪ್ರವೃತ್ತಿ", "inclined to pleasures"), "harsh": ("ಕಠಿಣ ಸ್ವಭಾವ", "harsh nature"),
@@ -26,6 +27,13 @@ T.update({
 S = {"Sun": 0, "Moon": 1, "Mars": 2, "Mercury": 3, "Jupiter": 4, "Venus": 5, "Saturn": 6}
 # (planet, houses, sloka, tags)
 E = [
+ ("Sun", (1,), 1, "harsh sahasi stubborn idle_care eye_care"),
+ ("Sun", (2,), 2, "money_care speech_care judgement_care"),
+ ("Sun", (3,), 2, "strong_body sahasi dhani dani kin_care"),
+ ("Sun", (4,), 2, "comfort_care kin_care money_care"),
+ ("Sun", (5,), 3, "comfort_care money_care child_care buddhi wander"),
+ ("Sun", (6,), 3, "authority_role kirti guni dhani enemies_win"),
+ ("Sun", (7,), 3, "humiliation_care wander spouse_care"),
  ("Sun", (8,), 3, "money_care eye_care"),
  ("Sun", (9,), 4, "child_sukha bandhu bhakta father_care"),
  ("Sun", (10,), 4, "child_sukha vahana buddhi dhani strong_body kirti authority_role"),
@@ -103,7 +111,7 @@ E = [
  ("Saturn", (11,), 24, "dhani sahasi dhana_growth"),
  ("Saturn", (12,), 24, "money_care child_care health_care shatru_care"),
 ]
-# Sun in houses 1-7: Phaladeepika slokas 1-3 are missing from the uploaded scan, so these come from
+# Fallback only (Sun 1-7 now come from Phaladeepika above): earlier, when slokas 1-3 were missing, these came from
 # Brihat Jataka (Varahamihira), Adhyaya XX, slokas 1-3 (book pp.378-380). Blindness and death lines are not used.
 EB = [
  (1, 1, 378, "sahasi stubborn harsh eye_care"),
