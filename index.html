@@ -764,7 +764,7 @@ function yoginiMine(j){
         :vg===g.t?L(`ವಿಂಶೋತ್ತರಿ ದಶೆಯೂ ಇದೇ ದಿಕ್ಕನ್ನು ತೋರಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ ಈ ಸೂಚನೆಗೆ ಹೆಚ್ಚು ತೂಕ ಕೊಡಿ.`,`The Vimshottari dasha points the same way, so give this reading more weight.`)
         :L('ವಿಂಶೋತ್ತರಿ ದಶೆ ಬೇರೆ ದಿಕ್ಕನ್ನು ತೋರಿಸುತ್ತದೆ; ಮುಖ್ಯವಾಗಿ ವಿಂಶೋತ್ತರಿಯನ್ನು ಅನುಸರಿಸಿ, ಇದನ್ನು ಸಣ್ಣ ಸೂಚನೆಯಾಗಿ ಮಾತ್ರ ಬಳಸಿ.','The Vimshottari dasha points the other way, so follow Vimshottari mainly and use this only as a minor hint.')}}
   if(cmp)lines.push(cmp);
-  const nxt=nx?L(`ಮುಂದೆ ${my(nx.start)} ರಿಂದ ${gn.n[0]} ದಶೆ: ${gn.t==='good'?'ಸಹಾಯಕ ಸಮಯ':'ಎಚ್ಚರ ಬೇಕಾದ ಸಮಯ'}.`,`Next, from ${my(nx.start)}: the ${gn.n[1]} period, ${gn.t==='good'?'a supportive time':'a time that needs care'}.`):'';
+  const nxt=nx?'<b>'+L('ಮುಂದಿನ ದಶೆಗಳು','Coming periods')+'</b>'+y.mahadasha.slice(ix+1,ix+4).map(q=>{const gg=YG[+q.key];return `<div style="margin-top:3px">${my(q.start)} – ${my(q.end)}: ${gg.n[kn?0:1]} (${pl(gg.p)}) · ${gg.t==='good'?L('ಸಹಾಯಕ ಸಮಯ','supportive'):L('ಎಚ್ಚರ ಬೇಕು','needs care')}</div>`}).join(''):'';
   return `<div class="card mine"><h2>${L('ನಿಮ್ಮ ಜಾತಕದಲ್ಲಿ ಇದರ ಅರ್ಥ','What this means for you')}</h2>${lines.map(x=>`<div style="margin:4px 0">${x}</div>`).join('')}
    <div class="rz" style="margin-top:8px"><div><b>${L('ಮಾಡಿ','Do')}:</b> ${g.d[i]}.</div><div style="margin-top:4px"><b>${L('ತಪ್ಪಿಸಿ','Avoid')}:</b> ${g.a[i]}.</div></div>
    ${nxt?`<div class="mute" style="margin-top:8px">${nxt}</div>`:''}<div class="mute" style="font-size:12px;margin-top:6px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಭವಿಷ್ಯವಲ್ಲ.','Tendencies, not predictions.')}</div></div>`;
