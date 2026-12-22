@@ -1673,6 +1673,15 @@ function karmaCard(j){
    
    <div class="note" style="margin-top:8px">${L('ದಶಮಾಧಿಪ ಇರುವ ನವಾಂಶದ ಅಧಿಪತಿ ಜೀವನೋಪಾಯವನ್ನು ತೋರಿಸುತ್ತಾನೆ. ಇವು ಪ್ರವೃತ್ತಿಗಳು; ಶಿಕ್ಷಣ ಮತ್ತು ಅವಕಾಶಗಳೊಂದಿಗೆ ಓದಿ.','The lord of the navamsa the 10th lord occupies shows the line of livelihood. These are tendencies; read them with education and opportunity.')}</div></div>`;
 }
+function jaiCard(j){
+  const q=j.jaimini;if(!q)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const rows=q.karakas.map(k=>`<div class="kv"><span>${k.role} <span class="mute">(${k.meaning})</span></span><b>${k.planet}</b></div>`).join('');
+  const li=(t,a)=>a&&a.length?`<div style="margin:8px 0"><b>${t}</b>${a.map(x=>`<div>${x}</div>`).join('')}</div>`:'';
+  return `<div class="card"><h2>${L('ಜೈಮಿನಿ ಚರ ಕಾರಕರು','Jaimini karakas')}</h2>${rows}
+  <div style="margin:10px 0"><b>${L('ಕಾರಕಾಂಶ','Karakamsa')}:</b> ${q.karakamsa} <span class="mute">(${L('ಆತ್ಮಕಾರಕ','Atmakaraka')} ${q.atma})</span></div>
+  ${li(L('ಕಾರಕಾಂಶದ ಗ್ರಹಗಳು: ವೃತ್ತಿಯ ಒಲವು','Work leaning from planets with the Atmakaraka'),q.work)}${li(L('ಇಷ್ಟ ದೇವತೆ','Ishta devata (worship)'),q.deva)}${li(L('ಸ್ವಭಾವ','Nature'),q.notes)}
+  <div class="note" style="margin-top:8px">${L('ಅತಿ ಹೆಚ್ಚು ಅಂಶ ಇರುವ ಗ್ರಹ ಆತ್ಮಕಾರಕ; ಉಳಿದವು ಅವರೋಹಣ ಕ್ರಮದಲ್ಲಿ. ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಇಡೀ ಜಾತಕದೊಂದಿಗೆ ಓದಿ.','The planet with the most degrees in its sign is the Atmakaraka; the rest follow in descending order. These are tendencies; read with the whole chart.')}</div></div>`;
+}
 function conjCard(j){
   if(!j.conjunctions)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}</div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು, ಮೂರು ಅಥವಾ ನಾಲ್ಕು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two-, three- or four-planet conjunction in this chart.')}</div>`;
@@ -2063,7 +2072,7 @@ function chartTabs(j){window.LA_J=j;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="sum" class="on">${t('tSum')}</button><button data-p="info">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button><button data-p="gd">${t('tGd')}</button></div>
   <div class="cp" id="cp-sum">${guideHtml('c_sum')}${lifeOnePage(j)}</div>
-  <div class="cp" id="cp-info" hidden>${guideHtml('c_info')}${mineCard('c_info',j)}${(window.LA_J=j,lifeCard(j))}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${groupCard(j)}${gulikaCard(j)}${remCard(j)}</div>
+  <div class="cp" id="cp-info" hidden>${guideHtml('c_info')}${mineCard('c_info',j)}${(window.LA_J=j,lifeCard(j))}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${jaiCard(j)}${grahaCard(j)}${conjCard(j)}${groupCard(j)}${gulikaCard(j)}${remCard(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>${guideHtml('c_dasha')}
     <div id="dv-vim">${mineCard('c_dasha',j)}${reflectCard(j)}${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ':'See details'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden>${yoginiMine(j)}<div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
