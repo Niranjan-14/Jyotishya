@@ -16,6 +16,7 @@ import yogas
 import bhavesha
 import groupstudy
 import phalaconj
+import gulika
 import lifeareas
 import phases
 import grahabhava
@@ -280,6 +281,10 @@ def post_chart(r: ChartReq):
     c["yogas"] += bjyoga.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["conjunctions"] += bjdvigraha.compute(lons, lag, lang_of(r.lang))
     c["conjunctions"] += phalaconj.compute(lons, lag, lang_of(r.lang))
+    try:
+        c["gulika"] = gulika.compute(dt, la, lo, lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
+    except Exception:
+        c["gulika"] = None
     c["group_study"] = groupstudy.compute(lons, lag, c["bhavesha"], c["grahabhava"], c["conjunctions"], lang_of(r.lang))
     c["bj_nakshatra"] = bjnakshatra.compute(lons, lang_of(r.lang))
     c["bj_nakshatra"]["rasi"] = bjmoonrasi.compute(lons, lang_of(r.lang))

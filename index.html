@@ -1575,6 +1575,18 @@ function conjCard(j){
   const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}</div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು, ಮೂರು ಅಥವಾ ನಾಲ್ಕು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two-, three- or four-planet conjunction in this chart.')}</div>`;
   return `<div class="card"><h2>${L('ಗ್ರಹ ಯುತಿ','Planet conjunctions')}</h2>${rows}<div class="note" style="margin-top:8px">${L('ಗ್ರಂಥದ ಪ್ರಕಾರ ಈ ಫಲಗಳು ಸಾಮಾನ್ಯ ಮತ್ತು ಯಾವುದೇ ಭಾವದಲ್ಲಿನ ಯುತಿಗೆ ಅನ್ವಯಿಸುತ್ತವೆ. ರಾಹು-ಕೇತು ಹಾಗೂ ಮೂರಕ್ಕೂ ಹೆಚ್ಚು ಗ್ರಹಗಳ ಯುತಿ ಇನ್ನೂ ಸೇರಿಲ್ಲ.','The book says these results are general and apply to a conjunction in any house. Rahu, Ketu and conjunctions of three or more planets are not added yet.')}</div></div>`;
 }
+function gulikaCard(j){
+  const g=j.gulika;if(!g)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const ord=n=>kn?`${n}ನೇ`:`${n}${['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]}`;
+  const area=((j.life_areas||[])[g.house-1]||{}).area||'';
+  const wp=(g.with||[]).map(w=>`<div class="kv" style="display:block"><b>${w.planet}</b> ${L('ಗುಳಿಕನೊಂದಿಗೆ','with Gulika')}<div class="mute">⚑ ${w.care.join(' · ')}</div></div>`).join('');
+  return `<div class="card"><h2>${L('ಗುಳಿಕ (ಮಾಂದಿ)','Gulika (Mandi)')}</h2>
+  <div class="kv" style="display:block"><b>${L('ಗುಳಿಕ','Gulika')} · ${g.rasi} · ${ord(g.house)} ${L('ಭಾವ','house')}</b>${area?` <span class="mute">(${area})</span>`:''}
+  ${g.good.length?`<div>${g.good.join(' · ')}</div>`:''}${g.care.length?`<div class="mute">⚑ ${g.care.join(' · ')}</div>`:''}
+  ${g.strong_lord?`<div class="mute">${L('ಗುಳಿಕ ಇರುವ ರಾಶಿಯ ಅಧಿಪತಿ ಬಲಿಷ್ಠ ಸ್ಥಾನದಲ್ಲಿದ್ದಾನೆ; ಆದ್ದರಿಂದ ಫಲ ಸುಧಾರಿಸುತ್ತದೆ.','The lord of the sign holding Gulika is strong and well placed, which lifts the result.')}</div>`:''}</div>${wp}
+  ${g.alt_house?`<div class="note" style="margin-top:6px">${L(`ಗುಳಿಕ ಕಾಲದ ಆರಂಭದ ಲಗ್ನ ಪ್ರಕಾರ ಗಣಿಸಿದರೆ ಅದು ${ord(g.alt_house)} ಭಾವ ಆಗುತ್ತದೆ. ಇಲ್ಲಿ ಗುಳಿಕ ಕಾಲದ ಅಂತ್ಯದ ಲಗ್ನವನ್ನು ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ.`,`If your tradition takes the rising sign at the start of the Gulika period, it falls in the ${ord(g.alt_house)} house. This card takes the end of the period.`)}</div>`:''}
+  <div class="note" style="margin-top:6px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು ಮತ್ತು ಎಚ್ಚರದ ಕ್ಷೇತ್ರಗಳು, ನಿಶ್ಚಿತ ಫಲವಲ್ಲ.','These are tendencies and areas needing care, not fixed outcomes.')}</div></div>`;
+}
 function groupCard(j){
   const G=j.group_study||[];if(!G.length)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const ord=n=>kn?`${n}ನೇ`:`${n}${['th','st','nd','rd'][(n%100>10&&n%100<14)?0:Math.min(n%10,4)%4===n%10?n%10:0]||'th'}`;
@@ -1865,7 +1877,7 @@ function chartTabs(j){window.LA_J=j;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
   return `<div class="seg" id="ctabs"><button data-p="sum" class="on">${t('tSum')}</button><button data-p="info">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button><button data-p="gd">${t('tGd')}</button></div>
   <div class="cp" id="cp-sum">${guideHtml('c_sum')}${lifeOnePage(j)}</div>
-  <div class="cp" id="cp-info" hidden>${guideHtml('c_info')}${mineCard('c_info',j)}${(window.LA_J=j,lifeCard(j))}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${groupCard(j)}${remCard(j)}</div>
+  <div class="cp" id="cp-info" hidden>${guideHtml('c_info')}${mineCard('c_info',j)}${(window.LA_J=j,lifeCard(j))}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${groupCard(j)}${gulikaCard(j)}${remCard(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>${guideHtml('c_dasha')}
     <div id="dv-vim">${mineCard('c_dasha',j)}${reflectCard(j)}${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ':'See details'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden>${yoginiMine(j)}<div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
