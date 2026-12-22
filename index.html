@@ -924,20 +924,20 @@ async function shareDay(f){
     const kn=lang==='kn',ff=getComputedStyle(document.body).fontFamily||'sans-serif';
     try{await document.fonts.ready}catch(e){}
     const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a1608');g.addColorStop(1,'#5a2a10');x.fillStyle=g;x.fillRect(0,0,W,H);
-    x.strokeStyle='#e2c27a';x.lineWidth=6;x.strokeRect(36,36,W-72,H-72);
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#FBF8F3');g.addColorStop(1,'#F3EBDD');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle='#D97706';x.lineWidth=6;x.strokeRect(36,36,W-72,H-72);
     x.textAlign='center';let y=250;
-    const line=(txt,size,col,wt)=>{x.font=`${wt||500} ${size}px ${ff}`;x.fillStyle=col||'#fff3dc';
+    const line=(txt,size,col,wt)=>{x.font=`${wt||500} ${size}px ${ff}`;x.fillStyle=col||'#2B2118';
       let s=String(txt);while(x.measureText(s).width>W-160&&size>26){size-=2;x.font=`${wt||500} ${size}px ${ff}`}
       x.fillText(s,W/2,y);y+=size*1.55};
-    line(kn?'ಪಂಚಾಂಗ':'Panchang',48,'#e2c27a',700);y+=10;
-    line(f.date,64,'#fff3dc',700);line(f.vara,56,'#fff3dc',600);y+=24;
+    line(kn?'ಪಂಚಾಂಗ':'Panchang',48,'#B45309',700);y+=10;
+    line(f.date,64,'#2B2118',700);line(f.vara,56,'#2B2118',600);y+=24;
     line((kn?'ತಿಥಿ: ':'Tithi: ')+f.tithi,52);line((kn?'ನಕ್ಷತ್ರ: ':'Nakshatra: ')+f.nak,52);y+=24;
     if(f.tara||f.chandra){const p=[];if(f.tara)p.push((kn?'ತಾರಾಬಲ: ':'Tara: ')+f.tara.t);if(f.chandra)p.push((kn?'ಚಂದ್ರಬಲ: ':'Chandra: ')+f.chandra.t);
-      line(p.join('  ·  '),44,'#ffd98a',600);line(f.verdict,38,'#fff3dc',400);y+=24}
-    if(f.good)line((kn?'ಶುಭ ಸಮಯ: ':'Good time: ')+f.good,44,'#b6f0b0',600);
-    line((kn?'ರಾಹುಕಾಲ: ':'Rahu Kala: ')+f.rahu,44,'#ffb0a0',600);
-    x.font=`500 34px ${ff}`;x.fillStyle='#e2c27a99';x.fillText('Jyotishya · '+(f.city||''),W/2,H-90);
+      line(p.join('  ·  '),44,'#B45309',600);line(f.verdict,38,'#2B2118',400);y+=24}
+    if(f.good)line((kn?'ಶುಭ ಸಮಯ: ':'Good time: ')+f.good,44,'#0D9488',600);
+    line((kn?'ರಾಹುಕಾಲ: ':'Rahu Kala: ')+f.rahu,44,'#B91C1C',600);
+    x.font=`500 34px ${ff}`;x.fillStyle='#8A7A66';x.fillText('Jyotishya · '+(f.city||''),W/2,H-90);
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
     const file=new File([blob],'panchang.png',{type:'image/png'});
     const txt=`${f.date} ${f.vara}\n${f.tithi} · ${f.nak}\n${kn?'ರಾಹುಕಾಲ':'Rahu Kala'}: ${f.rahu}`;
@@ -1680,7 +1680,8 @@ function jaiCard(j){
   return `<div class="card"><h2>${L('ಜೈಮಿನಿ ಚರ ಕಾರಕರು','Jaimini karakas')}</h2>${rows}
   <div style="margin:10px 0"><b>${L('ಕಾರಕಾಂಶ','Karakamsa')}:</b> ${q.karakamsa} <span class="mute">(${L('ಆತ್ಮಕಾರಕ','Atmakaraka')} ${q.atma})</span></div>
   ${li(L('ಕಾರಕಾಂಶದ ಗ್ರಹಗಳು: ವೃತ್ತಿಯ ಒಲವು','Work leaning from planets with the Atmakaraka'),q.work)}${li(L('ಇಷ್ಟ ದೇವತೆ','Ishta devata (worship)'),q.deva)}${li(L('ಸ್ವಭಾವ','Nature'),q.notes)}
-  ${q.arudha?`<h3 style="margin:12px 0 4px;font-size:15px;color:var(--brand)">${L('ಅರೂಢ ಲಗ್ನ (ಪದ)','Arudha Lagna (Pada)')}: ${q.arudha.sign} · ${q.arudha.house}${L('ನೇ ಭಾವ',' house')}</h3>${q.arudha.image?`<div>${q.arudha.image}</div>`:''}<div class="mute" style="margin:6px 0">${L('ಉಪಪದ (ದಾಂಪತ್ಯ ಮತ್ತು ಕುಟುಂಬದ ಚಿತ್ರಣ)','Upapada (how marriage and household appear)')}: <b>${q.arudha.upapada}</b> · ${q.arudha.upapada_house}${L('ನೇ ಭಾವ',' house')}<br>${L('ದಾರಪದ (ಪಾಲುದಾರಿಕೆಗಳ ಚಿತ್ರಣ)','Darapada (how partnerships appear)')}: <b>${q.arudha.darapada}</b> · ${q.arudha.darapada_house}${L('ನೇ ಭಾವ',' house')}</div>${li(L('ಸಂಪತ್ತು','Wealth'),q.arudha.gain)}${li(L('ಖರ್ಚು ಮತ್ತು ಎಚ್ಚರಿಕೆ','Spending and care'),q.arudha.spend.concat(q.arudha.family,q.arudha.notes))}`:''}
+  ${q.yogas?`<div style="margin:8px 0"><b>${L('ಕಾರಕ ಯೋಗಗಳು','Karaka yogas')}</b>${q.yogas.rasi.length?`<div>${L('ಜಾತಕದಲ್ಲಿ','In the birth chart')}: ${q.yogas.rasi.join(' · ')}</div>`:`<div class="mute">${L('ಜಾತಕದಲ್ಲಿ ಯಾವುದೂ ಇಲ್ಲ','None in the birth chart')}</div>`}<div>${L('ನವಾಂಶದಲ್ಲಿ','In the navamsa')}: ${q.yogas.navamsa.length?q.yogas.navamsa.join(' · '):L('ಯಾವುದೂ ಇಲ್ಲ','none')}</div>${q.yogas.moon_venus?`<div>${L('ಚಂದ್ರ ಮತ್ತು ಶುಕ್ರ ಸಂಬಂಧ: ರಾಜಯೋಗ ಸೂಚನೆ','Moon and Venus linked: a Rajayoga sign')}</div>`:''}<div class="mute" style="font-size:12px">${L('ಹೆಚ್ಚು ಕೂಡಿಕೆಗಳು, ವಿಶೇಷವಾಗಿ ನವಾಂಶದಲ್ಲಿ, ಸ್ಥಾನ ಮತ್ತು ಯಶಸ್ಸಿಗೆ ಹೆಚ್ಚು ಬೆಂಬಲ; ಇದು ಪ್ರವೃತ್ತಿ ಮಾತ್ರ.','More links, especially in the navamsa, means more support for position and success; a tendency only.')}</div></div>`:''}
+${q.arudha?`<h3 style="margin:12px 0 4px;font-size:15px;color:var(--brand)">${L('ಅರೂಢ ಲಗ್ನ (ಪದ)','Arudha Lagna (Pada)')}: ${q.arudha.sign} · ${q.arudha.house}${L('ನೇ ಭಾವ',' house')}</h3>${q.arudha.image?`<div>${q.arudha.image}</div>`:''}<div class="mute" style="margin:6px 0">${L('ಉಪಪದ (ದಾಂಪತ್ಯ ಮತ್ತು ಕುಟುಂಬದ ಚಿತ್ರಣ)','Upapada (how marriage and household appear)')}: <b>${q.arudha.upapada}</b> · ${q.arudha.upapada_house}${L('ನೇ ಭಾವ',' house')}<br>${L('ದಾರಪದ (ಪಾಲುದಾರಿಕೆಗಳ ಚಿತ್ರಣ)','Darapada (how partnerships appear)')}: <b>${q.arudha.darapada}</b> · ${q.arudha.darapada_house}${L('ನೇ ಭಾವ',' house')}</div>${li(L('ಸಂಪತ್ತು','Wealth'),q.arudha.gain)}${li(L('ಖರ್ಚು ಮತ್ತು ಎಚ್ಚರಿಕೆ','Spending and care'),q.arudha.spend.concat(q.arudha.family,q.arudha.notes))}`:''}
   <div class="note" style="margin-top:8px">${L('ಅತಿ ಹೆಚ್ಚು ಅಂಶ ಇರುವ ಗ್ರಹ ಆತ್ಮಕಾರಕ; ಉಳಿದವು ಅವರೋಹಣ ಕ್ರಮದಲ್ಲಿ. ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಇಡೀ ಜಾತಕದೊಂದಿಗೆ ಓದಿ.','The planet with the most degrees in its sign is the Atmakaraka; the rest follow in descending order. These are tendencies; read with the whole chart.')}</div></div>`;
 }
 function conjCard(j){

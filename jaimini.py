@@ -74,3 +74,35 @@ def compute(lons, lagna, lang="en"):
         out["notes"].append(("ಸತ್ಯನಿಷ್ಠೆ ಮತ್ತು ಹಿರಿಯರ ಗೌರವವನ್ನು ಪ್ರಯತ್ನಪೂರ್ವಕ ಬೆಳೆಸಿಕೊಳ್ಳುವುದು ಒಳಿತು",
                              "Worth consciously nurturing honesty and respect for elders")[i])
     return out
+
+
+# Rao, ch. 8: ten links between the karakas and the 5th lord, "together or aspecting each other".
+PAIRS = [("AK", "AmK"), ("AK", "PK"), ("AK", "L5"), ("AK", "DK"), ("AmK", "PK"),
+         ("AmK", "L5"), ("AmK", "DK"), ("PK", "L5"), ("PK", "DK"), ("L5", "DK")]
+NAMES = {"AK": ("ಆತ್ಮಕಾರಕ", "Atmakaraka"), "AmK": ("ಅಮಾತ್ಯಕಾರಕ", "Amatyakaraka"), "PK": ("ಪುತ್ರಕಾರಕ", "Putrakaraka"),
+         "DK": ("ದಾರಕಾರಕ", "Darakaraka"), "L5": ("5ನೇ ಅಧಿಪತಿ", "5th lord")}
+
+
+def karaka_yogas(lons, lagna, lang="en"):
+    from jaipada import aspects
+    from dashaphala import LORD
+    i = 0 if lang == "kn" else 1
+    deg = {p: lons[p] % 30 for p in SEVEN}
+    order = sorted(SEVEN, key=lambda p: -deg[p])
+    who = {"AK": order[0], "AmK": order[1], "PK": order[4], "DK": order[6], "L5": LORD[(lagna + 4) % 12]}
+
+    def links(sign_of):
+        res = []
+        for a, b in PAIRS:
+            x, y = sign_of(who[a]), sign_of(who[b])
+            if who[a] != who[b] and (x == y or aspects(x, y)):
+                res.append((a, b))
+        return res
+    ras = links(lambda p: int(lons[p] // 30) % 12)
+    nav = links(lambda p: CH.navamsa_rasi(lons[p]))
+    lab = lambda pr: "%s + %s" % (NAMES[pr[0]][i], NAMES[pr[1]][i])
+    out = {"rasi": [lab(p) for p in ras], "navamsa": [lab(p) for p in nav]}
+    moon_venus = (int(lons["Moon"] // 30) % 12 == int(lons["Venus"] // 30) % 12
+                  or aspects(int(lons["Venus"] // 30) % 12, int(lons["Moon"] // 30) % 12))
+    out["moon_venus"] = moon_venus
+    return out
