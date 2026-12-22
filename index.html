@@ -260,8 +260,8 @@ details.dn.l0.now,details.md.now{background:#FEF3C7;border-color:#FDE68A}
 .bt small{display:block;font-size:12px;color:#5B6779;margin-bottom:2px}.bt b{font-family:var(--serif);font-size:21px;line-height:1.25;color:#1E293B;display:block;overflow-wrap:anywhere}.bt .sb{font-size:12.5px;color:#5B6779;margin-top:3px}
 .bt.th{grid-row:span 2;background:linear-gradient(135deg,#FFFBEB 0%,#FFFFFF 65%);color:#fff;box-shadow:0 10px 26px rgba(30,41,59,.08);display:flex;flex-direction:column}
 .bt.th small,.bt.th .sb{color:#475569}.bt.th b{color:#fff;font-size:26px}.bt.th .mn{margin-top:auto;padding-top:12px;align-self:flex-end}
-.bt.yk{background:#EFE9DF}.bt.nx{grid-column:span 2;background:#D97706;color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 24px rgba(217,119,6,.3)}
-.bt.nx small{color:#FEF3C7}.bt.nx b{color:#fff;font-size:20px}.bt.nx .tm2{font-size:28px;font-weight:700;white-space:nowrap;padding-left:10px}
+.bt.yk{background:#F3EFE6}.bt.nx{grid-column:span 2;background:#D97706;color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 24px rgba(217,119,6,.3)}
+.bt.nx small{color:#FDE68A}.bt.nx b{color:#fff;font-size:20px}.bt.nx .tm2{font-size:28px;font-weight:700;white-space:nowrap;padding-left:10px}
 .bt.sm{padding:14px 16px}.bt.sm b{font-size:17px;font-family:system-ui,sans-serif;font-weight:700}
 .dnav input{border-radius:14px}
 .guide.deep{background:transparent;padding:0;margin:8px 0 4px;border-top:1px solid #EAE2D6;border-radius:0}.guide{background:#EFE9DF;border-radius:20px;padding:4px 16px;margin:0 0 12px}.guide summary{display:flex;justify-content:flex-start;align-items:center;text-align:left;cursor:pointer;font-weight:700;color:#B45309;padding:9px 0;list-style:none}.guide summary::-webkit-details-marker{display:none}details.guide>summary::before,details.guide[open]>summary::before{content:"?";display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#0D9488;color:#fff;font-size:12px;margin-right:8px}.guide p{margin:0 0 9px;font-size:14px;line-height:1.5;color:#1E293B}.guide p b{color:#B45309}
@@ -1005,7 +1005,7 @@ async function rToday(keep){
       <div class="ms">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div></div>
     ${forYou}
     <div class="bento">
-      <div class="bt th"><small>${t('tithi')}</small><b>${d.tithi[0].name}</b><div class="sb">${t('upto')} ${d.tithi[0].end}</div><div class="mn">${moonSvg(d.tithi[0].number,40)}</div></div>
+      <div class="bt th"><small>${t('tithi')}</small><b>${d.tithi[0].name}</b><div class="sb">${t('upto')} ${d.tithi[0].end}</div><div class="mn">${moonSvg(d.tithi[0].number,32)}</div></div>
       <div class="bt"><small>${t('nak')}</small><b>${d.nakshatra[0].name}</b><div class="sb">${t('upto')} ${d.nakshatra[0].end}</div></div>
       <div class="bt yk"><small>${t('yoga')} · ${t('karana')}</small><b style="font-size:18px">${d.yoga[0].name}</b><div class="sb">${d.karana[0].name}</div></div>
       ${nxt?`<div class="bt nx"><div><small>${nxt[3]}</small><b>${nxt[0]}</b></div><div class="tm2">${nxt[4]?'→ '+nxt[1].split(' – ')[1]:nxt[1].split(' – ')[0]}</div></div>`:''}
@@ -1047,12 +1047,12 @@ async function rToday(keep){
 }
 
 function moonSvg(n,r){
-  const wax=n<=15,m=wax?n:n-15,k=n===30||n===15&&false?0:(wax?m/15:(15-m)/15);
-  const kk=n===15?1:(n===30?0:k),cx=r+2,cy=r+2,rx=r*Math.abs(2*kk-1);
+  // pearl moon (Warm Horizon): lit part pearl-white, unlit part soft slate, dotted ring
+  const wax=n<=15,m=wax?n:n-15,kk=n===30?0:(n===15?1:(wax?m/15:(15-m)/15)),R=26,rx=R*Math.abs(2*kk-1),sz=2*r+4;
   let lit='';
-  if(kk>=.99)lit=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FDE68A"/>`;
-  else if(kk>.01)lit=`<path d="M${cx} ${cy-r} A${r} ${r} 0 0 1 ${cx} ${cy+r} A${rx.toFixed(1)} ${r} 0 0 ${kk>.5?1:0} ${cx} ${cy-r}Z" fill="#FDE68A"${wax?'':` transform="translate(${2*cx} 0) scale(-1 1)"`}/>`;
-  return `<svg width="${2*r+4}" height="${2*r+4}" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#334155"/>${lit}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#D97706" stroke-width="1.5"/></svg>`;
+  if(kk>=.99)lit=`<circle cx="40" cy="40" r="${R}" fill="url(#pmL)"/>`;
+  else if(kk>.01)lit=`<path d="M40 ${40-R} A${R} ${R} 0 0 1 40 ${40+R} A${rx.toFixed(1)} ${R} 0 0 ${kk>.5?1:0} 40 ${40-R}Z" fill="url(#pmL)"${wax?'':' transform="translate(80 0) scale(-1 1)"'}/>`;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="pmL" cx="65%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#CBD5E1"/></radialGradient><radialGradient id="pmS" cx="25%" cy="50%" r="70%"><stop offset="0%" stop-color="#475569" stop-opacity=".72"/><stop offset="100%" stop-color="#64748B" stop-opacity=".38"/></radialGradient></defs><circle cx="40" cy="40" r="32" fill="none" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2.5 3.5" opacity=".65"/><circle cx="40" cy="40" r="${R}" fill="url(#pmS)"/>${lit}<circle cx="40" cy="40" r="${R}" fill="none" stroke="#94A3B8" stroke-opacity=".45" stroke-width="1"/></svg>`;
 }
 
 /* ---------------- Calendar ---------------- */
