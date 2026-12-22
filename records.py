@@ -126,7 +126,8 @@ def admin(c: str | None = Cookie(default=None, alias="adm")):
     s = store.stats()
     h = [PAGE, "<h2>Records</h2><div class=card>",
          f"<span class=n>{s['devices']}</span> devices · <span class=n>{s['profiles']}</span> birth details · <span class=n>{s['questions']}</span> questions "
-         f"(<b>{s['unanswered']}</b> unanswered) · <span class=n>{s['feedback']}</span> feedback · {s['events']} events",
+         f"(<b>{s['unanswered']}</b> unanswered) · <span class=n>{s['feedback']}</span> feedback · {s['events']} events"
+         + f"<br><small>Stored in: {s['storage']}" + ("" if s['storage'] == 'postgres' else " — temporary on the free plan; set DATABASE_URL to keep records") + "</small>",
          "<p>Download: " + " · ".join(f"<a href='/admin/export.csv?t={t}'>{t}.csv</a>" for t in ("profiles", "questions", "feedback", "events")) + "</p></div>"]
     h.append("<h2>Questions</h2>")
     for q in store.rows("questions", 100):
