@@ -1770,6 +1770,47 @@ function summaryPdf(j){
 const GFMT=d=>{const [y,m]=d.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString(lang==='kn'?'kn-IN':'en-IN',{month:'long',year:'numeric'})};
 const GRATE=(r)=>r==='great'||r==='good'?'good':r==='hard'?'hard':'mixed';
 function stScore(j,h){const a=(j.life_areas||[])[h-1];return a?({strong:2,mixed:1,weak:0}[a.status]):1}
+function avReadCard(j){
+  try{
+  const A=j.ashtakavarga;if(!A||!j.lagna||!j.life_areas)return '';
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,lg=j.lagna.rasi_no;
+  const PN=kn?{Sun:'ಸೂರ್ಯ',Moon:'ಚಂದ್ರ',Mars:'ಕುಜ',Mercury:'ಬುಧ',Jupiter:'ಗುರು',Venus:'ಶುಕ್ರ',Saturn:'ಶನಿ'}:{Sun:'Sun',Moon:'Moon',Mars:'Mars',Mercury:'Mercury',Jupiter:'Jupiter',Venus:'Venus',Saturn:'Saturn'};
+  const ar=h=>(j.life_areas[h-1]||{}).area||'';
+  const idx=h=>(lg-1+h-1)%12,sc=h=>A.sav[idx(h)];
+  const ord=n=>kn?`${n}ನೇ`:`${n}${['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]}`;
+  const hs=[...Array(12)].map((_,i)=>i+1);
+  const chip=h=>`<b>${ord(h)}</b> ${L('ಭಾವ','house')} (${ar(h)}) ${sc(h)}`;
+  const strong=hs.filter(h=>h!==8&&h!==12&&sc(h)>=30).sort((a,b)=>sc(b)-sc(a));
+  const low=hs.filter(h=>h!==8&&h!==12&&sc(h)<=25).sort((a,b)=>sc(a)-sc(b));
+  const mid=hs.filter(h=>![8,12].includes(h)&&!strong.includes(h)&&!low.includes(h));
+  const s8=sc(8),s12=sc(12),s11=sc(11),s2=sc(2),s10=sc(10);
+  const row=(t,b)=>b?`<div style="margin:8px 0"><b>${t}</b><div>${b}</div></div>`:'';
+  const li=a=>a.length?'<ul style="margin:4px 0 0 18px;padding:0">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>':'';
+  const lines=[];
+  if(s11>=s12+3)lines.push(L(`ಲಾಭ ಭಾವ (${s11}) ವೆಚ್ಚ ಭಾವಕ್ಕಿಂತ (${s12}) ಮುಂದಿದೆ: ಆದಾಯ ಖರ್ಚಿಗಿಂತ ಮುಂದೆ ಇರುವ ಪ್ರವೃತ್ತಿ. ನಿಯಮಿತ ಉಳಿತಾಯ ಇಟ್ಟರೆ ಲಾಭ ಉಳಿಯುತ್ತದೆ.`,`Gains (${s11}) run ahead of expenses (${s12}): income tends to stay ahead of spending. A regular saving habit keeps it that way.`));
+  else if(s12>=s11)lines.push(L(`ವೆಚ್ಚ ಭಾವ (${s12}) ಲಾಭ ಭಾವಕ್ಕಿಂತ (${s11}) ಮುಂದಿದೆ: ಖರ್ಚು ಬೇಗ ಬೆಳೆಯುವ ಪ್ರವೃತ್ತಿ. ಮಾಸಿಕ ಖರ್ಚಿನ ಮಿತಿ ಇರಿಸಿ.`,`Expenses (${s12}) run ahead of gains (${s11}): spending tends to grow quickly. Set a monthly spending cap.`));
+  else lines.push(L(`ಲಾಭ (${s11}) ಮತ್ತು ವೆಚ್ಚ (${s12}) ಹತ್ತಿರದಲ್ಲಿವೆ: ಉಳಿತಾಯಕ್ಕೆ ಗಮನ ಬೇಕು.`,`Gains (${s11}) and expenses (${s12}) are close: saving needs attention.`));
+  if(s2>=30)lines.push(L(`ಧನ ಭಾವ (${s2}) ಬಲಿಷ್ಠ: ಕುಟುಂಬ ಮತ್ತು ಸಂಪತ್ತಿಗೆ ಸಹಜ ಬೆಂಬಲ.`,`The wealth house (${s2}) is strong: natural support for family and wealth.`));
+  else if(s2<=25)lines.push(L(`ಧನ ಭಾವ (${s2}) ಕಡಿಮೆ: ಸಂಪತ್ತಿಗೆ ನಿಯಮಿತ ಯೋಜನೆ ಬೇಕು.`,`The wealth house (${s2}) is low: wealth needs regular planning.`));
+  if(s10>=30)lines.push(L(`ವೃತ್ತಿ ಭಾವ (${s10}) ಬಲಿಷ್ಠ: ವೃತ್ತಿ ಮತ್ತು ಸ್ಥಾನಕ್ಕೆ ಬೆಂಬಲ.`,`The career house (${s10}) is strong: support for career and standing.`));
+  else if(s10<=25)lines.push(L(`ವೃತ್ತಿ ಭಾವ (${s10}) ಕಡಿಮೆ: ಸ್ಥಿರ ಪ್ರಯತ್ನದಿಂದ ಬೆಳೆಸಿ.`,`The career house (${s10}) is low: build it through steady effort.`));
+  const pk=[];
+  Object.keys(A.bav).forEach(p=>{hs.filter(h=>![6,8,12].includes(h)).forEach(h=>{const v=A.bav[p][idx(h)];if(v>=6)pk.push({p,h,v,t:1});if(v<=1)pk.push({p,h,v,t:0})})});
+  const hi=pk.filter(x=>x.t).sort((a,b)=>b.v-a.v).slice(0,5).map(x=>L(`${PN[x.p]} ${ord(x.h)} ಭಾವದ ರಾಶಿಯಲ್ಲಿ ${x.v}: ${ar(x.h)} ವಿಷಯದಲ್ಲಿ ಈ ಗ್ರಹ ಚೆನ್ನಾಗಿ ಫಲ ನೀಡುತ್ತದೆ.`,`${PN[x.p]} scores ${x.v} in the ${ord(x.h)} house sign: it delivers well for ${ar(x.h)}.`));
+  const lo=pk.filter(x=>!x.t).slice(0,4).map(x=>L(`${PN[x.p]} ${ord(x.h)} ಭಾವದ ರಾಶಿಯಲ್ಲಿ ${x.v}: ${ar(x.h)} ವಿಷಯದಲ್ಲಿ ಈ ಗ್ರಹದ ಬೆಂಬಲ ಕಡಿಮೆ; ಹೆಚ್ಚು ಪ್ರಯತ್ನ ಬೇಕು.`,`${PN[x.p]} scores only ${x.v} in the ${ord(x.h)} house sign: less support from it for ${ar(x.h)}, so it needs more effort.`));
+  const e8=s8<=25?L(`8ನೇ ಭಾವ (${s8}) ಕಡಿಮೆ: ಈ ಭಾವಕ್ಕೆ ಕಡಿಮೆ ಅಂಕ ಒಳ್ಳೆಯದು, ಹಠಾತ್ ಬದಲಾವಣೆ ಕಡಿಮೆ. ತುರ್ತು ನಿಧಿ ಇನ್ನೂ ಸೂಕ್ತ.`,`The 8th house (${s8}) is low, which is the better side for this house: fewer sudden shocks. An emergency fund is still wise.`):s8>=30?L(`8ನೇ ಭಾವ (${s8}) ಹೆಚ್ಚು: ಹಠಾತ್ ಬದಲಾವಣೆ ಮತ್ತು ಅನಿರೀಕ್ಷಿತ ಖರ್ಚಿಗೆ ಸಿದ್ಧರಾಗಿರಿ; ವಿಮೆ ಮತ್ತು ತುರ್ತು ನಿಧಿ ಇರಿಸಿ.`,`The 8th house (${s8}) is high: be ready for sudden changes and unexpected costs; keep insurance and an emergency fund.`):L(`8ನೇ ಭಾವ (${s8}) ಸಾಮಾನ್ಯ.`,`The 8th house (${s8}) is ordinary.`);
+  return `<div class="card" id="avr"><h2>${L('ನಿಮ್ಮ ಅಷ್ಟಕವರ್ಗ: ಸರಳ ಓದು','Your Ashtakavarga in plain words')}</h2>
+   <div class="mute" style="font-size:13px">${L('ಪ್ರತಿ ಭಾವದ ಒಟ್ಟು ಅಂಕ; ಸರಾಸರಿ ಸುಮಾರು 28. 30ಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಲಿಷ್ಠ, 25ಕ್ಕಿಂತ ಕಡಿಮೆ ಪ್ರಯತ್ನ ಬೇಕು.','Each house\'s total; the average is about 28. Above 30 is strong, below 25 needs more effort.')}</div>
+   ${row(L('ಬಲಿಷ್ಠ ಭಾವಗಳು','Strong houses'),li(strong.map(chip)))}
+   ${row(L('ಸಾಮಾನ್ಯ','Ordinary'),mid.map(chip).join(' · '))}
+   ${row(L('ಹೆಚ್ಚು ಪ್ರಯತ್ನ ಬೇಕಾದ ಭಾವಗಳು','Houses needing more effort'),li(low.map(chip)))}
+   ${row(L('8ನೇ ಭಾವ','8th house'),e8)}
+   ${row(L('ಹಣ ಮತ್ತು ವೃತ್ತಿ','Money and career'),li(lines))}
+   ${hi.length?row(L('ಗ್ರಹವಾರು ಬಲ (6 ಅಥವಾ ಹೆಚ್ಚು)','Planet strengths (6 or more)'),li(hi)):''}
+   ${lo.length?row(L('ಗ್ರಹವಾರು ಕಡಿಮೆ ಬೆಂಬಲ (1 ಅಥವಾ ಕಡಿಮೆ)','Planet gaps (1 or less)'),li(lo)):''}
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ನಿಶ್ಚಿತ ಫಲವಲ್ಲ.','These are tendencies, not fixed outcomes.')}</div></div>`;
+  }catch(e){console.error('avr',e);return ''}
+}
 function savAt(j,h){const A=j.ashtakavarga;return A&&j.lagna?A.sav[(j.lagna.rasi_no-1+h-1)%12]:null}
 function periodList(j){ // flat list of antardashas with English planet keys
   const SQ=['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'],out=[];
@@ -1929,7 +1970,7 @@ function chartTabs(j){window.LA_J=j;
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>${guideHtml('c_dasha')}
     <div id="dv-vim">${mineCard('c_dasha',j)}${reflectCard(j)}${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ':'See details'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
     <div id="dv-yog" hidden>${yoginiMine(j)}<div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
-  <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${mineCard('c_av',j)}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
+  <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${mineCard('c_av',j)}${avReadCard(j)}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
   <div class="cp" id="cp-bala" hidden>${guideHtml('c_bala')}${mineCard('c_bala',j)}${balaView(j.shadbala)}</div>
   <div class="cp" id="cp-goch" hidden>${guideHtml('c_goch')}${mineCard('c_goch',j)}${phasesCard(j)}${gochView(j.gochara)}</div>
   <div class="cp" id="cp-gd" hidden>${guideTab(j)}</div>`;
