@@ -634,6 +634,21 @@ function jrInner(){
 }
 
 /* ---------------- Life areas (12 houses in plain words + one habit each) ---------------- */
+function laOcc(j,hh){
+  try{
+  const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const occ=(j.grahabhava||[]).filter(b=>b.house===hh);
+  const g=j.gulika&&j.gulika.house===hh?j.gulika:null;
+  const gs=(j.group_study||[]).filter(s=>s.house===hh);
+  if(!occ.length&&!g&&!gs.length)return `<div class="mute" style="margin-top:8px">${L('ಈ ಭಾವದಲ್ಲಿ ಯಾವುದೇ ಗ್ರಹ ಇಲ್ಲ; ಫಲ ಭಾವಾಧಿಪತಿಯ ಸ್ಥಾನದಿಂದ ಬರುತ್ತದೆ.','No planet sits here; the result comes from where the house lord stands.')}</div>`;
+  const row=(n,gd,cr)=>`<div style="margin-top:6px"><b>${n}</b>${gd.length?`<div><span class="pill f">＋</span> ${gd.join(' · ')}</div>`:''}${cr.length?`<div class="mute">⚑ ${cr.join(' · ')}</div>`:''}</div>`;
+  let o=occ.map(b=>row(b.planet,b.good||[],b.care||[])).join('');
+  if(g)o+=row(L('ಗುಳಿಕ','Gulika'),g.good||[],g.care||[]);
+  const pl=occ.map(b=>b.planet);
+  if(pl.length>1)o+=`<div class="mute" style="margin-top:6px">${L('ಈ ಭಾವದಲ್ಲಿ ಒಟ್ಟಿಗೆ','Together in this house')}: ${pl.join(' + ')}. ${L('ಒಟ್ಟಿಗೆ ಇರುವ ಗ್ರಹಗಳ ಸಂಯೋಜನೆಯ ಫಲ "ಗ್ರಹ ಸಂಯೋಗ" ಮತ್ತು "ಮೂರು ಅಥವಾ ಹೆಚ್ಚು ಗ್ರಹ" ಕಾರ್ಡ್‌ಗಳಲ್ಲಿದೆ.','The result of this combination is in the conjunction and group cards.')}</div>`;
+  return `<div style="margin-top:8px"><b>${L('ಈ ಭಾವದಲ್ಲಿರುವ ಗ್ರಹಗಳು','Planets in this house')}</b>${o}</div>`;
+  }catch(e){console.error('laOcc',e);return ''}
+}
 function lifeCard(j){
   const A=j.life_areas;if(!A||!A.length)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const ST={strong:[L('ಬಲಿಷ್ಠ','Strong'),'good'],mixed:[L('ಮಿಶ್ರ','Mixed'),'mixed'],weak:[L('ಪ್ರಯತ್ನ ಬೇಕು','Needs effort'),'hard']};
@@ -643,6 +658,7 @@ function lifeCard(j){
   const rows=A.map(x=>`<details class="dn l1 la"><summary><span>${x.house}. ${x.area} <span class="dchip ${ST[x.status][1]}">${ST[x.status][0]}</span></span></summary>
     <div style="padding:2px 10px 12px"><div>${x.line}</div>${x.link?`<div class="mute" style="margin-top:4px">${x.link}</div>`:''}
     ${x.good.length?`<div style="margin-top:6px"><span class="pill f">＋</span> ${x.good.join(' · ')}</div>`:''}${(x.note||[]).length?`<div class="mute" style="margin-top:4px">${x.note.join(' · ')}</div>`:''}${x.care.length?`<div style="margin-top:4px"><span class="pill e">－</span> ${x.care.join(' · ')}</div>`:''}
+    ${laOcc(j,x.house)}
     <div class="rz" style="margin-top:8px"><b>${L('ಚಿಕ್ಕ ಅಭ್ಯಾಸ','A small habit')}:</b> ${x.habit}</div>
     <button type="button" class="jlink" data-la="${x.house}">${L('ಇದನ್ನು ಈ ತಿಂಗಳ ಅಭ್ಯಾಸವಾಗಿಸಿ','Use as this month\'s practice')}</button></div></details>`).join('');
   return `<div class="card" id="la"><h2>${L('ಜೀವನದ 12 ಕ್ಷೇತ್ರಗಳು','Your 12 life areas')}</h2>
