@@ -83,6 +83,31 @@ def sankranti_info(day: date, lat, lon, tz_name, system: str = "ontikoppal"):
     return r2, A.from_jd(hi, tz), hi > ss
 
 
+def punya_note(ri, when, late, day, kn):
+    """Sankranti punya kala from Muhurta Chintamani (Sankranti prakarana v.4-7): 16 ghatis (6 h 24 min) on each side of the entry;
+    a night entry before midnight is observed in the afternoon of that day, after midnight in the forenoon of the next day;
+    Makara after sunset is observed only on the next day, Karka before sunrise only on the previous day (the day it falls in)."""
+    d16 = timedelta(hours=6, minutes=24)
+    a, b = (when - d16), (when + d16)
+    fm = lambda x: x.strftime("%H:%M") + ("" if x.date() == when.date() else (" (" + x.strftime("%d %b") + ")"))
+    after_midnight = when.date() > day
+    nxt = (day + timedelta(days=1)).strftime("%d %b")
+    if not late:
+        return (f"ಪುಣ್ಯಕಾಲ: ಸಂಕ್ರಮಣದ ಮೊದಲು ಮತ್ತು ನಂತರ ತಲಾ 16 ಘಟಿಕೆ ({fm(a)} ರಿಂದ {fm(b)}); ಹಗಲಿನ ಭಾಗದಲ್ಲಿ ಸ್ನಾನ ದಾನ." if kn
+                else f"Punya kala: 16 ghatis before and after the entry ({fm(a)} to {fm(b)}); do snana and dana in the daytime part.")
+    if ri == 9:        # Makara after sunset
+        return (f"ಸಂಕ್ರಮಣ ಸೂರ್ಯಾಸ್ತದ ನಂತರ: ಮಕರ ಸಂಕ್ರಮಣದಲ್ಲಿ ಸ್ನಾನ ದಾನ ಮರುದಿನ ({nxt}) ಮಾತ್ರ." if kn
+                else f"Entry after sunset: for Makara, snana and dana are done on the next day ({nxt}) only.")
+    if after_midnight and ri == 3:   # Karka after midnight
+        return ("ಕರ್ಕ ಸಂಕ್ರಮಣ ಮಧ್ಯರಾತ್ರಿಯ ನಂತರ ಸೂರ್ಯೋದಯದ ಮೊದಲು: ಪುಣ್ಯಕಾಲ ಹಿಂದಿನ ದಿನ ಮಾತ್ರ (ಮರುದಿನ ಇಲ್ಲ)." if kn
+                else "Karka entry after midnight and before sunrise: punya kala belongs to this day only, not the next.")
+    if after_midnight:
+        return (f"ಸಂಕ್ರಮಣ ಮಧ್ಯರಾತ್ರಿಯ ನಂತರ: ಮರುದಿನ ({nxt}) ಪೂರ್ವಾಹ್ನ ಅಂದರೆ ಹಗಲಿನ ಮೊದಲ ಅರ್ಧದಲ್ಲಿ ಸ್ನಾನ ದಾನ." if kn
+                else f"Entry after midnight: snana and dana in the first half of the day ({nxt}), before noon.")
+    return ("ಸಂಕ್ರಮಣ ಮಧ್ಯರಾತ್ರಿಯ ಮೊದಲು: ಅದೇ ದಿನದ ಹಗಲಿನ ಎರಡನೇ ಅರ್ಧದಲ್ಲಿ (ಮಧ್ಯಾಹ್ನದ ನಂತರ) ಸ್ನಾನ ದಾನ." if kn
+            else "Entry before midnight: snana and dana in the second half of this day (after noon).")
+
+
 def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
     d = _day(day, lat, lon, tz_name, system)
     t = d["tithi"][0]
@@ -131,8 +156,7 @@ def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
                  else (f"{nm} ಸಂಕ್ರಮಣ" if kn else f"{nm} Sankramana"))
         tags.append({"type": "sankranti", "name": label, "time": when.strftime("%H:%M"),
                      "after_sunset": late,
-                     "note": ("Sankramana after sunset: punya kala is usually observed next day."
-                              if late and not kn else None)})
+                     "note": punya_note(ri, when, late, day, kn)})
     if kn:
         d = P.compute(day, lat, lon, tz_name, "kn", system=system)
         t, nak = d["tithi"][0], d["nakshatra"][0]
