@@ -1584,6 +1584,7 @@ function gulikaCard(j){
   <div class="kv" style="display:block"><b>${L('ಗುಳಿಕ','Gulika')} · ${g.rasi} · ${ord(g.house)} ${L('ಭಾವ','house')}</b>${area?` <span class="mute">(${area})</span>`:''}
   ${g.good.length?`<div>${g.good.join(' · ')}</div>`:''}${g.care.length?`<div class="mute">⚑ ${g.care.join(' · ')}</div>`:''}
   ${g.strong_lord?`<div class="mute">${L('ಗುಳಿಕ ಇರುವ ರಾಶಿಯ ಅಧಿಪತಿ ಬಲಿಷ್ಠ ಸ್ಥಾನದಲ್ಲಿದ್ದಾನೆ; ಆದ್ದರಿಂದ ಫಲ ಸುಧಾರಿಸುತ್ತದೆ.','The lord of the sign holding Gulika is strong and well placed, which lifts the result.')}</div>`:''}</div>${wp}
+  ${(g.safe||[]).length?`<h3 style="margin:12px 0 4px;font-size:15px;color:var(--brand)">${L('ರಕ್ಷಣೆಗೆ ಏನು ಮಾಡಬಹುದು','How to safeguard')}</h3><ul style="margin:4px 0 0 18px;padding:0">${g.safe.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
   ${g.alt_house?`<div class="note" style="margin-top:6px">${L(`ಗುಳಿಕ ಕಾಲದ ಆರಂಭದ ಲಗ್ನ ಪ್ರಕಾರ ಗಣಿಸಿದರೆ ಅದು ${ord(g.alt_house)} ಭಾವ ಆಗುತ್ತದೆ. ಇಲ್ಲಿ ಗುಳಿಕ ಕಾಲದ ಅಂತ್ಯದ ಲಗ್ನವನ್ನು ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ.`,`If your tradition takes the rising sign at the start of the Gulika period, it falls in the ${ord(g.alt_house)} house. This card takes the end of the period.`)}</div>`:''}
   <div class="note" style="margin-top:6px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು ಮತ್ತು ಎಚ್ಚರದ ಕ್ಷೇತ್ರಗಳು, ನಿಶ್ಚಿತ ಫಲವಲ್ಲ.','These are tendencies and areas needing care, not fixed outcomes.')}</div></div>`;
 }
@@ -1818,6 +1819,37 @@ function compassCard(j){
    <div class="mute" style="font-size:12px;margin-top:10px">${L('ಇವು ಅಭ್ಯಾಸ ಸೂಚನೆಗಳು ಮತ್ತು ಪ್ರವೃತ್ತಿಗಳು; ಹೂಡಿಕೆ ಅಥವಾ ಹಣಕಾಸಿನ ಸಲಹೆಯಲ್ಲ.','These are habit suggestions and tendencies; not investment or financial advice.')}</div></div>`;
   }catch(e){console.error('compass',e);return ''}
 }
+function protectCard(j){
+  try{
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,nm=((j.dasha_phala||{}).names)||{};
+  const ul=a=>'<ul style="margin:4px 0 0 18px;padding:0">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  const sec=(t,b)=>b?`<h3 style="margin:14px 0 6px;font-size:15px;color:var(--brand)">${t}</h3>${b}`:'';
+  const money=[L('ಗ್ಯಾರಂಟಿ ಸಹಿ ಮತ್ತು ಸಾಲ ಕೊಡುವುದು: ಬರವಣಿಗೆ ಮತ್ತು ಸಲಹೆ ಇಲ್ಲದೆ ಬೇಡ.','Guarantees and lending: not without writing and advice.'),
+    L('ಆದಾಯ ಬಂದ ತಕ್ಷಣ ಒಂದು ಭಾಗ ಉಳಿತಾಯಕ್ಕೆ; ಆರು ತಿಂಗಳ ಖರ್ಚಿನಷ್ಟು ತುರ್ತು ನಿಧಿ.','Save a share as soon as income arrives, and build an emergency fund of about six months of expenses.'),
+    L('ಆರೋಗ್ಯ ಮತ್ತು ಜೀವ ವಿಮೆ ಸಮಯಕ್ಕೆ ನವೀಕರಿಸಿ; ನಾಮಿನಿ ವಿವರ ಪರಿಶೀಲಿಸಿ.','Renew health and life insurance on time, and check nominee details.'),
+    L('"ಖಚಿತ ಲಾಭ" ಅಥವಾ ತುರ್ತು ಒತ್ತಡದ ಆಫರ್‌ಗಳನ್ನು ಒಂದು ವಾರ ಮುಂದೂಡಿ.','Put off any "sure profit" or urgent-pressure offer for a week.')];
+  const pl=periodList(j),t0=iso(new Date()),ci=pl.findIndex(x=>x.start<=t0&&t0<x.end),per=[];
+  [0,1,2].forEach(k=>{const p=pl[ci+k];if(ci<0||!p)return;const mk=pairMarks(j,p.md,p.ad)||{};const lab=[L('ಈಗ','Now'),L('ಮುಂದೆ','Next'),L('ನಂತರ','After')][k];
+    if(mk.money==='bad')per.push(`<b>${lab}</b> (${nm[p.md]} – ${nm[p.ad]}, ${GFMT(p.start)} – ${GFMT(p.end)}): ${L('ಹಣಕಾಸಿನ ಎಚ್ಚರ — ದೊಡ್ಡ ಹೂಡಿಕೆ, ಸಾಲ ಮತ್ತು ಜಾಮೀನು ತಪ್ಪಿಸಿ.','money needs care — avoid big investments, loans and guarantees.')}`);
+    if(mk.career==='bad')per.push(`<b>${lab}</b> (${nm[p.md]} – ${nm[p.ad]}): ${L('ಉದ್ಯೋಗದಲ್ಲಿ ಎಚ್ಚರ — ಲಿಖಿತ ದಾಖಲೆ ಇರಿಸಿ, ಅವಸರದ ಬದಲಾವಣೆ ಬೇಡ.','work needs care — keep written records and avoid hasty changes.')}`);});
+  const s11=savAt(j,11),s12=savAt(j,12);
+  if(s11!=null&&s12!=null&&s12>s11)money.push(L('ಖರ್ಚು ಲಾಭಕ್ಕಿಂತ ಮುಂದೆ ಹೋಗುವ ಪ್ರವೃತ್ತಿ: ಮಾಸಿಕ ಖರ್ಚಿನ ಮಿತಿ ಇರಿಸಿ.','Spending tends to run ahead of gains: set a monthly spending cap.'));
+  const safety=[L('ವಿದ್ಯುತ್ ವೈರಿಂಗ್, ಗ್ಯಾಸ್ ಮತ್ತು ಅಗ್ನಿ ಸುರಕ್ಷತೆ ವರ್ಷಕ್ಕೊಮ್ಮೆ ಪರಿಶೀಲಿಸಿ.','Check wiring, gas and fire safety once a year.'),
+    L('ವಾಹನ: ಹೆಲ್ಮೆಟ್/ಸೀಟ್ ಬೆಲ್ಟ್, ವಿಮೆ ಮತ್ತು ಸರ್ವಿಸ್; ಆಯಾಸ ಅಥವಾ ಮದ್ಯದ ನಂತರ ಚಲಾಯಿಸಬೇಡಿ.','Vehicles: helmet or seat belt, insurance and servicing; never drive tired or after drinking.'),
+    L('ಆಹಾರ ಮತ್ತು ನೀರಿನ ಶುಚಿತ್ವ; ವರ್ಷಕ್ಕೊಮ್ಮೆ ಸಾಮಾನ್ಯ ಆರೋಗ್ಯ ತಪಾಸಣೆ.','Food and water hygiene, and a general health check-up every year.'),
+    L('ಪ್ರಯಾಣದ ಮುನ್ನ ಮನೆಯವರಿಗೆ ವಿವರ ತಿಳಿಸಿ; ಕತ್ತಲಲ್ಲಿ ಒಂಟಿ ದೂರ ಪ್ರಯಾಣ ತಪ್ಪಿಸಿ.','Share travel plans with family and avoid long solo journeys in the dark.')];
+  const sat=((j.phases||{}).saturn)||{},kt=(sat.timeline||[]).filter(x=>!x.past).slice(0,3).map(x=>`<b>${x.title}</b> · ${x.start} – ${x.end}${x.now?` <span class="pill e">${L('ಈಗ','now')}</span>`:''}`);
+  const g=j.gulika,own=g&&(g.safe||[]).length?ul(g.safe):'';
+  return `<div class="card" id="prot"><h2>${L('ನಿಮ್ಮ ಹಣ ಮತ್ತು ಸುರಕ್ಷತೆಯ ರಕ್ಷಣೆ','Protect your money and safety')}</h2>
+   <div class="mute" style="font-size:13px">${L('ಎಚ್ಚರದ ಕ್ಷೇತ್ರಗಳನ್ನು ಮೊದಲೇ ತಿಳಿದು ಸಿದ್ಧರಾಗಲು ಈ ಪಟ್ಟಿ.','Know the areas needing care ahead of time, and prepare for them.')}</div>
+   ${sec(L('ಹಣ','Money'),ul(money))}
+   ${per.length?sec(L('ಈ ಅವಧಿಗಳಲ್ಲಿ ವಿಶೇಷ ಎಚ್ಚರ','Extra care in these periods'),ul(per)):''}
+   ${sec(L('ಪ್ರಾಣ ಮತ್ತು ಆರೋಗ್ಯ ಸುರಕ್ಷತೆ','Life and health safety'),ul(safety))}
+   ${kt.length?sec(L('ಶನಿಯ ಕಠಿಣ ಹಂತಗಳು','Saturn\'s testing stretches'),ul(kt)):''}
+   ${own?sec(L('ನಿಮ್ಮ ಗುಳಿಕ ಸ್ಥಾನದಿಂದ','From your Gulika position'),own):''}
+   <div class="mute" style="font-size:12px;margin-top:10px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು ಮತ್ತು ಮುನ್ನೆಚ್ಚರಿಕೆಗಳು; ನಿಶ್ಚಿತ ಘಟನೆಗಳಲ್ಲ. ಹೂಡಿಕೆ ಅಥವಾ ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ.','These are tendencies and precautions, not fixed events. Not investment or medical advice.')}</div></div>`;
+  }catch(e){console.error('protect',e);return ''}
+}
 function parentCard(j){
   try{
   const kn=lang==='kn',L=(a,b)=>kn?a:b,fst=a=>String(a).split(/ ಮತ್ತು |, | and /)[0],A=(j.life_areas||[])[4];
@@ -1855,7 +1887,7 @@ document.addEventListener('click',async e=>{
   out.innerHTML=`<div class="loading">${t('loading')}</div>`;
   try{const jc=await post('/api/chart',{date:p.date,time:p.time,...p.place,lang,system:sysm});out.innerHTML=childGuideHtml(p,jc)}catch(x){out.innerHTML=err(x)}
 });
-function guideTab(j){return guideHtml('c_gd')+yearCard(j)+compassCard(j)+parentCard(j)}
+function guideTab(j){return guideHtml('c_gd')+yearCard(j)+compassCard(j)+protectCard(j)+parentCard(j)}
 
 
 /* ---------------- Life report PDF (Summary + phases + year + compass) ---------------- */
