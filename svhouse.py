@@ -4,7 +4,7 @@ aspects, and strength.  Rules that need a divisional chart (Navamsha, Shashti am
 and so are the lines on blindness, early loss of brothers or children, adultery and the like.  Every result is a tendency;
 care points carry a safeguard."""
 import yogas as Y
-from dashaphala import KN as PKN, LORD, EXALT
+from dashaphala import KN as PKN, LORD, EXALT, FRIEND, DEBIL
 
 SRC = ("ಸರ್ವಾರ್ಥ ಚಿಂತಾಮಣಿ", "Sarvartha Chintamani")
 SEVEN = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
@@ -73,4 +73,75 @@ def compute(lons, lagna, shad_rows, lang="en"):
     if hs(lord(1)) == 5 and strong(l5) and strong("Jupiter"):
         add("raja", "svh5a", 5, "ಲಗ್ನಾಧಿಪತಿ ೫ನೇ ಭಾವದಲ್ಲಿ, ೫ನೇ ಅಧಿಪತಿ ಮತ್ತು ಗುರು ಬಲಿಷ್ಠ: ಮಕ್ಕಳ ವಿಷಯದಲ್ಲಿ ಶುಭ ಪ್ರವೃತ್ತಿ",
             "The Lagna lord in the 5th with a strong 5th lord and Jupiter: a favourable tendency in matters of children")
+    out += _raja(ch, sg, ratio, kn, pn)
+    return out
+
+
+def _raja(ch, sg, ratio, kn, pn):
+    out = []
+    own = lambda p: LORD[sg[p]] == p
+    ex = lambda p: EXALT.get(p) == sg[p]
+    strong = lambda p: ratio.get(p, 0) >= 1
+
+    def add(kind, key, tkn, ten, xkn, xen):
+        out.append({"kind": kind, "key": key, "title": tkn if kn else ten, "text": xkn if kn else xen,
+                    "source": SRC[0 if kn else 1]})
+    exalted = [p for p in SEVEN if ex(p)]
+    if len(exalted) >= 5:
+        add("raja", "svr1", "ಉಚ್ಚ ಗ್ರಹಗಳ ಯೋಗ", "Many exalted planets",
+            f"ಐದು ಅಥವಾ ಹೆಚ್ಚು ಗ್ರಹಗಳು ಉಚ್ಚ ರಾಶಿಯಲ್ಲಿ ({', '.join(pn(p) for p in exalted)}): ಅಸಾಧಾರಣ ಸ್ಥಾನಮಾನ ಮತ್ತು ಅಧಿಕಾರದ ಪ್ರವೃತ್ತಿ",
+            f"Five or more planets in their exaltation signs ({', '.join(exalted)}): a tendency to unusual standing and authority")
+    if all(own(p) for p in SEVEN):
+        add("raja", "svr3", "ಎಲ್ಲ ಗ್ರಹ ಸ್ವರಾಶಿ", "All planets in own signs",
+            "ಎಲ್ಲ ಗ್ರಹಗಳು ಸ್ವರಾಶಿಯಲ್ಲಿ: ಅರಸನಿಗೆ ಸಮಾನ ಸ್ಥಾನದ ಪ್ರವೃತ್ತಿ", "All planets in their own signs: a tendency to a standing close to a ruler's")
+    fr = []
+    for p in exalted:
+        f = [q for q in SEVEN if q != p and q in FRIEND[p][0] and (sg[q] == sg[p] or ch.aspects_house(q, ch.house[p]))]
+        if f:
+            fr.append((p, f[0]))
+    if fr:
+        add("raja", "svr5", "ಉಚ್ಚ ಗ್ರಹಕ್ಕೆ ಮಿತ್ರ ಸಂಬಂಧ", "An exalted planet with a friend",
+            "; ".join(f"{pn(p)} ಉಚ್ಚ, ಮಿತ್ರ {pn(q)} ಸಂಬಂಧ" for p, q in fr) + ": ಧನ ಮತ್ತು ಸ್ನೇಹಿತರ ಸಹಕಾರದಿಂದ ಯಶಸ್ಸಿನ ಪ್ರವೃತ್ತಿ",
+            "; ".join(f"{p} exalted with its friend {q}" for p, q in fr) + ": success through wealth and the cooperation of friends")
+    if ch.house["Moon"] == 1 and ch.house["Jupiter"] == 4 and ch.house["Venus"] == 10 and (ex("Saturn") or own("Saturn")):
+        add("raja", "svr9", "ಚಂದ್ರ-ಗುರು-ಶುಕ್ರ ಯೋಗ", "Moon, Jupiter and Venus in angles",
+            "ಚಂದ್ರ ಲಗ್ನದಲ್ಲಿ, ಗುರು ೪ರಲ್ಲಿ, ಶುಕ್ರ ೧೦ರಲ್ಲಿ, ಶನಿ ಉಚ್ಚ ಅಥವಾ ಸ್ವರಾಶಿಯಲ್ಲಿ: ಉನ್ನತ ಸ್ಥಾನದ ಯೋಗ",
+            "Moon in the Lagna, Jupiter in the 4th, Venus in the 10th and Saturn exalted or in own sign: a yoga of high standing")
+    ben = [p for p in BEN]
+    if all(ch.house[p] in KT for p in ben) and all(ch.house[p] in (3, 6, 11) for p in MAL) and strong(ch.lord(1)):
+        add("raja", "svr11", "ಶುಭ ಕೇಂದ್ರ, ಪಾಪ ೩-೬-೧೧", "Benefics in angles, malefics in 3, 6, 11",
+            "ಶುಭಗ್ರಹರು ಕೇಂದ್ರ-ತ್ರಿಕೋಣದಲ್ಲಿ, ಪಾಪಗ್ರಹರು ೩, ೬, ೧೧ರಲ್ಲಿ, ಲಗ್ನಾಧಿಪತಿ ಬಲಿಷ್ಠ: ಉತ್ತಮ ಸ್ಥಾನಮಾನದ ಯೋಗ",
+            "Benefics in angles or trines, malefics in the 3rd, 6th and 11th and a strong Lagna lord: a yoga of good standing")
+    if ch.with_or_aspected("Jupiter", "Mercury"):
+        add("raja", "svr12", "ಗುರು-ಬುಧ ಸಂಬಂಧ", "Jupiter joined or aspected by Mercury",
+            "ಗುರುವಿಗೆ ಬುಧನ ಯೋಗ ಅಥವಾ ದೃಷ್ಟಿ: ಅಧಿಕಾರದಲ್ಲಿರುವವರೂ ಮಾತಿಗೆ ಮನ್ನಣೆ ಕೊಡುವ ಪ್ರವೃತ್ತಿ",
+            "Jupiter joined or aspected by Mercury: even those in authority tend to give weight to one's word")
+    if ch.house["Saturn"] in KT and (ex("Saturn") or own("Saturn")) and ch.aspects_house(ch.lord(10), ch.house["Saturn"]) and ch.lord(10) != "Saturn":
+        add("raja", "svr20", "ಬಲಿಷ್ಠ ಶನಿ, ೧೦ನೇ ಅಧಿಪತಿ ದೃಷ್ಟಿ", "Strong Saturn aspected by the 10th lord",
+            "ಶನಿ ಕೇಂದ್ರ-ತ್ರಿಕೋಣದಲ್ಲಿ ಉಚ್ಚ ಅಥವಾ ಸ್ವರಾಶಿಯಲ್ಲಿ, ೧೦ನೇ ಅಧಿಪತಿಯ ದೃಷ್ಟಿ: ಸರ್ಕಾರ ಮತ್ತು ಅಧಿಕಾರಿಗಳ ಅನುಕೂಲ",
+            "Saturn exalted or in own sign in an angle or trine, aspected by the 10th lord: favour from government and authorities")
+    m = ch.house["Moon"]
+    if m in (4, 5, 7, 9, 10) and ch.aspects_house("Jupiter", m) and ch.aspects_house("Venus", m) and strong("Moon"):
+        add("raja", "svr14", "ಬಲಿಷ್ಠ ಚಂದ್ರ, ಗುರು-ಶುಕ್ರ ದೃಷ್ಟಿ", "Strong Moon aspected by Jupiter and Venus",
+            "ಚಂದ್ರ ಕೇಂದ್ರ ಅಥವಾ ತ್ರಿಕೋಣದಲ್ಲಿ ಬಲಿಷ್ಠ, ಗುರು ಮತ್ತು ಶುಕ್ರನ ದೃಷ್ಟಿ: ಉನ್ನತ ಸ್ಥಾನ ಮತ್ತು ಸುಖದ ಯೋಗ",
+            "A strong Moon in an angle or trine aspected by Jupiter and Venus: a yoga of standing and comfort")
+    if ch.house["Moon"] == ch.house["Jupiter"] and ch.house["Moon"] in (1, 5) and ch.lagna in (1, 4, 7, 10) and own(ch.lord(1)):
+        add("raja", "svr26", "ಚಂದ್ರ-ಗುರು ಯೋಗ", "Moon with Jupiter in the 1st or 5th",
+            "ಚಂದ್ರ ಮತ್ತು ಗುರು ಲಗ್ನ ಅಥವಾ ೫ನೇ ಭಾವದಲ್ಲಿ, ಸ್ಥಿರ ಲಗ್ನ, ಲಗ್ನಾಧಿಪತಿ ಸ್ವರಾಶಿಯಲ್ಲಿ: ಉನ್ನತ ಸ್ಥಾನದ ಯೋಗ",
+            "Moon with Jupiter in the 1st or 5th, a fixed Lagna and the Lagna lord in its own sign: a yoga of high standing")
+    # care
+    j = sg["Jupiter"]
+    node = [n for n in ("Rahu", "Ketu") if sg[n] == j]
+    if node and any(sg[m] == j or ch.aspects_house(m, ch.house["Jupiter"]) for m in ("Sun", "Mars", "Saturn")):
+        add("care", "svc1", "ಗುರು ಜೊತೆ ರಾಹು/ಕೇತು, ಪಾಪ ಪ್ರಭಾವ", "Jupiter with a node under malefic influence",
+            "ಗುರುವಿಗೆ ರಾಹು ಅಥವಾ ಕೇತು ಯೋಗ ಮತ್ತು ಪಾಪಗ್ರಹ ದೃಷ್ಟಿ: ವಿವೇಕ ಮತ್ತು ನೀತಿಯ ತೀರ್ಮಾನಗಳು ಗೊಂದಲಕ್ಕೆ ಒಳಗಾಗಬಹುದು. ಎಚ್ಚರ: ಸಹವಾಸ ಮತ್ತು ಅಡ್ಡದಾರಿಯ ಲಾಭ ತಪ್ಪಿಸಿ, ದೊಡ್ಡ ನಿರ್ಧಾರಕ್ಕೆ ಹಿರಿಯರ ಸಲಹೆ ಪಡೆಯಿರಿ.",
+            "Jupiter joined by Rahu or Ketu and aspected by a malefic: judgement on right and wrong may get clouded. Care: choose company carefully, avoid shortcuts for gain and take elders' advice on big decisions.")
+    if sg["Venus"] == DEBIL["Venus"]:
+        add("care", "svc2", "ನೀಚ ಶುಕ್ರ", "Venus in its debilitation sign",
+            "ಶುಕ್ರ ನೀಚ ರಾಶಿಯಲ್ಲಿ: ಇತರ ಶುಭ ಯೋಗಗಳ ಫಲ ಮಂದವಾಗಬಹುದು. ಎಚ್ಚರ: ಭೋಗ ಸಾಮಗ್ರಿ ಮತ್ತು ಸಂಬಂಧಗಳಲ್ಲಿ ಮಿತಿ ಇರಲಿ.",
+            "Venus in its debilitation sign: the fruit of other good yogas may come slower. Care: keep a limit on luxuries and on relationship entanglements.")
+    if ch.house[ch.lord(1)] == 12 and any(p in MAL for p in ch.occ(10)) and ch.sign["Mars"] == sg["Moon"]:
+        add("care", "svc4", "೧೨ರಲ್ಲಿ ಲಗ್ನಾಧಿಪತಿ, ೧೦ರಲ್ಲಿ ಪಾಪಗ್ರಹ", "Lagna lord in the 12th, malefic in the 10th",
+            "ಲಗ್ನಾಧಿಪತಿ ೧೨ರಲ್ಲಿ, ೧೦ರಲ್ಲಿ ಪಾಪಗ್ರಹ ಮತ್ತು ಕುಜ-ಚಂದ್ರ ಯೋಗ: ಅನ್ಯಾಯದ ದೂಷಣೆ ಮತ್ತು ಮನೆಯಿಂದ ದೂರ ಇರುವ ಸಂದರ್ಭ. ಎಚ್ಚರ: ಕೆಲಸದ ದಾಖಲೆ ಮತ್ತು ಸಂವಹನ ಲಿಖಿತವಾಗಿರಲಿ.",
+            "The Lagna lord in the 12th, a malefic in the 10th and Mars with the Moon: a chance of undeserved blame and of time away from home. Care: keep work records and communication in writing.")
     return out
