@@ -424,14 +424,20 @@ const $=s=>document.querySelector(s);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const q=o=>Object.entries(o).filter(([,v])=>v!==undefined&&v!=='').map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
 async function get(path,params){
+  if(/muhurta|sankalpa|shraddha|calendar/.test(path))rec('event',{kind:'use',name:path.replace('/api/','')+(params&&params.event?':'+params.event:'')});
   const key='c:'+path+q(params);
   try{const r=await fetch(API+path+'?'+q(params));if(!r.ok)throw new Error((await r.json()).detail||r.status);const j=await r.json();try{localStorage.setItem(key,JSON.stringify(j))}catch(e){};return j}
   catch(e){const c=localStorage.getItem(key);if(c)return JSON.parse(c);throw e}
 }
 async function post(path,body){
+  if(path==='/api/match')rec('event',{kind:'use',name:'match'});
   const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json(); if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail)); return j;
 }
+const DEVID=(()=>{let d=null;try{d=localStorage.getItem('jdev');if(!d){d=((crypto.randomUUID&&crypto.randomUUID())||(String(Math.random()).slice(2)+Date.now())).replace(/-/g,'');localStorage.setItem('jdev',d)}}catch(e){d='nodevice'+String(Math.random()).slice(2,12)}return d})();
+const consentOn=()=>{try{return localStorage.getItem('consent')==='yes'}catch(e){return false}};
+function recSend(kind,body){try{fetch(API+'/api/rec/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:DEVID,...body}),keepalive:true}).catch(()=>{})}catch(e){}}
+function rec(kind,body){if(consentOn())recSend(kind,body)}
 const err=e=>`<div class="err">${t('err')}<br><small>${e.message||e}</small></div>`;
 const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
 
@@ -858,7 +864,7 @@ document.addEventListener('click',e=>{
   if(a==='ics'){const c=log.find(x=>x.m===ym);if(c)jrIcs(c);return}
   jrSave(log);document.getElementById('jr').innerHTML=jrInner();
 });
-function show(k){tab=k;document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));buildNav();render()}
+function show(k){tab=k;rec('event',{kind:'tab',name:k});document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));buildNav();render()}
 function render(){({today:rToday,cal:rCal,match:rMatch,chart:rChart,muhurta:rMuhurta,info:rInfo})[tab]()}
 
 /* ---------------- Today ---------------- */
@@ -2059,11 +2065,22 @@ function foldCards(root){
     items.slice(0,3).forEach(k=>k.addEventListener('click',()=>{k.classList.toggle('src')}));
   });
 }
+function fbarHtml(id){const L=(a,b)=>lang==='kn'?a:b;
+  return `<div class="card fbar" data-c="${id}"><div class="mute">${L('ಈ ವಿಭಾಗ ನಿಮಗೆ ಸರಿಯಾಗಿ ಅನಿಸಿತೇ?','Did this section feel right for you?')}</div>
+   <div class="seg sm"><button type="button" data-v="yes">${L('ಹೌದು','Yes')}</button><button type="button" data-v="part">${L('ಭಾಗಶಃ','Partly')}</button><button type="button" data-v="no">${L('ಇಲ್ಲ','No')}</button></div>
+   <div class="fbn" hidden><input type="text" maxlength="300" placeholder="${L('ಯಾವುದು ಸರಿ ಅಥವಾ ತಪ್ಪು? (ಐಚ್ಛಿಕ)','What was right or wrong? (optional)')}"><button class="btn" type="button">${L('ಕಳುಹಿಸಿ','Send')}</button></div>
+   <div class="fbt mute" hidden>${L('ಧನ್ಯವಾದ.','Thank you.')}</div></div>`}
+function wireFbars(root){
+  root.querySelectorAll('.cp').forEach(cp=>{if(!cp.querySelector('.fbar'))cp.insertAdjacentHTML('beforeend',fbarHtml(cp.id.replace('cp-','')))});
+  root.addEventListener('click',e=>{const bar=e.target.closest('.fbar');if(!bar)return;const v=e.target.closest('.seg button');
+    if(v){bar.dataset.v=v.dataset.v;bar.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===v));bar.querySelector('.fbn').hidden=false;recSend('feedback',{card:'chart:'+bar.dataset.c,verdict:v.dataset.v,note:''});return}
+    if(e.target.closest('.fbn .btn')){const n=bar.querySelector('.fbn input').value.trim();if(n)recSend('feedback',{card:'chart:'+bar.dataset.c,verdict:bar.dataset.v||'part',note:n});bar.querySelector('.fbn').hidden=true;bar.querySelector('.fbt').hidden=false}});
+}
 function wireChartTabs(root){
-  foldCards(root);
+  foldCards(root);wireFbars(root);
   root.querySelector('#ctabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     root.querySelectorAll('#ctabs button').forEach(x=>x.classList.toggle('on',x===b));
-    root.querySelectorAll('.cp').forEach(x=>x.hidden=x.id!=='cp-'+b.dataset.p)};
+    rec('event',{kind:'chart',name:b.dataset.p});root.querySelectorAll('.cp').forEach(x=>x.hidden=x.id!=='cp-'+b.dataset.p)};
   root.querySelector('#dtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     root.querySelectorAll('#dtabs button').forEach(x=>x.classList.toggle('on',x===b));
     root.querySelector('#dv-vim').hidden=b.dataset.d!=='vim';root.querySelector('#dv-yog').hidden=b.dataset.d!=='yog'};
@@ -2109,9 +2126,9 @@ async function rInfo(){
   el.innerHTML=`<div class="loading">${t('loading')}</div>`;
   try{INFO=await get('/api/info',{lang})}catch(e){el.innerHTML=err(e);return}
   const works=INFO.works;
-  el.innerHTML=`<div class="seg" id="itabs"><button data-p="muh" class="on">${t('infoMuh')}</button><button data-p="goch">${t('infoGoch')}</button><button data-p="rasi">${t('infoRasi')}</button><button data-p="vakra">${t('infoVakra')}</button><button data-p="vastu">${t('infoVastu')}</button><button data-p="learn">${t('infoLearn')}</button><button data-p="about">${t('infoAbout')}</button></div>
+  el.innerHTML=`<div class="seg" id="itabs"><button data-p="muh" class="on">${t('infoMuh')}</button><button data-p="goch">${t('infoGoch')}</button><button data-p="rasi">${t('infoRasi')}</button><button data-p="vakra">${t('infoVakra')}</button><button data-p="vastu">${t('infoVastu')}</button><button data-p="learn">${t('infoLearn')}</button><button data-p="about">${t('infoAbout')}</button><button data-p="ask">${lang==='kn'?'ಪ್ರಶ್ನೆ ಕೇಳಿ':'Ask'}</button></div>
    <div id="ip-muh"><div class="card"><label>${t('workT')}</label><select id="iw">${works.map(w=>`<option value="${w.key}">${w.name}</option>`).join('')}</select></div><div id="iwres"></div></div>
-   <div id="ip-goch" hidden></div><div id="ip-rasi" hidden></div><div id="ip-vakra" hidden></div><div id="ip-vastu" hidden></div><div id="ip-learn" hidden></div><div id="ip-about" hidden></div><div class="note">${t('infoSrc')}</div>`;
+   <div id="ip-goch" hidden></div><div id="ip-rasi" hidden></div><div id="ip-vakra" hidden></div><div id="ip-vastu" hidden></div><div id="ip-learn" hidden></div><div id="ip-about" hidden></div><div id="ip-ask" hidden></div><div class="note">${t('infoSrc')}</div>`;
   const showW=()=>{const w=works.find(x=>x.key===$('#iw').value);
     const nm=(a,m)=>`<b>${t('bestN')}:</b> ${a.join(', ')||'–'}${m&&m.length?`<br><b>${t('medN')}:</b> ${m.join(', ')}`:''}`;
     $('#iwres').innerHTML=`<div class="card"><h2>${w.name}</h2>
@@ -2132,7 +2149,8 @@ async function rInfo(){
   wireLearn();
   $('#itabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     document.querySelectorAll('#itabs button').forEach(x=>x.classList.toggle('on',x===b));
-    ['muh','goch','rasi','vakra','vastu','learn','about'].forEach(k=>$('#ip-'+k).hidden=b.dataset.p!==k)};
+    rec('event',{kind:'info',name:b.dataset.p});if(b.dataset.p==='ask')askRender($('#ip-ask'));
+    ['muh','goch','rasi','vakra','vastu','learn','about','ask'].forEach(k=>$('#ip-'+k).hidden=b.dataset.p!==k)};
 }
 /* ---------------- Learn mode, About and accuracy, Backup ---------------- */
 const GLOS=[
@@ -2199,6 +2217,38 @@ function learnHtml(){
   return `<div class="card"><h2>${L('7 ದಿನಗಳ ಕಲಿಕೆ','7-day course')}</h2><div class="mute">${L('ದಿನಕ್ಕೆ ಐದು ನಿಮಿಷ: ಈ ಆ್ಯಪ್‌ನ ಜಾತಕವನ್ನು ನೀವೇ ಓದಲು ಕಲಿಯಿರಿ.','Five minutes a day to learn to read your own chart in this app.')} ${done.length}/7 ${L('ಮುಗಿದಿದೆ','done')}.</div>${course}</div>
    <div class="card"><h2>${L('ಪದಕೋಶ','Glossary')}</h2><input id="gsq" type="search" placeholder="${L('ಪದ ಹುಡುಕಿ','Search a term')}">${g}</div>`;
 }
+function askRender(el){
+  const L=(a,b)=>lang==='kn'?a:b,last=window.FAM_LAST;
+  const cats=[['marriage','ವಿವಾಹ','Marriage'],['job','ಉದ್ಯೋಗ','Work and career'],['money','ಹಣಕಾಸು','Money'],['children','ಮಕ್ಕಳು','Children'],['property','ಆಸ್ತಿ-ಮನೆ','Property and home'],['education','ವಿದ್ಯೆ','Education'],['health','ಆರೋಗ್ಯ','Health'],['other','ಇತರೆ','Other']];
+  el.innerHTML=`<div class="card"><h2>${L('ಜ್ಯೋತಿಷಿಯನ್ನು ಕೇಳಿ','Ask the astrologer')}</h2>
+   <label>${L('ವಿಭಾಗ','Topic')}</label><select id="aqc">${cats.map(c=>`<option value="${c[0]}">${L(c[1],c[2])}</option>`).join('')}</select>
+   <label style="margin-top:8px">${L('ನಿಮ್ಮ ಪ್ರಶ್ನೆ','Your question')}</label><textarea id="aqt" maxlength="800" rows="4" style="width:100%" placeholder="${L('ಉದಾ: ಉದ್ಯೋಗ ಬದಲಾವಣೆಗೆ ಯಾವ ಸಮಯ ಅನುಕೂಲ?','e.g. Which period suits a change of work?')}"></textarea>
+   ${last?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="aqa" checked> ${L('ನನ್ನ ಜನ್ಮ ವಿವರ ಸೇರಿಸಿ',"Attach my birth details")} (${last.date} ${last.time})</label>`:`<div class="mute" style="margin-top:8px">${L('ಜಾತಕ ವಿಭಾಗದಲ್ಲಿ ಒಮ್ಮೆ ಜಾತಕ ನೋಡಿದರೆ, ಜನ್ಮ ವಿವರವನ್ನು ಪ್ರಶ್ನೆಯ ಜೊತೆ ಸೇರಿಸಬಹುದು.','View a chart once in the Chart tab to attach your birth details to a question.')}</div>`}
+   <label style="margin-top:8px">${L('ಸಂಪರ್ಕ (ಐಚ್ಛಿಕ)','Contact (optional)')}</label><input type="text" id="aqm" maxlength="60" placeholder="${L('ಫೋನ್ ಅಥವಾ ಇಮೇಲ್','Phone or email')}">
+   <button class="btn" id="aqs" type="button" style="margin-top:10px">${L('ಕಳುಹಿಸಿ','Send')}</button><div id="aqr" class="mute" style="margin-top:6px"></div>
+   <div class="note">${L('ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಮತ್ತು ಆರಿಸಿದ ವಿವರಗಳು ನಮ್ಮ ಖಾಸಗಿ ಸರ್ವರ್‌ನಲ್ಲಿ ಉಳಿದು ಜ್ಯೋತಿಷಿ ಓದುತ್ತಾರೆ. ಉತ್ತರ ಬಂದರೆ ಕೆಳಗೆ ಕಾಣುತ್ತದೆ. ಆರೋಗ್ಯ ವಿಷಯಗಳಿಗೆ ವೈದ್ಯರನ್ನು ಕಾಣಿ.','Your question and the details you choose are kept on our private server and read by the astrologer. A reply, if any, shows below. For health matters, please see a doctor.')} <a href="${API}/privacy" target="_blank" rel="noopener">${L('ಗೌಪ್ಯತೆ','Privacy')}</a></div></div>
+   <div class="card"><h2>${L('ನನ್ನ ಪ್ರಶ್ನೆಗಳು','My questions')}</h2><div id="aql" class="mute">${t('loading')}</div></div>`;
+  const list=async()=>{const box=el.querySelector('#aql');try{const r=await fetch(API+'/api/rec/replies?device='+DEVID);const j=await r.json();
+    box.innerHTML=j.items.length?j.items.map(q=>`<div class="kv" style="display:block"><b style="display:block;font-weight:600">${(q.text||'').replace(/</g,'&lt;')}</b>${q.reply?`<div style="margin-top:4px"><span class="pill f">${L('ಉತ್ತರ','Reply')}</span> ${q.reply.replace(/</g,'&lt;')}</div>`:`<div class="mute">${L('ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ','Waiting for a reply')}</div>`}</div>`).join(''):L('ಇನ್ನೂ ಪ್ರಶ್ನೆ ಕೇಳಿಲ್ಲ.','No questions yet.')}catch(e){box.textContent=L('ಈಗ ತೋರಿಸಲಾಗುತ್ತಿಲ್ಲ.','Could not load right now.')}};
+  list();
+  el.querySelector('#aqs').onclick=async()=>{const txt=el.querySelector('#aqt').value.trim(),out=el.querySelector('#aqr');
+    if(txt.length<5){out.textContent=L('ದಯವಿಟ್ಟು ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ.','Please write your question.');return}
+    const att=last&&el.querySelector('#aqa')&&el.querySelector('#aqa').checked;
+    try{const r=await fetch(API+'/api/rec/question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:DEVID,category:el.querySelector('#aqc').value,text:txt,contact:el.querySelector('#aqm').value.trim(),
+      date:att?last.date:'',time:att?last.time:'',place:att?(last.place.place||last.place.city||''):'',lang})});
+      if(!r.ok)throw new Error();el.querySelector('#aqt').value='';out.textContent=L('ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದ.','Sent. Thank you.');list()}
+    catch(e){out.textContent=L('ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ; ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.','Could not send; please try again shortly.')}};
+}
+function askConsent(){
+  let c=null;try{c=localStorage.getItem('consent')}catch(e){}
+  if(c)return;const L=(a,b)=>lang==='kn'?a:b,d=document.createElement('div');d.id='consent';
+  d.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:20;background:#fffaf0;color:#2a2018;border:1px solid #e2c27a;border-radius:14px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px';
+  d.innerHTML=`<div>${L('ಆ್ಯಪ್ ಸುಧಾರಿಸಲು ಮತ್ತು ನಿಮಗೆ ಉತ್ತರಿಸಲು, ನೀವು ಬಳಸುವ ಜನ್ಮ ವಿವರ ಮತ್ತು ಯಾವ ಭಾಗ ಬಳಸುತ್ತೀರಿ ಎಂಬುದನ್ನು ನಮ್ಮ ಖಾಸಗಿ ಸರ್ವರ್‌ನಲ್ಲಿ ಉಳಿಸಲೇ? ಮಾರುವುದಿಲ್ಲ, ಬೇರೆಯವರಿಗೆ ತೋರಿಸುವುದಿಲ್ಲ. ಇದನ್ನು ಮಾಹಿತಿ, ಬಗ್ಗೆ ವಿಭಾಗದಲ್ಲಿ ಬದಲಿಸಬಹುದು.','To improve the app and answer you, may we keep the birth details you use and which parts you open on our private server? They are not sold or shown to anyone else. You can change this in Info, About.')} <a href="${API}/privacy" target="_blank" rel="noopener">${L('ಗೌಪ್ಯತೆ','Privacy')}</a></div>
+   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="cOk" type="button" style="flex:1">${L('ಒಪ್ಪುತ್ತೇನೆ','Allow')}</button><button class="btn" id="cNo" type="button" style="flex:1;background:#eee;color:#2a2018">${L('ಬೇಡ','No thanks')}</button></div>`;
+  document.body.appendChild(d);
+  const set=v=>{try{localStorage.setItem('consent',v)}catch(e){}d.remove();if(v==='yes')rec('event',{kind:'tab',name:tab})};
+  d.querySelector('#cOk').onclick=()=>set('yes');d.querySelector('#cNo').onclick=()=>set('no');
+}
 function aboutHtml(){
   const L=(a,b)=>lang==='kn'?a:b,sec=(h,b)=>`<h3 style="margin:14px 0 6px;font-size:15px;color:var(--brand)">${h}</h3>${b}`,ul=a=>'<ul style="margin:4px 0 0 18px;padding:0">'+a.map(x=>`<li style="margin:3px 0">${x}</li>`).join('')+'</ul>';
   return `<div class="card"><h2>${L('ಈ ಆ್ಯಪ್ ಬಗ್ಗೆ ಮತ್ತು ನಿಖರತೆ','About this app and its accuracy')}</h2>
@@ -2206,7 +2256,9 @@ function aboutHtml(){
    ${sec(L('ಫಲ ಹೇಗೆ ಬರುತ್ತದೆ','How the readings are made'),`<div>${L('ಶಾಸ್ತ್ರೀಯ ಗ್ರಂಥಗಳ ನಿಯಮಗಳನ್ನು ನಿಮ್ಮ ಜಾತಕಕ್ಕೆ ಅನ್ವಯಿಸಿ ಸರಳ ಮಾತಿನಲ್ಲಿ ಹೇಳಲಾಗುತ್ತದೆ. ಅಲ್ಲಿ ಯಾವುದೇ ವ್ಯಕ್ತಿಯ ಊಹೆ ಇಲ್ಲ; ಒಂದೇ ಜಾತಕಕ್ಕೆ ಯಾವಾಗಲೂ ಒಂದೇ ಫಲ ಬರುತ್ತದೆ.','Rules from the classical texts are applied to your chart and put in plain words. No one\'s guesswork is involved; the same chart always gives the same reading.')}</div>`)}
    ${sec(L('ಈ ಆ್ಯಪ್ ಮಾಡುವುದಿಲ್ಲ','What this app does not do'),ul([L('ಘಟನೆಗಳ ದಿನಾಂಕ, ಮದುವೆ ಅಥವಾ ಕೆಲಸದ ಸಮಯದ ಭವಿಷ್ಯ ಹೇಳುವುದಿಲ್ಲ. ಇಂಥ ನಿಯಮಗಳನ್ನು ನಿಜ ಜೀವನದ ಘಟನೆಗಳ ಮೇಲೆ ಪರೀಕ್ಷಿಸಿದಾಗ ಅವು ಆಕಸ್ಮಿಕಕ್ಕಿಂತ ಉತ್ತಮವಾಗಿರಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅವನ್ನು ಸೇರಿಸಿಲ್ಲ.','It does not predict dates of events, marriage or job changes. When such rules were tested against real life events they did no better than chance, so they are left out.'),L('ಆರೋಗ್ಯ, ಆಯುಸ್ಸು ಅಥವಾ ಸಾವಿನ ಬಗ್ಗೆ ಭವಿಷ್ಯ ಹೇಳುವುದಿಲ್ಲ.','It does not predict health, lifespan or death.'),L('ಜಾಹೀರಾತು, ಹಣ ಪಾವತಿಸಿದ ಸಲಹೆ ಅಥವಾ ರತ್ನ ಮಾರಾಟ ಇಲ್ಲ.','There are no ads, paid consultations or gemstone sales.')]))}
    ${sec(L('ಇದನ್ನು ಹೇಗೆ ಬಳಸಿ','How best to use it'),`<div>${L('ಜ್ಯೋತಿಷ್ಯಕ್ಕೆ ಘಟನೆಗಳನ್ನು ಊಹಿಸುವ ವೈಜ್ಞಾನಿಕ ಸಾಬೀತು ಇಲ್ಲ. ಇಲ್ಲಿನ ಫಲಗಳನ್ನು ಸ್ವ-ಚಿಂತನೆ ಮತ್ತು ಅಭ್ಯಾಸಗಳಿಗೆ ಆಧಾರವಾಗಿ ಬಳಸಿ; ದೊಡ್ಡ ನಿರ್ಧಾರಗಳನ್ನು ನಿಮ್ಮ ವಿವೇಚನೆ ಮತ್ತು ಹಿರಿಯರ ಸಲಹೆಯಿಂದ ತೆಗೆದುಕೊಳ್ಳಿ.','There is no scientific proof that astrology predicts events. Use these readings as a basis for reflection and habits, and make big decisions with your own judgement and the advice of elders.')}</div>`)}
-   ${sec(L('ಗೌಪ್ಯತೆ','Privacy'),`<div>${L('ಉಳಿಸಿದ ಕುಟುಂಬ ವಿವರ, ಮಾಸಿಕ ಅಭ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ. ಜಾತಕ ಲೆಕ್ಕಕ್ಕಾಗಿ ಜನ್ಮ ವಿವರ ಸರ್ವರ್‌ಗೆ ಹೋಗುತ್ತದೆ, ಆದರೆ ಆ್ಯಪ್ ಅದನ್ನು ಉಳಿಸುವುದಿಲ್ಲ.','Saved family details, monthly practice and settings stay on this phone. Birth details go to the server only to calculate the chart, and the app does not keep them.')}</div>`)}</div>
+   ${sec(L('ಗೌಪ್ಯತೆ','Privacy'),`<div>${L('ಉಳಿಸಿದ ಕುಟುಂಬ ವಿವರ, ಮಾಸಿಕ ಅಭ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಇರುತ್ತವೆ. ನೀವು ಒಪ್ಪಿದರೆ ಮಾತ್ರ, ಜಾತಕಕ್ಕೆ ನೀವು ಬಳಸುವ ಜನ್ಮ ವಿವರ ಮತ್ತು ಆ್ಯಪ್‌ನ ಯಾವ ಭಾಗ ಬಳಸುತ್ತೀರಿ ಎಂಬುದು ನಮ್ಮ ಖಾಸಗಿ ಸರ್ವರ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ; ಬೇರೆಯವರಿಗೆ ತೋರಿಸುವುದಿಲ್ಲ, ಮಾರುವುದಿಲ್ಲ.','Saved family details, monthly practice and settings stay on this phone. Only if you agree, the birth details you use for a chart and which parts of the app you use are kept on our private server; they are not shown to anyone else or sold.')}</div>
+     <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="consentBox" ${consentOn()?'checked':''}> ${L('ದಾಖಲೆ ಉಳಿಸಲು ಒಪ್ಪುತ್ತೇನೆ','I agree to these records being kept')}</label>
+     <div class="mute" style="margin-top:6px"><a href="${API}/privacy" target="_blank" rel="noopener">${L('ಪೂರ್ಣ ಗೌಪ್ಯತಾ ನೀತಿ','Full privacy policy')}</a></div>`)}</div>
    <div class="card"><h2>${L('ಬ್ಯಾಕಪ್ ಮತ್ತು ಮರುಸ್ಥಾಪನೆ','Backup and restore')}</h2><div class="mute">${L('ನಿಮ್ಮ ಕುಟುಂಬ ವಿವರ ಮತ್ತು ಮಾಸಿಕ ಅಭ್ಯಾಸ ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುವುದರಿಂದ, ಫೋನ್ ಬದಲಿಸುವ ಮೊದಲು ಬ್ಯಾಕಪ್ ತೆಗೆದಿಡಿ.','Your family details and monthly practice live only on this phone, so keep a backup before changing phones.')}</div>
     <button class="btn" id="bkx" type="button">${L('ಬ್ಯಾಕಪ್ ಫೈಲ್ ಉಳಿಸಿ','Save a backup file')}</button>
     <label style="margin-top:10px">${L('ಬ್ಯಾಕಪ್ ಫೈಲ್‌ನಿಂದ ಮರುಸ್ಥಾಪಿಸಿ','Restore from a backup file')}</label><input type="file" id="bki" accept="application/json,.json"><div id="bkm" class="note"></div></div>`;
@@ -2230,7 +2282,7 @@ function wireLearn(){
     lr.onclick=e=>{const b=e.target.closest('[data-lrn]');if(!b)return;let d;try{d=JSON.parse(localStorage.getItem('learn')||'[]')}catch(x){d=[]}const k=+b.dataset.lrn;d=d.includes(k)?d.filter(x=>x!==k):d.concat(k);try{localStorage.setItem('learn',JSON.stringify(d))}catch(x){};const open=[...lr.querySelectorAll('details.dtl')].map(x=>x.open),q=(lr.querySelector('#gsq')||{}).value||'';lr.innerHTML=learnHtml();lr.querySelectorAll('details.dtl').forEach((x,i)=>x.open=open[i]);const s=lr.querySelector('#gsq');if(s){s.value=q;lr.oninput({target:s})}};
     lr.oninput=e=>{if(e.target.id!=='gsq')return;const q=e.target.value.trim().toLowerCase();lr.querySelectorAll('.glr').forEach(r=>r.hidden=q&&!r.dataset.s.includes(q))};
     const s=lr.querySelector('#gsq');if(s)s.oninput=()=>lr.oninput({target:s})}
-  const ab=document.getElementById('ip-about');if(ab){ab.innerHTML=aboutHtml();ab.querySelector('#bkx').onclick=bkExport;ab.querySelector('#bki').onchange=e=>{const f=e.target.files[0];if(f)bkImport(f,ab.querySelector('#bkm'))}}
+  const ab=document.getElementById('ip-about');if(ab){ab.innerHTML=aboutHtml();ab.querySelector('#consentBox').onchange=e=>{try{localStorage.setItem('consent',e.target.checked?'yes':'no')}catch(x){}};ab.querySelector('#bkx').onclick=bkExport;ab.querySelector('#bki').onchange=e=>{const f=e.target.files[0];if(f)bkImport(f,ab.querySelector('#bkm'))}}
 }
 
 /* ---------------- Chart ---------------- */
@@ -2346,7 +2398,7 @@ function rChart(){
   $('#cg').onclick=async()=>{
     const res=$('#cres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
     try{
-      const pl=readPlace('cc');window.FAM_LAST={date:$('#cd').value,time:$('#ct').value,place:pl};
+      const pl=readPlace('cc');window.FAM_LAST={date:$('#cd').value,time:$('#ct').value,place:pl};rec('profile',{date:$('#cd').value,time:$('#ct').value,place:pl.place||pl.city||'',lat:pl.lat,lon:pl.lon,lang});
       const j=await post('/api/chart',{date:$('#cd').value,time:$('#ct').value,...pl,lang,system:sysm});
       // South Indian layout: rasi numbers by grid cell
       const pos={0:12,1:1,2:2,3:3,4:11,7:4,8:10,11:5,12:9,13:8,14:7,15:6};
@@ -2500,7 +2552,7 @@ async function boot(){
   ['city','sysSel','langSel'].forEach(i=>$('#'+i).addEventListener('change',()=>{setTimeout(setChip,0);$('#setRow').style.display='none';$('#setBtn').setAttribute('aria-expanded',false)}));
   const setLang=()=>{fillSel();document.documentElement.lang=lang;$('#title').textContent=lang==='kn'?'ಪಂಚಾಂಗ':'Panchanga';buildNav()};
   $('#langSel').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);setLang();render()};
-  setLang();render();
+  setLang();render();setTimeout(askConsent,1500);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 boot();

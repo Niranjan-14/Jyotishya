@@ -23,6 +23,7 @@ import lifeareas
 import phases
 import grahabhava
 import phalayoga
+import records
 import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svhouse, svbhukti, svlagna, remedies, janmadosha
 import rajayoga
 import reminders
@@ -438,6 +439,7 @@ def post_match(r: MatchReq):
 from fastapi.responses import FileResponse
 
 HERE = Path(__file__).resolve().parent
+app.include_router(records.router)
 _PUBLIC = {"sw.js": "application/javascript", "manifest.webmanifest": "application/manifest+json",
            "icon-192.png": "image/png", "icon-512.png": "image/png", "icon-maskable-512.png": "image/png"}
 _FONTS = {"serif-kn.woff2": "font/woff2"}
