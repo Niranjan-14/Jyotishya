@@ -33,12 +33,23 @@ SAT = {
       ("ತುರ್ತು ನಿಧಿ ಇರಿಸಿ, ವಿಮೆ ಮತ್ತು ಆರೋಗ್ಯ ತಪಾಸಣೆ ಕ್ರಮವಾಗಿ ಮಾಡಿಸಿ, ಯೋಜಿಸಿದ ಕೆಲಸ ಮಾತ್ರ ಮಾಡಿ.",
        "Keep an emergency fund, keep insurance and check-ups up to date, and stick to planned work."),
       ("ಅಪಾಯದ ಹೂಡಿಕೆ, ಜಾಮೀನು ಹಾಕುವುದು ಮತ್ತು ವೇಗದ ವಾಹನ ಚಾಲನೆ.", "Risky investments, standing guarantor, and fast driving.")),
- 4:  (("ಅರ್ಧಾಷ್ಟಮ ಶನಿ", "Ardhashtama Shani (Saturn in the 4th from the Moon)"),
+ 4:  (("ಅರ್ಧಾಷ್ಟಮ ಶನಿ (ಕಂಟಕ)", "Ardhashtama Shani, a Kantaka (Saturn in the 4th from the Moon)"),
       ("ಮನೆ, ಮನಃಶಾಂತಿ, ವಾಹನ ಮತ್ತು ತಾಯಿಯ ಯೋಗಕ್ಷೇಮದ ಕಡೆ ಹೆಚ್ಚು ಗಮನ ಬೇಕಾದ ಅವಧಿ.",
        "A period that needs extra attention to home, peace of mind, vehicles and your mother's wellbeing."),
       ("ಮನೆಯ ದುರಸ್ತಿ ಮತ್ತು ವಾಹನದ ಸೇವೆ ಸಮಯಕ್ಕೆ ಮಾಡಿ, ಮನೆಯವರೊಂದಿಗೆ ಶಾಂತವಾಗಿ ಮಾತನಾಡಿ, ವಿಶ್ರಾಂತಿ ಕಾಪಾಡಿ.",
        "Do home repairs and vehicle servicing on time, talk calmly with family, and protect your rest."),
       ("ಮನೆಯ ವಿಷಯದಲ್ಲಿ ಆತುರದ ನಿರ್ಧಾರ ಮತ್ತು ಮನೆಯಲ್ಲಿ ವಾದ.", "Hasty decisions about property, and arguments at home.")),
+ 7:  (("ಕಂಟಕ ಶನಿ (ಚಂದ್ರನಿಂದ ೭ನೇ)", "Kantaka Shani (Saturn in the 7th from the Moon)"),
+      ("ಸಂಗಾತಿ, ಪಾಲುದಾರಿಕೆ, ವ್ಯವಹಾರ ಮತ್ತು ದೂರ ಪ್ರಯಾಣದಲ್ಲಿ ಹೆಚ್ಚು ತಾಳ್ಮೆ ಮತ್ತು ಸ್ಪಷ್ಟತೆ ಬೇಕಾದ ಅವಧಿ.",
+       "A period that asks for extra patience and clarity with your partner, partnerships, business dealings and long travel."),
+      ("ಒಪ್ಪಂದಗಳನ್ನು ಬರವಣಿಗೆಯಲ್ಲಿ ಇರಿಸಿ, ಪ್ರತಿಕ್ರಿಯಿಸುವ ಮೊದಲು ಕೇಳಿ, ಸಂಗಾತಿಯೊಂದಿಗೆ ಮಾತನಾಡಲು ಸಮಯ ಕೊಡಿ.",
+       "Put agreements in writing, listen before reacting, and make time to talk with your partner."),
+      ("ಆತುರದ ಪಾಲುದಾರಿಕೆ, ಓದದೆ ಸಹಿ ಹಾಕುವುದು ಮತ್ತು ಕಠಿಣ ಮಾತು.", "Hasty partnerships, signing without reading, and sharp words.")),
+ 10: (("ಕಂಟಕ ಶನಿ (ಚಂದ್ರನಿಂದ ೧೦ನೇ)", "Kantaka Shani (Saturn in the 10th from the Moon)"),
+      ("ಕೆಲಸ, ಸ್ಥಾನ ಮತ್ತು ಜವಾಬ್ದಾರಿಯಲ್ಲಿ ಶಿಸ್ತು ಬೇಕಾದ ಅವಧಿ; ಒತ್ತಡ ಹೆಚ್ಚಬಹುದು, ತಾಳ್ಮೆಯ ಪ್ರಯತ್ನದಿಂದ ಫಲ.",
+       "A period that asks for discipline in work, position and responsibility; pressure may rise and results come through patient effort."),
+      ("ಕರ್ತವ್ಯವನ್ನು ಸ್ಥಿರವಾಗಿ ಮಾಡಿ ಮತ್ತು ಕೆಲಸದ ದಾಖಲೆ ಇರಿಸಿ.", "Do your duty steadily and keep a record of your work."),
+      ("ಮೇಲಧಿಕಾರಿಗಳೊಂದಿಗೆ ವಾದ, ಅಡ್ಡದಾರಿ ಮತ್ತು ಕೋಪದಲ್ಲಿ ಕೆಲಸ ಬದಲಿಸುವ ನಿರ್ಧಾರ.", "Arguments with superiors, shortcuts, and quitting decisions made in anger.")),
 }
 SAT_OK = {3: ("ಶನಿ ಬೆಂಬಲ ನೀಡುವ ಸ್ಥಾನದಲ್ಲಿದ್ದಾನೆ: ಧೈರ್ಯ ಮತ್ತು ಪ್ರಯತ್ನಕ್ಕೆ ಫಲ ಸಿಗುವ ಅವಧಿ.", "Saturn is in a supportive place: effort and courage tend to be rewarded."),
           6: ("ಶನಿ ಬೆಂಬಲ ನೀಡುವ ಸ್ಥಾನದಲ್ಲಿದ್ದಾನೆ: ಸ್ಪರ್ಧೆ, ಸಾಲ ಮತ್ತು ಅಡೆತಡೆಗಳನ್ನು ಮೀರಲು ಸಹಾಯ.", "Saturn is in a supportive place: it helps you overcome competition, debts and obstacles."),
@@ -111,7 +122,7 @@ def compute(moon_rasi_no, when, tz, lang="en"):
     tl = []
     for s in segs:
         h = (s[0] - moon) % 12 + 1
-        if h in (12, 1, 2, 8, 4):
+        if h in (12, 1, 2, 8, 4, 7, 10):
             tl.append({"house": h, "rasi": rn(s[0]), "start": _fmt(s[1], tz, kn), "end": _fmt(s[2], tz, kn),
                        "now": s is cur, "past": s[2] < jd, "title": SAT[h][0][i]})
     if house in SAT:

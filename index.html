@@ -1575,20 +1575,92 @@ function conjCard(j){
   const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}</div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು, ಮೂರು ಅಥವಾ ನಾಲ್ಕು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two-, three- or four-planet conjunction in this chart.')}</div>`;
   return `<div class="card"><h2>${L('ಗ್ರಹ ಯುತಿ','Planet conjunctions')}</h2>${rows}<div class="note" style="margin-top:8px">${L('ಗ್ರಂಥದ ಪ್ರಕಾರ ಈ ಫಲಗಳು ಸಾಮಾನ್ಯ ಮತ್ತು ಯಾವುದೇ ಭಾವದಲ್ಲಿನ ಯುತಿಗೆ ಅನ್ವಯಿಸುತ್ತವೆ. ರಾಹು-ಕೇತು ಹಾಗೂ ಮೂರಕ್ಕೂ ಹೆಚ್ಚು ಗ್ರಹಗಳ ಯುತಿ ಇನ್ನೂ ಸೇರಿಲ್ಲ.','The book says these results are general and apply to a conjunction in any house. Rahu, Ketu and conjunctions of three or more planets are not added yet.')}</div></div>`;
 }
+const YG_CARE=/needing care|\blean to\s|streak|rash|strain|burden|anger|harsh|cruel|lack of|poor |hostil|dislike|friction|indulgence|untidy|middling|need attention|ಎಚ್ಚರ|ಆತುರ|ಕುಟಿಲ|ವಿರೋಧ ಭಾವ|ಸಹಿಸದ|ಕ್ರೂರ|ಕಠೋರ|ಕಠಿಣ|ಅಹಂಕಾರ|ಕೊರತೆ|ಹೊರೆ|ತೊಂದರೆ|ಕೋಪ|ಅಡೆತಡೆ|ಜಗಳ|ದುರ್ನಡತೆ|ಕೀಳು|ದುಷ್ಟ|ಮಧ್ಯಮ|ಅಪ್ರಾಮಾಣಿಕ|ರೋಗ|ಮನಸ್ತಾಪ|ಅವಮಾನ|ಗಾಯ|ವಂಚನೆ|ಕಳ್ಳತನ/i;
+const YG_THEMES=[
+  ['st',['Status and respect','ಅಧಿಕಾರ ಮತ್ತು ಗೌರವ'],/authority|respect|honour|renown|fame|high standing|ministerial|leading|ಅಧಿಕಾರ|ಗೌರವ|ಉನ್ನತ|ಕೀರ್ತಿ|ಪ್ರಸಿದ್ಧ/i],
+  ['wl',['Wealth and comfort','ಧನ ಮತ್ತು ಸುಖ'],/wealth|prosper|gold|ornament|comfort|enjoy|content|ಧನ|ಸಮೃದ್ಧಿ|ಭೋಗ|ಆಭರಣ|ಸೌಕರ್ಯ|ಲಾಭ|ತೃಪ್ತಿ/i],
+  ['mn',['Mind and skill','ಬುದ್ಧಿ ಮತ್ತು ಕುಶಲತೆ'],/intellig|learn|scholar|skil|clever|eloquent|poet|arts|sharp mind|keenness|ಬುದ್ಧಿ|ವಿದ್ಯೆ|ವಿದ್ವ|ಕುಶಲ|ಚತುರ|ಕವಿ|ತೀಕ್ಷ್ಣ/i],
+  ['co',['Courage and effort','ಧೈರ್ಯ ಮತ್ತು ಶ್ರಮ'],/valour|bold|daring|strength|sturdy|fearless|enterpris|diligent|own effort|overcome|ಪರಾಕ್ರಮ|ಧೈರ್ಯ|ಬಲ|ನಿರ್ಭಯ|ಉದ್ಯಮ|ಶ್ರಮ|ಜಯ/i],
+  ['pp',['Family and people','ಕುಟುಂಬ ಮತ್ತು ಬಂಧು-ಮಿತ್ರರು'],/wife|friends|kin|children|partner|elders|good people|popular|affection|ಪತ್ನಿ|ಮಿತ್ರ|ಬಂಧು|ಮಕ್ಕಳ|ಪ್ರೀತಿ|ಹಿರಿಯ|ಸಹಕಾರ/i],
+  ['fo',['Fortune and dharma','ಭಾಗ್ಯ ಮತ್ತು ಧರ್ಮ'],/fortun|luck|meritorious|devout|ಭಾಗ್ಯ|ಪುಣ್ಯ|ಭಕ್ತ/i]];
+function ygClauses(t){
+  let s=String(t||'').replace(/\s*—\s*ಎಚ್ಚರ/g,'');
+  if(/kendra|ಕೇಂದ್ರ/.test(s)){const m=s.split(/ — |: |; /);s=m[m.length-1]}
+  else if(/ — /.test(s)){const m=s.split(' — ');s=m[m.length-1]}
+  else if(/^[^:;·]{25,}: /.test(s)){s=s.replace(/^[^:]+: /,'')}
+  return s.split(/\s·\s|;\s|\.\s/).map(raw=>({care:YG_CARE.test(raw),txt:raw.replace(/\([^)]*\)/g,'').replace(/^this gives\s+/i,'').replace(/^needing care:\s*/i,'care: ').replace(/\s*—\s*ಎಚ್ಚರ$/,'').replace(/[.\s]+$/,'').trim()})).filter(x=>x.txt.length>2)
+}
+function kantakaRows(j,L){
+  const t0=iso(new Date()),nm=((j.dasha_phala||{}).names)||{},rows=[];
+  const sat=((j.phases||{}).saturn)||{};
+  (sat.timeline||[]).filter(x=>!x.past).slice(0,8).forEach(x=>rows.push(`<div class="kv" style="display:block"><b>${x.title}</b>${x.now?` <span class="pill e">${L('ಈಗ','now')}</span>`:''}<div class="mute">${L('ಶನಿ','Saturn')} · ${x.rasi} · ${x.start} – ${x.end}</div></div>`));
+  const pl=periodList(j),lim=new Date();lim.setFullYear(lim.getFullYear()+15);const tl=iso(lim);
+  const hard=pl.filter(x=>x.end>t0&&x.start<tl&&(pairInfo(j,x.md,x.ad)||{}).rating&&GRATE(pairInfo(j,x.md,x.ad).rating)==='hard');
+  hard.slice(0,6).forEach(x=>rows.push(`<div class="kv" style="display:block"><b>${nm[x.md]||x.md} – ${nm[x.ad]||x.ad}</b>${x.start<=t0?` <span class="pill e">${L('ಈಗ','now')}</span>`:''}<div class="mute">${L('ದಶಾ-ಭುಕ್ತಿ','Dasha-bhukti')} · ${GFMT(x.start)} – ${GFMT(x.end)}</div></div>`));
+  return rows;
+}
 function yogaCard(j){
-  if(!j.yogas)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
-  const cls={dhana:'f',raja:'f',care:'e'};
-  const body=j.yogas.length?j.yogas.map(y=>`<div class="kv" style="display:block"><b><span class="pill ${cls[y.kind]||''}">${y.title}</span></b><div>${y.text}</div></div>`).join(''):
-    `<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಗ್ರಂಥಗಳ ಸ್ಪಷ್ಟ ಯೋಗಗಳು ಕಂಡುಬರಲಿಲ್ಲ.','No clear yoga from the two books is present in this chart.')}</div>`;
-  return `<div class="card"><h2>${L('ಯೋಗಗಳು','Yogas')}</h2>${body}<div class="note" style="margin-top:8px">${L('ಇವು ಗ್ರಂಥದ ನಿಯಮದ ಪ್ರವೃತ್ತಿಗಳು, ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಶ್ಲೋಕದ ಅರ್ಥ ಸ್ಪಷ್ಟವಿಲ್ಲದ ಯೋಗಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ.','These are tendencies from the book\'s rules, not predictions of events. Yogas whose verse text is unclear are left out.')}</div></div>`;
+  if(!j.yogas)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b,ix=kn?1:0;
+  const seen=new Set(),good=[],care=[],live=[];
+  j.yogas.forEach(y=>{
+    const isLive=/Livelihood|ಜೀವನೋಪಾಯ/.test(y.title);
+    ygClauses(y.text).forEach(c=>{
+      const k=c.txt.toLowerCase();if(seen.has(k))return;seen.add(k);
+      if(isLive){live.push(c.txt);return}
+      (y.kind==='care'||c.care?care:good).push(c.txt);
+    });
+  });
+  const themes={};good.forEach(g=>{const th=YG_THEMES.find(t=>t[2].test(g));const id=th?th[0]:'ot';(themes[id]=themes[id]||[]).push(g)});
+  const th=YG_THEMES.map(t=>[t[0],t[1][ix]]).concat([['ot',L('ಇತರೆ','Other')]]).filter(t=>themes[t[0]]);
+  const gHtml=th.map(t=>`<div class="kv" style="display:block"><b>${t[1]}</b><div>${themes[t[0]].slice(0,3).join(' · ')}</div></div>`).join('');
+  const cHtml=care.slice(0,7).map(c=>`<div class="kv" style="display:block">• ${c}</div>`).join('');
+  const verdict=good.length>=2*care.length?L('ಒಟ್ಟಾರೆ: ಬೆಂಬಲ ನೀಡುವ ಯೋಗಗಳು ಎಚ್ಚರದ ಅಂಶಗಳಿಗಿಂತ ಸ್ಪಷ್ಟವಾಗಿ ಹೆಚ್ಚು. ಬಲವನ್ನು ಉದ್ದೇಶಪೂರ್ವಕವಾಗಿ ಬಳಸಿ, ಎಚ್ಚರದ ಅಂಶಗಳನ್ನು ಗಮನದಲ್ಲಿಡಿ.','Overall: the supportive combinations clearly outnumber the cautions. Use the strengths on purpose and keep the cautions in mind as habits to watch.'):
+    care.length>good.length?L('ಒಟ್ಟಾರೆ: ಎಚ್ಚರದ ಅಂಶಗಳು ಹೆಚ್ಚು. ಶಿಸ್ತು, ಪರಿಹಾರ ಮತ್ತು ಹಿರಿಯರ ಸಲಹೆಯ ಮೇಲೆ ಹೆಚ್ಚು ಒತ್ತು ಕೊಡಿ.','Overall: the cautions weigh more. Lean on discipline, the remedies and an elder\'s advice.'):
+    L('ಒಟ್ಟಾರೆ: ಬೆಂಬಲ ಮತ್ತು ಎಚ್ಚರ ಸಮತೋಲನದಲ್ಲಿವೆ. ನಿಮ್ಮ ಪ್ರಯತ್ನ ಮತ್ತು ದಶೆ ಫಲವನ್ನು ನಿರ್ಧರಿಸುತ್ತವೆ.','Overall: support and caution are balanced. Your own effort and dasha decide the result.');
+  const kt=kantakaRows(j,L),JD=j.janmadosha||[];
+  const jdH=JD.length?`<div class="kv" style="display:block"><b>${L('ಜನ್ಮ ಕಾಲ ದೋಷ','Birth-time dosha')}</b><div>${JD.map(d=>d.title).join(' · ')} — ${L('ಶಾಂತಿ ವಿಧಿ ಪರಿಹಾರ ವಿಭಾಗದಲ್ಲಿದೆ.','the rite is given under Remedies.')}</div></div>`:'';
+  return `<div class="card"><h2>${L('ಯೋಗಗಳು: ಒಂದೇ ನೋಟದಲ್ಲಿ','Yogas: in one view')}</h2>
+  <div class="note" style="margin-bottom:8px">${verdict}</div>
+  <h3 style="margin:10px 0 4px">${L('ಬೆಂಬಲ ನೀಡುವ ಅಂಶಗಳು','What supports you')}</h3>${gHtml||`<div class="mute">${L('ಸ್ಪಷ್ಟ ಯೋಗಗಳು ಕಂಡುಬರಲಿಲ್ಲ.','No clear supportive yoga found.')}</div>`}
+  ${live.length?`<div class="kv" style="display:block"><b>${L('ಜೀವನೋಪಾಯದ ಒಲವು','Livelihood leaning')}</b><div>${live.join(' · ')}</div></div>`:''}
+  <h3 style="margin:12px 0 4px">${L('ಎಚ್ಚರ ಬೇಕಾದ ಅಂಶಗಳು','Where to take care')}</h3>${cHtml||`<div class="mute">${L('ವಿಶೇಷ ಎಚ್ಚರದ ಯೋಗ ಕಂಡುಬರಲಿಲ್ಲ.','No special caution found.')}</div>`}
+  <h3 style="margin:12px 0 4px">${L('ಕಂಟಕ ಸಮಯಗಳು (ಮುಂದಿನ ಕಠಿಣ ಅವಧಿಗಳು)','Thorn times (Kantaka): the harder stretches ahead')}</h3>
+  <div class="mute" style="margin-bottom:4px">${L('ಚಂದ್ರನಿಂದ ೪, ೭, ೧೦ ಮತ್ತು ೮ನೇ ಸ್ಥಾನದಲ್ಲಿ ಶನಿ, ಸಾಡೇಸಾತಿ, ಮತ್ತು ಕಠಿಣ ದಶಾ-ಭುಕ್ತಿಗಳು.','Saturn in the 4th, 7th, 10th or 8th from the Moon, Sade Sati, and the harder dasha-bhuktis.')}</div>
+  ${kt.join('')||`<div class="mute">${L('ಮುಂದಿನ ವರ್ಷಗಳಲ್ಲಿ ವಿಶೇಷ ಕಠಿಣ ಅವಧಿ ಕಂಡುಬರಲಿಲ್ಲ.','No special hard stretch found in the coming years.')}</div>`}${jdH}
+  <div class="note" style="margin-top:8px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ನಿರ್ದಿಷ್ಟ ಘಟನೆಯ ಭವಿಷ್ಯವಲ್ಲ. ಕಠಿಣ ಅವಧಿಯಲ್ಲಿ ಏನು ಮಾಡಬೇಕು ಎಂಬುದು ಪರಿಹಾರ ವಿಭಾಗದಲ್ಲಿದೆ.','These are tendencies, not predictions of events. What to do in a hard stretch is in the Remedies card.')}</div></div>`;
 }
 
 function remCard(j){
   const kn=lang==='kn',L=(a,b)=>kn?a:b,RM=j.remedies||{},NM=(j.dasha_phala||{}).names||{},JD=j.janmadosha||[];
-  const row=(p,r)=>`<div class="kv" style="display:block"><b>${NM[p]||p}</b><div>${r.deity} · ${L('ಆರಂಭ','Start')}: ${r.vara}${r.nak?', '+r.nak:''} · ${r.days} ${L('ದಿನ ಪೂಜೆ, ಸಾತ್ವಿಕ ಭೋಜನ','days of puja with sattvic food')}</div><div>${L('ನಾಮ ಜಪ','Name japa')}: ${r.nama} ×${r.japa} ${L('ದಿನವೂ','daily')}</div><div>${L('ಸಮಿತ್','Samit')}: ${r.samit} · ${L('ನೈವೇದ್ಯ','Naivedya')}: ${r.food}</div><div>${L('ಪ್ರತಿಮೆ','Idol')}: ${r.metal} · ${L('ಪುಷ್ಪ','Flower')}: ${r.flower} · ${L('ದಾನ','Charity')}: ${r.gift}</div></div>`;
-  const dd=JD.length?JD.map(d=>`<div class="kv" style="display:block"><b><span class="pill e">${d.title}</span></b><div>${d.rite}</div></div>`).join(''):`<div class="mute">${L('ಈ ಜನ್ಮದಲ್ಲಿ ಗ್ರಂಥೋಕ್ತ ಜನ್ಮಕಾಲ ದೋಷ (ಅಮಾವಾಸ್ಯೆ, ಭದ್ರಾ, ವ್ಯತೀಪಾತ, ಗಂಡಾಂತ ಇತ್ಯಾದಿ) ಕಂಡುಬರಲಿಲ್ಲ.','No birth-time dosha named in the book (Amavasya, Bhadra, Vyatipata, Gandanta and the like) is present.')}</div>`;
+  const t0=iso(new Date()),pl=periodList(j),ci=pl.findIndex(x=>x.start<=t0&&t0<x.end),cur=ci>=0?pl[ci]:null;
+  const ol=a=>`<ol style="margin:4px 0 0 18px;padding:0">${a.map(x=>`<li style="margin:3px 0">${x}</li>`).join('')}</ol>`;
+  const plan=(p,role,until)=>{
+    const r=RM[p];if(!r)return '';
+    const lite=r.japa>108?L(` (ಸಾಧ್ಯವಾಗದಿದ್ದರೆ ದಿನವೂ ೧೦೮ ಬಾರಿ, ಅದೇ ಭಕ್ತಿಯಿಂದ)`,` (if this is hard, 108 times daily with the same devotion)`):'';
+    const st=[
+      `${L('ಆರಂಭ','Start on')}: <b>${r.vara}</b>${r.nak?` (${r.nak})`:''} ${L('ಮತ್ತು','and keep it up for')} <b>${r.days}</b> ${L('ದಿನ ಮುಂದುವರಿಸಿ.','days.')}`,
+      `${L('ದಿನವೂ ಸ್ನಾನದ ನಂತರ ದೀಪ ಹಚ್ಚಿ','Every day after bathing, light a lamp and worship')} <b>${r.deity}</b>${L(' ಪೂಜೆ ಮಾಡಿ. ಜಪ','. Chant')}: <b>${r.nama}</b> × ${r.japa}${lite}.`,
+      `${L('ನೈವೇದ್ಯ','Offer')}: ${r.food}; ${L('ಹೂ','flowers')}: ${r.flower}. ${L('ಈ ದಿನಗಳಲ್ಲಿ ಸಾತ್ವಿಕ ಆಹಾರ ಮಾತ್ರ.','Eat only sattvic food during these days.')}`,
+      `${L('ಹೋಮ ಮಾಡಿಸುವುದಾದರೆ ಸಮಿತ್','If a havan is done, the samit is')}: ${r.samit}. ${L('ಪ್ರತಿಮೆ ಇಡುವುದಾದರೆ','If you keep an idol, use')} ${r.metal}.`,
+      `${L('ಕೊನೆಯ ದಿನ ದಾನ','On the last day give in charity')}: ${r.gift} ${L('(ಸಾಂಪ್ರದಾಯಿಕ; ಸಿಗದಿದ್ದರೆ ಅದರ ಮೌಲ್ಯ ಅಥವಾ ಯೋಗ್ಯರಿಗೆ ಸೂಕ್ತ ದಾನ).','(traditional; if not possible, give its value or a suitable gift to a deserving person).')}`,
+      `${L('ಈ ಅವಧಿಯಲ್ಲಿ ದೂರವಿರಿ','Keep away from')}: ${r.avoid}.`];
+    return `<div class="kv" style="display:block;margin-top:8px"><b>${NM[p]||p}</b> <span class="pill">${role}</span> <span class="mute">${until}</span>${ol(st)}</div>`};
+  let run='';
+  if(cur){
+    const ps=[[cur.md,L('ಮಹಾದಶೆ','Mahadasha'),L(`${GFMT(cur.mdend)} ವರೆಗೆ`,`until ${GFMT(cur.mdend)}`)]];
+    if(cur.ad!==cur.md)ps.push([cur.ad,L('ಭುಕ್ತಿ','Bhukti'),L(`${GFMT(cur.end)} ವರೆಗೆ`,`until ${GFMT(cur.end)}`)]);
+    run=`<h3 style="margin:10px 0 2px">${L('ಈಗ ನಡೆಯುತ್ತಿರುವ ಅವಧಿಗೆ','For the period running now')}</h3><div class="mute">${L('ಮಹಾದಶೆ ಮತ್ತು ಭುಕ್ತಿಯ ಅಧಿಪತಿ ಗ್ರಹಕ್ಕೆ ಮಾತ್ರ ಮಾಡಿ; ಎಲ್ಲಾ ಗ್ರಹಕ್ಕೂ ಮಾಡುವ ಅಗತ್ಯವಿಲ್ಲ.','Do this only for the lords of your running dasha and bhukti; no need to do all nine planets.')}</div>`+ps.map(x=>plan(x[0],x[1],x[2])).join('');
+  }
+  const jd=JD.length?JD.map(d=>{const steps=String(d.rite).split(/;\s*/).filter(Boolean).map(s=>s.charAt(0).toUpperCase()+s.slice(1));
+    return `<div class="kv" style="display:block"><b><span class="pill e">${d.title}</span></b><div class="mute">${L('ಇದು ಒಮ್ಮೆ ಮಾತ್ರ ಮಾಡುವ ಶಾಂತಿ; ಶುಭ ದಿನದಲ್ಲಿ ಪುರೋಹಿತರ ಮೂಲಕ ಮಾಡಿಸಿ. ದಿನನಿತ್ಯದ ಅಭ್ಯಾಸವಲ್ಲ.','A one-time shanti, to be done through a purohit on an auspicious day. It is not a daily practice.')}</div>${ol(steps)}</div>`}).join(''):
+    `<div class="mute">${L('ಈ ಜನ್ಮದಲ್ಲಿ ಗ್ರಂಥೋಕ್ತ ಜನ್ಮಕಾಲ ದೋಷ ಕಂಡುಬರಲಿಲ್ಲ; ಯಾವುದೇ ವಿಶೇಷ ಶಾಂತಿ ಅಗತ್ಯವಿಲ್ಲ.','No birth-time dosha named in the book is present, so no special shanti is needed.')}</div>`;
   const ord=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'].filter(p=>RM[p]);
-  return `<div class="card"><h2>${L('ಪರಿಹಾರಗಳು','Remedies')}</h2><div class="mute">${L('ಜನ್ಮ ಕಾಲ ದೋಷ ಶಾಂತಿ (ಬೃಹತ್ ಪರಾಶರ) ಮತ್ತು ನವಗ್ರಹ ಪರಿಹಾರ (ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗ). ವಿಧಿಯನ್ನು ಪುರೋಹಿತರ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಮಾಡಿ.','Birth-time dosha rites (Brihat Parashara) and nine-planet remedies (Ontikoppal panchanga). Have the rites done under a priest.')}</div>${dd}<details class="dtl"><summary>${L('ನವಗ್ರಹ ಪರಿಹಾರ (ಎಲ್ಲಾ ಗ್ರಹ)','Nine-planet remedies (all planets)')}</summary>${ord.map(p=>row(p,RM[p])).join('')}</details></div>`;
+  const row=(p,r)=>`<div class="kv" style="display:block"><b>${NM[p]||p}</b><div>${r.deity} · ${L('ಆರಂಭ','Start')}: ${r.vara}${r.nak?', '+r.nak:''} · ${r.days} ${L('ದಿನ','days')}</div><div>${L('ಜಪ','Japa')}: ${r.nama} × ${r.japa}</div><div>${L('ದಾನ','Charity')}: ${r.gift}</div></div>`;
+  return `<div class="card"><h2>${L('ಪರಿಹಾರಗಳು','Remedies')}</h2>
+  <div class="note" style="margin-bottom:6px">${L('ಪರಿಹಾರ ಭಯಕ್ಕಲ್ಲ; ಮನಃಶಾಂತಿ ಮತ್ತು ಶಿಸ್ತಿಗಾಗಿ. ಒಂದು ಅಭ್ಯಾಸವನ್ನು ಆರಿಸಿ ನಿರಂತರವಾಗಿ ಮಾಡಿ. ದೊಡ್ಡ ವಿಧಿಗಳನ್ನು ಪುರೋಹಿತರ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಮಾಡಿ.','Remedies are for calm and discipline, not fear. Pick one practice and keep it steady. Have larger rites done under a purohit.')}</div>
+  <h3 style="margin:8px 0 2px">${L('೧. ಜನ್ಮ ಕಾಲ ದೋಷ ಶಾಂತಿ','1. Birth-time dosha rite')}</h3>${jd}
+  <h3 style="margin:12px 0 2px">${L('೨. ಗ್ರಹ ಪರಿಹಾರ','2. Planet remedy')}</h3>${run||`<div class="mute">${L('ಈಗಿನ ಅವಧಿ ಕಂಡುಬರಲಿಲ್ಲ.','Running period not found.')}</div>`}
+  <details class="dtl" style="margin-top:10px"><summary>${L('ಎಲ್ಲಾ ಒಂಬತ್ತು ಗ್ರಹಗಳ ಸಂಕ್ಷಿಪ್ತ ವಿವರ','All nine planets at a glance')}</summary>${ord.map(p=>row(p,RM[p])).join('')}</details></div>`;
 }
 function summaryPdf(j){
   const kn=lang==='kn',L=(a,b)=>kn?a:b,R=j.dasha_reading||{},P=j.dasha_phala||{},RM=j.remedies||{},NM=P.names||{};
