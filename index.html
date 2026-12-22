@@ -1707,17 +1707,120 @@ async function rInfo(){
     ['muh','goch','rasi','vakra','vastu'].forEach(k=>$('#ip-'+k).hidden=b.dataset.p!==k)};
 }
 /* ---------------- Chart ---------------- */
+/* ---------------- Family profiles (saved only on this phone) + "how we fit" ---------------- */
+const FREL=[['self','ನಾನು','Me'],['spouse','ಸಂಗಾತಿ','Spouse'],['son','ಮಗ','Son'],['daughter','ಮಗಳು','Daughter'],['father','ತಂದೆ','Father'],['mother','ತಾಯಿ','Mother'],['brother','ಸಹೋದರ','Brother'],['sister','ಸಹೋದರಿ','Sister'],['friend','ಸ್ನೇಹಿತ','Friend'],['other','ಇತರರು','Other']];
+function famLoad(){try{return JSON.parse(localStorage.getItem('fam')||'[]')}catch(e){return[]}}
+function famStore(a){try{localStorage.setItem('fam',JSON.stringify(a))}catch(e){}}
+const famRel=k=>{const r=FREL.find(x=>x[0]===k)||FREL[9];return lang==='kn'?r[1]:r[2]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function famRender(){
+  const box=document.getElementById('fam');if(!box)return;
+  const L=(a,b)=>lang==='kn'?a:b,F=famLoad();
+  const rows=F.map(p=>`<div class="famrow" data-id="${p.id}" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(79,107,84,.15)">
+    <div style="flex:1"><b>${esc(p.name)}</b> <span class="mute">· ${famRel(p.rel)}</span><div class="mute" style="font-size:12px">${p.date} ${p.time}</div></div>
+    <button class="btn sm" data-open="${p.id}" type="button" style="width:auto;padding:6px 12px">${L('ತೆರೆ','Open')}</button>
+    <button class="btn sm" data-del="${p.id}" type="button" style="width:auto;padding:6px 10px;background:transparent;color:var(--accent);border:1px solid var(--accent)">✕</button></div>`).join('');
+  const opts=F.map(p=>`<option value="${p.id}">${esc(p.name)} (${famRel(p.rel)})</option>`).join('');
+  const fit=F.length>=2?`<div style="margin-top:10px;border-top:1px solid rgba(79,107,84,.15);padding-top:10px"><b>${L('ನಾವು ಹೇಗೆ ಹೊಂದುತ್ತೇವೆ','How we fit')}</b>
+    <div class="two"><div><select id="fa">${opts}</select></div><div><select id="fb">${opts}</select></div></div>
+    <button class="btn" id="ffit" type="button" style="margin-top:6px">${L('ಹೋಲಿಕೆ ನೋಡಿ','Compare')}</button><div id="fres"></div></div>`:'';
+  box.innerHTML=`<div class="card"><h2>${L('ನನ್ನ ಕುಟುಂಬ','My family')}</h2>
+   <div class="mute">${L('ಇಲ್ಲಿ ಉಳಿಸಿದ ವಿವರಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ; ಯಾವ ಸರ್ವರ್‌ಗೂ ಹೋಗುವುದಿಲ್ಲ.','Details saved here stay on this phone only and are never stored on a server.')}</div>
+   ${F.length?rows:`<div class="mute" style="margin-top:8px">${L('ಇನ್ನೂ ಯಾರೂ ಉಳಿಸಿಲ್ಲ. ಕೆಳಗೆ ಜಾತಕ ಲೆಕ್ಕ ಮಾಡಿದ ನಂತರ "ಉಳಿಸಿ" ಒತ್ತಿ.','No one saved yet. Calculate a chart below, then tap "Save".')}</div>`}${fit}</div>`;
+  if(F.length>=2){const b=box.querySelector('#fb');if(b)b.selectedIndex=1}
+  box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>famOpen(b.dataset.open));
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm(L('ಈ ಪ್ರೊಫೈಲ್ ಅಳಿಸಬೇಕೇ?','Delete this profile?')))return;famStore(famLoad().filter(p=>p.id!==b.dataset.del));famRender()});
+  const ff=box.querySelector('#ffit');if(ff)ff.onclick=()=>famFitRun(box);
+}
+function famOpen(id){
+  const p=famLoad().find(x=>x.id===id);if(!p)return;
+  $('#cd').value=p.date;$('#ct').value=p.time;
+  const pk=p.place&&p.place.city?{city:p.place.city,label:p.place.city}:{lat:p.place.lat,lon:p.place.lon,tz:p.place.tz,label:p.place.place||''};
+  picked['cc']=pk;$('#cc-pq').value=(pk.label||'').split(',')[0];$('#cc-pn').textContent='✔ '+(pk.label||'');
+  $('#cg').click();window.scrollTo({top:0,behavior:'smooth'});
+}
+function famSaveForm(){
+  const L=(a,b)=>lang==='kn'?a:b,last=window.FAM_LAST;if(!last)return '';
+  const have=famLoad().find(p=>p.date===last.date&&p.time===last.time&&JSON.stringify(p.place)===JSON.stringify(last.place));
+  if(have)return `<div class="note" style="font-size:13px">✔ ${L('ಉಳಿಸಲಾಗಿದೆ','Saved as')}: ${esc(have.name)} (${famRel(have.rel)})</div>`;
+  return `<div class="card" id="fsave"><b>${L('ಈ ಜಾತಕವನ್ನು ಕುಟುಂಬದಲ್ಲಿ ಉಳಿಸಿ','Save this chart to your family')}</b>
+   <div class="two"><div><input id="fsn" placeholder="${L('ಹೆಸರು','Name')}"></div><div><select id="fsr">${FREL.map(r=>`<option value="${r[0]}">${lang==='kn'?r[1]:r[2]}</option>`).join('')}</select></div></div>
+   <button class="btn" id="fsb" type="button" style="margin-top:6px">${L('ಉಳಿಸಿ','Save')}</button></div>`;
+}
+function famWireSave(root){
+  const b=root.querySelector('#fsb');if(!b)return;
+  b.onclick=()=>{const n=root.querySelector('#fsn').value.trim();if(!n){root.querySelector('#fsn').focus();return}
+    const last=window.FAM_LAST,F=famLoad();F.push({id:'p'+Date.now().toString(36),name:n,rel:root.querySelector('#fsr').value,date:last.date,time:last.time,place:last.place});famStore(F);famRender();
+    const c=root.querySelector('#fsave');if(c)c.outerHTML=famSaveForm()}
+}
+/* --- the comparison --- */
+const FLORD=[null,'Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
+const FFR={Sun:{f:['Moon','Mars','Jupiter'],e:['Venus','Saturn']},Moon:{f:['Sun','Mercury'],e:[]},Mars:{f:['Sun','Moon','Jupiter'],e:['Mercury']},Mercury:{f:['Sun','Venus'],e:['Moon']},Jupiter:{f:['Sun','Moon','Mars'],e:['Mercury','Venus']},Venus:{f:['Mercury','Saturn'],e:['Sun','Moon']},Saturn:{f:['Mercury','Venus'],e:['Sun','Moon','Mars']}};
+function famFitHtml(A,B,ja,jb){
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,an=esc(A.name),bn=esc(B.name);
+  const ma=ja.moon.rasi_no,mb=jb.moon.rasi_no,d=((mb-ma)%12+12)%12,k=Math.min(d,12-d);
+  const REL=[
+   [L('ಒಂದೇ ಚಂದ್ರ ರಾಶಿ: ನೀವಿಬ್ಬರೂ ವಿಷಯಗಳನ್ನು ಒಂದೇ ರೀತಿ ಅನುಭವಿಸುತ್ತೀರಿ ಮತ್ತು ಬೇಗ ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತೀರಿ. ಒಬ್ಬರ ಮನಸ್ಥಿತಿ ಇನ್ನೊಬ್ಬರಲ್ಲಿ ಹೆಚ್ಚಾಗಬಹುದು, ಇದರ ಬಗ್ಗೆ ಎಚ್ಚರ ಇರಲಿ.','Same moon sign: you feel things alike and understand each other quickly. One\'s mood can grow in the other, so be mindful of that.'),L('ಸಮಾನ ಸ್ವಭಾವ','Alike')],
+   [L('ಪಕ್ಕದ ರಾಶಿಗಳು (2/12): ಒಬ್ಬರು ಹೆಚ್ಚು ಕೊಡುವವರು, ಇನ್ನೊಬ್ಬರು ಪಡೆಯುವವರು ಆಗುವ ಪ್ರವೃತ್ತಿ. ಕೊಡುವುದು ಹೊರೆಯಾಗದಂತೆ ಇಬ್ಬರೂ ಗಮನಿಸಿ.','Neighbouring signs (2/12): a tendency for one to give and the other to receive. Both should make sure giving does not become a burden.'),L('ಕೊಡು-ಪಡೆ ಸಂಬಂಧ','Giving and receiving')],
+   [L('ಸ್ನೇಹ ಮತ್ತು ಚಟುವಟಿಕೆಯ ಜೋಡಿ (3/11): ಇಬ್ಬರೂ ಒಬ್ಬರನ್ನೊಬ್ಬರು ಪ್ರೇರೇಪಿಸುತ್ತೀರಿ; ಒಟ್ಟಿಗೆ ಮಾಡುವ ಕೆಲಸ ಮತ್ತು ಸ್ನೇಹ ಸುಲಭ.','A friendly, active pair (3/11): you motivate each other, and shared tasks and friendship come easily.'),L('ಸ್ನೇಹಪೂರ್ಣ','Friendly')],
+   [L('ವ್ಯವಹಾರಿಕ ಜೋಡಿ (4/10): ಮನೆ ಮತ್ತು ಕೆಲಸದ ವಿಷಯಗಳಲ್ಲಿ ಪರಸ್ಪರ ಸಹಾಯ ಮಾಡುತ್ತೀರಿ. ಜವಾಬ್ದಾರಿಗಳನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಹಂಚಿಕೊಂಡರೆ ಒಳ್ಳೆಯದು.'.replace('ಒಳ್ಳೆಯದು','ಉತ್ತಮ'),'A practical pair (4/10): you help each other in home and work matters. Dividing responsibilities clearly works best.'),L('ವ್ಯವಹಾರಿಕ','Practical')],
+   [L('ಸಾಮರಸ್ಯದ ಜೋಡಿ (5/9): ಮೌಲ್ಯ, ಕಲಿಕೆ ಮತ್ತು ನಂಬಿಕೆಯಲ್ಲಿ ಹೊಂದಾಣಿಕೆ. ಪರಸ್ಪರ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಅತ್ಯಂತ ಅನುಕೂಲವಾದ ಚಂದ್ರರಾಶಿ ಸಂಬಂಧಗಳಲ್ಲಿ ಇದೂ ಒಂದು.','A harmonious pair (5/9): agreement in values, learning and faith. Among moon-sign relations this is one of the easiest for understanding.'),L('ಸಾಮರಸ್ಯ','Harmonious')],
+   [L('ಬೇರೆ ತರಂಗದ ಜೋಡಿ (6/8): ತಪ್ಪು ಅರ್ಥಗಳು ಸುಲಭವಾಗಿ ಬರಬಹುದು. ಮೊದಲು ಕೇಳುವುದು, ಸ್ಪಷ್ಟವಾಗಿ ಒಪ್ಪಂದ ಮಾಡಿಕೊಳ್ಳುವುದು ಮತ್ತು ತಾಳ್ಮೆ ಸಹಾಯ ಮಾಡುತ್ತವೆ.','Different wavelengths (6/8): misunderstandings can come easily. Listening first, clear agreements and patience help.'),L('ತಾಳ್ಮೆ ಬೇಕು','Needs patience')],
+   [L('ಎದುರೆದುರು ರಾಶಿಗಳು (7/7): ಒಬ್ಬರನ್ನೊಬ್ಬರು ಪೂರೈಸುತ್ತೀರಿ ಮತ್ತು ಸವಾಲು ಮಾಡುತ್ತೀರಿ. ಭಿನ್ನತೆಯ ಗೌರವವೇ ಕೀಲಿ.','Opposite signs (7/7): you complete and also challenge each other. Respect for differences is the key.'),L('ಪೂರಕ','Complementary')]][k];
+  // moon-sign lords
+  const la=FLORD[ma],lb=FLORD[mb],nmP=p=>({Sun:L('ಸೂರ್ಯ','Sun'),Moon:L('ಚಂದ್ರ','Moon'),Mars:L('ಕುಜ','Mars'),Mercury:L('ಬುಧ','Mercury'),Jupiter:L('ಗುರು','Jupiter'),Venus:L('ಶುಕ್ರ','Venus'),Saturn:L('ಶನಿ','Saturn')}[p]);
+  let lt;
+  if(la===lb)lt=L(`ಇಬ್ಬರ ಚಂದ್ರ ರಾಶಿಯ ಅಧಿಪತಿ ಒಬ್ಬನೇ (${nmP(la)}): ಸ್ವಭಾವದಲ್ಲಿ ಸಹಜ ಹೋಲಿಕೆ.`,`Both moon signs share one ruler (${nmP(la)}): a natural similarity of temperament.`);
+  else{const e=FFR[la].e.includes(lb)||FFR[lb].e.includes(la),f=FFR[la].f.includes(lb)&&FFR[lb].f.includes(la);
+    lt=f?L(`ಚಂದ್ರ ರಾಶಿಯ ಅಧಿಪತಿಗಳು ${nmP(la)} ಮತ್ತು ${nmP(lb)} ಪರಸ್ಪರ ಮಿತ್ರರು: ಸ್ವಭಾವಗಳು ಸುಲಭವಾಗಿ ಹೊಂದುತ್ತವೆ.`,`The moon-sign rulers ${nmP(la)} and ${nmP(lb)} are mutual friends: temperaments blend easily.`)
+     :e?L(`ಚಂದ್ರ ರಾಶಿಯ ಅಧಿಪತಿಗಳು ${nmP(la)} ಮತ್ತು ${nmP(lb)} ನಡುವೆ ವೈರ ಭಾವ: ಅಭಿರುಚಿ ಬೇರೆ; ಹೆಚ್ಚು ತಾಳ್ಮೆ ಮತ್ತು ಗೌರವ ಬೇಕು.`,`The moon-sign rulers ${nmP(la)} and ${nmP(lb)} are not natural friends: tastes differ and extra patience and respect are needed.`)
+     :L(`ಚಂದ್ರ ರಾಶಿಯ ಅಧಿಪತಿಗಳು ${nmP(la)} ಮತ್ತು ${nmP(lb)} ಸಮ ಭಾವದವರು: ಹೊಂದಾಣಿಕೆ ನಿಮ್ಮ ಪ್ರಯತ್ನದ ಮೇಲೆ ಅವಲಂಬಿತ.`,`The moon-sign rulers ${nmP(la)} and ${nmP(lb)} are neutral to each other: harmony depends on your own effort.`)}
+  // responsibilities
+  const LV={strong:2,mixed:1,weak:0},lab={strong:L('ಬಲಿಷ್ಠ','Strong'),mixed:L('ಮಿಶ್ರ','Mixed'),weak:L('ಪ್ರಯತ್ನ ಬೇಕು','Needs effort')};
+  const pa=ja.purushartha||[],pb=jb.purushartha||[];
+  const aims=pa.map((x,i)=>{const y=pb[i];if(!y)return '';let t;
+    if(x.level==='strong'&&y.level!=='strong')t=L(`${an} ಇಲ್ಲಿ ${bn} ಅವರಿಗೆ ಆಧಾರವಾಗಬಹುದು.`,`${an} can be a support to ${bn} here.`);
+    else if(y.level==='strong'&&x.level!=='strong')t=L(`${bn} ಇಲ್ಲಿ ${an} ಅವರಿಗೆ ಆಧಾರವಾಗಬಹುದು.`,`${bn} can be a support to ${an} here.`);
+    else if(x.level==='strong')t=L('ಇಬ್ಬರಿಗೂ ಸಹಜ ಬಲ: ಒಟ್ಟಿಗೆ ಬಳಸಿ.','A shared strength: use it together.');
+    else if(x.level==='weak'&&y.level==='weak')t=L('ಇಬ್ಬರಿಗೂ ಇಲ್ಲಿ ಪ್ರಯತ್ನ ಬೇಕು: ಒಂದೇ ಅಭ್ಯಾಸವನ್ನು ಒಟ್ಟಿಗೆ ಮಾಡಿ ಪರಸ್ಪರ ನೆನಪಿಸಿ.','Both need effort here: keep one habit together and remind each other.');
+    else t=L('ಇಬ್ಬರಿಗೂ ಸ್ಥಿರ ಅಭ್ಯಾಸ ಬೇಕು.','Both do well with a steady habit.');
+    return `<div style="margin:8px 0"><b>${x.name}</b> · ${an}: ${lab[x.level]} · ${bn}: ${lab[y.level]}<div>${t}</div></div>`}).join('');
+  // current phase
+  const ph=(j,nm)=>{const r=runLords(j),dp=j.dasha_phala||{},v=r.length>1&&((dp.pairs||{})[r[0]]||{})[r[1]],n=dp.names||{};if(!v)return '';
+    const tip={hard:L('ಈ ಅವಧಿಯಲ್ಲಿ ಹೆಚ್ಚು ತಾಳ್ಮೆ ಮತ್ತು ಬೆಂಬಲ ಕೊಡಿ; ದೊಡ್ಡ ನಿರ್ಧಾರಗಳನ್ನು ಒಟ್ಟಿಗೆ ಚರ್ಚಿಸಿ.','Offer extra patience and support in this period, and talk over big decisions together.'),
+      mixed:L('ಸ್ಥಿರ ಬೆಂಬಲ ಮತ್ತು ಸ್ಪಷ್ಟ ಮಾತುಕತೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.','Steady support and clear talk help.'),
+      good:L('ಬೆಂಬಲದ ಅವಧಿ: ಮುಂದಾಳತ್ವ ತೆಗೆದುಕೊಳ್ಳಲು ಪ್ರೋತ್ಸಾಹಿಸಿ.','A supportive period: encourage taking the lead.'),
+      great:L('ಬೆಂಬಲದ ಅವಧಿ: ಮುಂದಾಳತ್ವ ತೆಗೆದುಕೊಳ್ಳಲು ಪ್ರೋತ್ಸಾಹಿಸಿ.','A supportive period: encourage taking the lead.')}[v.rating]||'';
+    return `<div style="margin:8px 0"><b>${nm}</b>: ${n[r[0]]||r[0]} – ${n[r[1]]||r[1]} (${v.label})<div>${tip}</div></div>`};
+  const sec=(h,b)=>`<h3 style="margin:14px 0 6px;font-size:15px;color:var(--brand)">${h}</h3>${b}`;
+  return `<div class="card" id="fitc"><h2>${an} ${L('ಮತ್ತು','&')} ${bn}</h2><div class="mute">${famRel(A.rel)} · ${famRel(B.rel)}</div>
+   ${sec(L('ಮನಸ್ಸುಗಳ ಸಂಬಂಧ','How your minds relate'),`<div><b>${REL[1]}</b></div><div style="margin-top:4px">${REL[0]}</div><div style="margin-top:6px">${lt}</div>`)}
+   ${sec(L('ಹೊಣೆಗಳಲ್ಲಿ ಪರಸ್ಪರ ಪೂರಕತೆ','How you complete each other'),aims)}
+   ${sec(L('ಈಗಿನ ಹಂತ','Where each of you is now'),ph(ja,an)+ph(jb,bn))}
+   <div class="mute" style="font-size:12px;margin-top:10px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು ಮತ್ತು ಸೂಚನೆಗಳು; ಇದು ಸಂಬಂಧದ ತೀರ್ಪಲ್ಲ, ಭವಿಷ್ಯವೂ ಅಲ್ಲ. ವಿವಾಹ ಹೊಂದಾಣಿಕೆಗೆ "ಗುಣಮೇಲನ" ಟ್ಯಾಬ್ ನೋಡಿ.','These are tendencies and suggestions, not a verdict on the relationship and not a forecast. For marriage matching use the Match tab.')}</div></div>`;
+}
+async function famFitRun(box){
+  const L=(a,b)=>lang==='kn'?a:b,F=famLoad(),ia=box.querySelector('#fa').value,ib=box.querySelector('#fb').value,out=box.querySelector('#fres');
+  if(ia===ib){out.innerHTML=`<div class="note">${L('ಬೇರೆ ಬೇರೆ ಇಬ್ಬರನ್ನು ಆರಿಸಿ.','Choose two different people.')}</div>`;return}
+  const A=F.find(p=>p.id===ia),B=F.find(p=>p.id===ib);out.innerHTML=`<div class="loading">${t('loading')}</div>`;
+  try{
+    const g=p=>post('/api/chart',{date:p.date,time:p.time,...p.place,lang,system:sysm});
+    const [ja,jb]=await Promise.all([g(A),g(B)]);out.innerHTML=famFitHtml(A,B,ja,jb);
+  }catch(e){out.innerHTML=err(e)}
+}
+
 function rChart(){
   const el=$('#s-chart');
   const cityOpts=cities.map(c=>`<option ${c.name===city?'selected':''}>${c.name}</option>`).join('');
-  el.innerHTML=`<div class="card"><div class="two"><div><label>${t('date')}</label><input type="date" id="cd" value="1995-01-01"></div>
+  el.innerHTML=`<div id="fam"></div><div class="card"><div class="two"><div><label>${t('date')}</label><input type="date" id="cd" value="1995-01-01"></div>
     <div><label>${t('time')}</label><input type="time" id="ct" value="06:00"></div></div>${placeField('cc')}
     <button class="btn" id="cg">${t('calc')}</button></div><div id="cres"></div>`;
-  wirePlace('cc');
+  wirePlace('cc');famRender();
   $('#cg').onclick=async()=>{
     const res=$('#cres');res.innerHTML=`<div class="loading">${t('loading')}</div>`;
     try{
-      const j=await post('/api/chart',{date:$('#cd').value,time:$('#ct').value,...readPlace('cc'),lang,system:sysm});
+      const pl=readPlace('cc');window.FAM_LAST={date:$('#cd').value,time:$('#ct').value,place:pl};
+      const j=await post('/api/chart',{date:$('#cd').value,time:$('#ct').value,...pl,lang,system:sysm});
       // South Indian layout: rasi numbers by grid cell
       const pos={0:12,1:1,2:2,3:3,4:11,7:4,8:10,11:5,12:9,13:8,14:7,15:6};
       const by={};j.planets.forEach(p=>{(by[p.rasi_no]=by[p.rasi_no]||[]).push(ABB[p.key][lang==='kn'?1:0]+(p.retrograde&&p.key!=='Rahu'&&p.key!=='Ketu'?'℞':''))});
@@ -1727,13 +1830,13 @@ function rChart(){
         const r=pos[i];const isL=r===j.lagna.rasi_no;const lt=isL?`<b class="pa">${t('asc')}</b> `:'';
         g+=`<div class="${isL?'lg':''}"><small>${r}${isL?' ⟡':''}</small>${lt}${(by[r]||[]).map(x=>`<b class="pa">${x}</b>`).join(' ')}</div>`}
       const rows=j.planets.map(p=>`<tr><td>${p.planet}${p.retrograde?' ℞':''}</td><td>${p.rasi} ${p.degree_in_sign.toFixed(2)}°</td><td>${p.nakshatra}-${p.pada}</td><td>${p.house}</td></tr>`).join('');
-      res.innerHTML=`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div>
+      res.innerHTML=famSaveForm()+`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div>
       <div class="mute" style="margin-top:8px"><b>${t('chartKey')}:</b> ${j.planets.map(p=>`<b>${ABB[p.key][lang==='kn'?1:0]}</b> = ${p.planet}`).join(' · ')}</div></div>
       <div class="mute" style="margin:4px 2px">${j.system==='ontikoppal'?t('chOntNote'):(j.system_requested==='ontikoppal'?t('sysFall'):t('chModNote'))}</div>
       <div class="noprint"><button class="btn" id="jsumBtn" type="button">↓ ${lang==='kn'?'ಜಾತಕ ಸಾರಾಂಶ PDF':'Jataka summary PDF'}</button></div>
       ${chartTabs(j)}
       <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
-      res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';wireChartTabs(res);const jb=res.querySelector('#jsumBtn');if(jb)jb.onclick=()=>summaryPdf(j);
+      res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';famWireSave(res);wireChartTabs(res);const jb=res.querySelector('#jsumBtn');if(jb)jb.onclick=()=>summaryPdf(j);
     }catch(e){res.innerHTML=err(e)}
   };
 }
