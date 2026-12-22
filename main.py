@@ -184,13 +184,20 @@ def get_muhurta(event: str, start: date, end: date, city: Optional[str] = None,
                 lat: Optional[float] = None, lon: Optional[float] = None, tz: Optional[str] = None,
                 lang: str = "en", system: str = "ontikoppal",
                 nak: Optional[int] = Query(None, ge=1, le=27), pada: Optional[int] = Query(None, ge=1, le=4),
-                jl: Optional[int] = Query(None, ge=1, le=12)):
+                jl: Optional[int] = Query(None, ge=1, le=12),
+                nak2: Optional[int] = Query(None, ge=1, le=27), pada2: Optional[int] = Query(None, ge=1, le=4),
+                strict: int = 0):
     if event not in cal.EVENTS:
         raise HTTPException(400, f"event must be one of {list(cal.EVENTS)}")
     if end < start or (end - start).days > (400 if nak is not None else 180):
         raise HTTPException(400, "range must be 0-180 days (0-400 when a birth star is given)")
     la, lo, tzn = place(city, lat, lon, tz)
     person = None
+    if event == "vivaha" and nak is not None and nak2 is not None:      # bride (nak) and groom (nak2)
+        rb, rg = cal.rasi_of(nak - 1, pada), cal.rasi_of(nak2 - 1, pada2)
+        if rb is None or rg is None:
+            raise HTTPException(400, "pada is needed for a star that spans two rasis")
+        return cal.vivaha_pair(start, end, la, lo, tzn, lang_of(lang), _sys(system, start, end), (nak - 1, rb), (nak2 - 1, rg), bool(strict))
     if nak is not None:
         r = cal.rasi_of(nak - 1, pada)
         if r is None:

@@ -247,7 +247,7 @@ BAD_YOGA = {1, 17, 19, 27}   # Vishkambha, Vyatipata, Parigha, Vaidhriti (book: 
 
 
 def personal_windows(c, d, tz_name, pnak, prasi, lang="en", allowed_nak=None, rahu=None,
-                     event=None, lat=None, lon=None, jlagna=None, cfg=None):
+                     event=None, lat=None, lon=None, jlagna=None, cfg=None, tara_set=None):
     """Hours of the day when every check passes for this person: Tara Bala, Chandra Bala, allowed star, no bad yoga,
     no Vishti karana, outside Rahu Kala / Yamaganda / Varjyam / eclipse and sutak, then lagna and house shuddhi."""
     import shuddhi
@@ -264,7 +264,7 @@ def personal_windows(c, d, tz_name, pnak, prasi, lang="en", allowed_nak=None, ra
         if allowed_nak is not None and (nno - 1) not in allowed_nak:
             continue
         tara = ((nno - 1 - pnak) % 27) % 9 + 1
-        if tara not in TARA_OK:
+        if tara not in (tara_set or TARA_OK):
             continue
         for b0, b1, rno in rs:
             house = (rno - 1 - prasi) % 12 + 1
@@ -308,6 +308,75 @@ def personal_windows(c, d, tz_name, pnak, prasi, lang="en", allowed_nak=None, ra
                      "lagna": None if lag is None else N.pick(N.RASI_EN, N.RASI_KN, lag, lang), "grade": score[0], "score": score[1]})
     wins.sort(key=lambda w: (w["grade"], -w["score"], w["start"]))
     return wins
+
+
+GURU_BEST = {2, 5, 7, 9, 11}    # Muhurta Chintamani (Upanayana, v.46; applied to the bride): Jupiter from the janma rasi
+GURU_PUJA = {1, 3, 6, 10}       # acceptable only with Jupiter puja
+GURU_AVOID = {4, 8, 12}         # condemned even with puja
+SURYA_GOOD = {3, 6, 10, 11}     # Ontikoppal gochara table (Sun): the groom's Surya bala
+
+
+def vivaha_pair(start, end, lat, lon, tz_name, lang, system, bride, groom, strict_tara=False):
+    """Marriage days from the Ontikoppal vivaha table, filtered for a couple. bride / groom = (janma nakshatra 0..26, janma rasi 0..11).
+    Guru bala (bride): Jupiter in 4 / 8 / 12 from her rasi removes the day; 1, 3, 6, 10 are kept with a 'puja' note.
+    Surya bala (groom) is shown as support or caution. Tara and Chandra bala must hold for both, and only the hours they share are listed."""
+    import shuddhi
+    cfg = EVENTS["vivaha"]
+    kn = lang == "kn"
+    tz = ZoneInfo(tz_name)
+    out, skipped = [], {"guru": 0, "hours": 0}
+    d = start
+    while d <= end:
+        c = _day(d, lat, lon, tz_name, system)
+        masa_i = _masa_index(c["masa"])
+        tnum = c["tithi"][0]["number"]
+        nk = c["nakshatra"][0]["number"] - 1
+        k = (tnum - 1) % 15 + 1
+        ok_masa = masa_i in cfg["masa"] and not c["adhika_masa"]
+        score = sum([ok_masa, nk in cfg["nak"], k in cfg["tithi"] and tnum != 30, c["vara"]["number"] in cfg["vara"]])
+        ast = asta(d, tz_name)
+        if not (score >= 3 and ok_masa and not (ast["guru"] == 2 or ast["shukra"] == 2)):
+            d += timedelta(days=1)
+            continue
+        pos, _ = shuddhi.sky(datetime(d.year, d.month, d.day, 12, tzinfo=tz), lat, lon)
+        gh = (pos["Jupiter"] - bride[1]) % 12 + 1
+        if gh in GURU_AVOID:
+            skipped["guru"] += 1
+            d += timedelta(days=1)
+            continue
+        sh = (pos["Sun"] - groom[1]) % 12 + 1
+        wins = []
+        ts = None if strict_tara else set(range(1, 10))      # default: Tara is shown, Chandra bala is required (Varaha)
+        wb = personal_windows(c, d, tz_name, bride[0], bride[1], lang, cfg["nak"], c["rahu_kala"], "vivaha", lat, lon, None, cfg, ts)
+        wg = personal_windows(c, d, tz_name, groom[0], groom[1], lang, cfg["nak"], c["rahu_kala"], "vivaha", lat, lon, None, cfg, ts)
+        for a in wb:
+            for b in wg:
+                s = max(datetime.fromisoformat(a["start_iso"]), datetime.fromisoformat(b["start_iso"]))
+                e = min(datetime.fromisoformat(a["end_iso"]), datetime.fromisoformat(b["end_iso"]))
+                if (e - s).total_seconds() >= 15 * 60:
+                    wins.append({"start": s.strftime("%H:%M"), "end": e.strftime("%H:%M"),
+                                 "bride": {"tara": a["tara"], "tara_ok": a["tara_no"] in TARA_OK, "chandra_house": a["chandra_house"]},
+                                 "groom": {"tara": b["tara"], "tara_ok": b["tara_no"] in TARA_OK, "chandra_house": b["chandra_house"]}})
+        if not wins:
+            skipped["hours"] += 1
+            d += timedelta(days=1)
+            continue
+        wins.sort(key=lambda w: w["start"])
+        card = day_card(d, lat, lon, tz_name, lang, system)
+        card["asta"] = ast
+        card["rahu_kala"] = c["rahu_kala"]
+        card["abhijit"] = c["abhijit_muhurta"]
+        card["pair"] = {"windows": wins,
+                        "guru": {"house": gh, "level": "best" if gh in GURU_BEST else "puja"},
+                        "surya": {"house": sh, "good": sh in SURYA_GOOD},
+                        "grade": "A" if gh in GURU_BEST and sh in SURYA_GOOD else "B"}
+        out.append(card)
+        d += timedelta(days=1)
+    return {"event": cfg["label"][1 if kn else 0], "days": out, "skipped": skipped, "pair": True,
+            "disclaimer": "For a couple: days come from the Ontikoppal marriage table (month, star, tithi, weekday, no Guru/Shukra asta). "
+                          "Guru bala is read for the bride and days with Jupiter in the 4th, 8th or 12th from her rasi are left out. "
+                          "Surya bala is shown for the groom. Chandra bala must hold for both in the hours listed, and Tara bala is shown for each" + (" and also required" if strict_tara else "") + ". "
+                          "Lagna shuddhi and family custom must be confirmed with a qualified purohit."}
 
 
 def muhurta_days(event: str, start: date, end: date, lat, lon, tz_name, lang="en", system="ontikoppal", person=None):

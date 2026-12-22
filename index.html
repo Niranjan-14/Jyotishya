@@ -2462,9 +2462,12 @@ async function muhBody(el){
    <div class="mute" style="margin-top:6px">${L('ಅಥವಾ ನಕ್ಷತ್ರ ತಿಳಿದಿದ್ದರೆ ನೇರವಾಗಿ ಆರಿಸಿ:','Or pick the star directly if you know it:')}</div>
    <div class="two"><div><label>${L('ಜನ್ಮ ನಕ್ಷತ್ರ','Janma nakshatra')}</label><select id="pk"><option value="0">–</option>${(lang==='kn'?NAKS_KN:NAKS_EN).map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('')}</select></div>
    <div><label>${L('ಪಾದ','Pada')}</label><select id="pp"><option value="0">–</option>${[1,2,3,4].map(n=>`<option value="${n}">${n}</option>`).join('')}</select></div></div></div>
+   <div id="vpair" style="display:none"><div class="note" style="margin:8px 0 4px">${L('ವಧು-ವರರ ಜನ್ಮ ನಕ್ಷತ್ರ ಕೊಟ್ಟರೆ: ವಧುವಿನ ಗುರುಬಲ, ವರನ ಸೂರ್ಯಬಲ ಮತ್ತು ಇಬ್ಬರ ಚಂದ್ರಬಲ ಇರುವ ದಿನ ಮತ್ತು ಸಮಯ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತದೆ.','Give both birth stars to see only the days and hours with Guru bala for the bride, Surya bala for the groom and Chandra bala for both.')}</div>
+   ${[['b',L('ವಧು','Bride')],['g',L('ವರ','Groom')]].map(([k,n])=>`<label>${n} · ${L('ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಪಾದ','janma nakshatra and pada')}</label><div class="two"><div><select id="v${k}k"><option value="0">–</option>${(lang==='kn'?NAKS_KN:NAKS_EN).map((nm,i)=>`<option value="${i+1}">${i+1}. ${nm}</option>`).join('')}</select></div><div><select id="v${k}p"><option value="0">${L('ಪಾದ','Pada')}</option>${[1,2,3,4].map(x=>`<option value="${x}">${x}</option>`).join('')}</select></div></div>`).join('')}
+   <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="vst" style="width:auto"> ${L('ತಾರಾಬಲವೂ ಇಬ್ಬರಿಗೂ ಬೇಕು (ಕಟ್ಟುನಿಟ್ಟು)','Also require Tara bala for both (stricter)')}</label></div>
    <button class="btn" id="mg">${t('find')}</button></div><div id="mres"></div>`;
   const PERS=['namakarana','griha_pravesha'];
-  const upers=()=>{const e=$('#ev').value,on=PERS.includes(e);$('#pers').style.display=on?'':'none';if(on){const f=new Date($('#f').value||Date.now());f.setDate(f.getDate()+365);$('#to').value=iso(f)}
+  const upers=()=>{const e=$('#ev').value,on=PERS.includes(e);$('#pers').style.display=on?'':'none';$('#vpair').style.display=e==='vivaha'?'':'none';if(e==='vivaha'){const f=new Date($('#f').value||Date.now());f.setDate(f.getDate()+180);$('#to').value=iso(f)}if(on){const f=new Date($('#f').value||Date.now());f.setDate(f.getDate()+365);$('#to').value=iso(f)}
     $('#plab').textContent=e==='namakarana'?L('ಶಿಶುವಿನ ವಿವರ','Child'):L('ಗೃಹಸ್ಥರ (ಮನೆಯ ಯಜಮಾನರ) ವಿವರ','Householder');
     if(on&&e==='griha_pravesha'&&!+$('#pk').value){try{const m=+localStorage.getItem('mystar')||0;if(m)$('#pk').value=m}catch(x){}}};
   $('#ev').onchange=upers;upers();wirePlace('mp');
@@ -2487,6 +2490,18 @@ async function muhBody(el){
     try{
       const q={event:$('#ev').value,start:$('#f').value,end:$('#to').value,city,lang,system:sysm};
       const pk=PERS.includes(q.event)?+$('#pk').value:0;if(pk){q.nak=pk;if(+$('#pp').value)q.pada=+$('#pp').value;if(PJL)q.jl=PJL}
+      if(q.event==='vivaha'&&+$('#vbk').value&&+$('#vgk').value){
+        q.nak=+$('#vbk').value;q.nak2=+$('#vgk').value;if(+$('#vbp').value)q.pada=+$('#vbp').value;if(+$('#vgp').value)q.pada2=+$('#vgp').value;if($('#vst').checked)q.strict=1;
+        const j=await get('/api/muhurta',q);
+        const GL={best:L('ಉತ್ತಮ','Excellent'),puja:L('ಗುರು ಪೂಜೆಯೊಂದಿಗೆ ಶುಭ','Good with Jupiter puja')};
+        res.innerHTML=`<div class="note">${L('ವಧು','Bride')}: ${NAKS[lang==='kn'?'kn':'en'][q.nak-1]} · ${L('ವರ','Groom')}: ${NAKS[lang==='kn'?'kn':'en'][q.nak2-1]}</div>`+(j.days.length?j.days.map(x=>{const p=x.pair;return `<div class="card"><b>${x.date} · ${x.weekday}</b><div>${x.tithi} (${x.paksha}) · ${x.nakshatra} · ${x.masa}</div>
+          <div class="mute">${t('rahu')} ${x.rahu_kala.start}–${x.rahu_kala.end}${x.abhijit?` · ${t('abhijit')} ${x.abhijit.start}–${x.abhijit.end}`:''}</div>
+          <div style="margin:6px 0"><span class="pill f">${L('ವಧುವಿನ ಗುರುಬಲ','Bride Guru bala')}: ${L(p.guru.house+'ನೇ','house '+p.guru.house)} · ${GL[p.guru.level]}</span> <span class="pill ${p.surya.good?'f':'e'}">${L('ವರನ ಸೂರ್ಯಬಲ','Groom Surya bala')}: ${L(p.surya.house+'ನೇ','house '+p.surya.house)} · ${p.surya.good?L('ಶುಭ','supportive'):L('ಕಡಿಮೆ – ಪುರೋಹಿತರನ್ನು ಕೇಳಿ','weak – ask your purohit')}</span></div>
+          <div style="margin:6px 0 2px"><b>${L('ಇಬ್ಬರಿಗೂ ಚಂದ್ರಬಲ ಇರುವ ಸಮಯ','Hours with Chandra bala for both')}</b></div>${p.windows.map(w=>`<div class="kv"><span>${w.start}–${w.end}</span><b><span class="pill ${w.bride.tara_ok?'f':''}">${L('ವಧು ತಾರಾ','Bride Tara')} ${w.bride.tara}</span> <span class="pill ${w.groom.tara_ok?'f':''}">${L('ವರ ತಾರಾ','Groom Tara')} ${w.groom.tara}</span></b></div>`).join('')}
+          ${x.asta&&x.asta.guru?`<span class="pill e">${L('ಗುರು ಅಸ್ತ (ಅಂಚು) – ಪಂಚಾಂಗ ನೋಡಿ','Guru asta (edge) – check the book')}</span>`:''}</div>`}).join(''):`<div class="card">${L('ಈ ಅವಧಿಯಲ್ಲಿ ಇಬ್ಬರ ಬಲಕ್ಕೂ ಹೊಂದುವ ದಿನ ಇಲ್ಲ. ದಿನಾಂಕದ ವ್ಯಾಪ್ತಿ ಹೆಚ್ಚಿಸಿ.','No day in this range suits both. Try a longer date range.')}${j.skipped.guru?`<div class="mute">${L('ವಧುವಿನ ಗುರು 4/8/12ನೇ ಸ್ಥಾನದಲ್ಲಿರುವುದರಿಂದ ಹೊರಗಿಟ್ಟ ದಿನ','Days left out because Jupiter is in the 4th, 8th or 12th from her rasi')}: ${j.skipped.guru}</div>`:''}</div>`)+`<div class="note">${L('ಗುರುಬಲ: ವಧುವಿನ ರಾಶಿಯಿಂದ ಗುರು 2, 5, 7, 9, 11ರಲ್ಲಿ ಉತ್ತಮ; 1, 3, 6, 10ರಲ್ಲಿ ಗುರು ಪೂಜೆಯೊಂದಿಗೆ ಶುಭ; 4, 8, 12ರಲ್ಲಿ ನಿಷಿದ್ಧ. ಲಗ್ನ ಶುದ್ಧಿ ಮತ್ತು ಕುಲಾಚಾರವನ್ನು ಪುರೋಹಿತರೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿ.','Guru bala: Jupiter from the bride’s rasi in 2, 5, 7, 9, 11 is excellent; in 1, 3, 6, 10 it is good with Jupiter puja; in 4, 8, 12 it is not allowed. Confirm lagna shuddhi and family custom with your purohit.')}</div>`;
+        return;
+      }
+      if(!pk){const a0=new Date(q.start),b0=new Date(q.end);if((b0-a0)/864e5>180){a0.setDate(a0.getDate()+180);q.end=iso(a0);$('#to').value=q.end}}
       const j=await get('/api/muhurta',q);const pname=$('#pn').value.trim();
       res.innerHTML=(j.personalised?`<div class="note">${L('ವ್ಯಕ್ತಿಗತ ಫಲಿತಾಂಶ','Personalised result')}${pname?`: ${pname}`:''} · ${NAKS[lang==='kn'?'kn':'en'][pk-1]}</div>`:'')+(j.days.length?j.days.map(x=>`<div class="card"><b>${x.date} · ${x.weekday}</b><div>${x.tithi} (${x.paksha}) · ${x.nakshatra} · ${x.masa}</div>
         <div class="mute">${t('rahu')} ${x.rahu_kala.start}–${x.rahu_kala.end}${x.abhijit?` · ${t('abhijit')} ${x.abhijit.start}–${x.abhijit.end}`:''}</div>
