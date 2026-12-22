@@ -30,6 +30,17 @@ def arudha(lagna, lord_sign):
     return (lord_sign + h) % 12
 
 
+def all_padas(lons, lagna):
+    """Pada of every house (K. N. Rao ch. 7): the lord's distance from its own house, counted again from the lord."""
+    sg = {p: int(lons[p] // 30) % 12 for p in lons}
+    out = {}
+    for h in range(1, 13):
+        sign = (lagna + h - 1) % 12
+        lord = LORD[sign]
+        out[h] = arudha(sign, sg[lord])
+    return out
+
+
 def compute(lons, lagna, lang="en"):
     kn = lang == "kn"
     i = 0 if kn else 1
@@ -38,7 +49,9 @@ def compute(lons, lagna, lang="en"):
     sg = {p: int(lons[p] // 30) % 12 for p in lons}
     al = arudha(lagna, sg[LORD[lagna]])
     hs = (al - lagna) % 12 + 1
-    out = {"sign": rs(al), "house": hs, "image": None, "gain": [], "spend": [], "family": [], "notes": []}
+    pd = all_padas(lons, lagna)
+    out = {"upapada": rs(pd[12]), "upapada_house": (pd[12] - lagna) % 12 + 1, "darapada": rs(pd[7]),
+           "darapada_house": (pd[7] - lagna) % 12 + 1, "sign": rs(al), "house": hs, "image": None, "gain": [], "spend": [], "family": [], "notes": []}
     if hs in (1, 3, 4, 5, 7, 9, 10, 11):
         out["image"] = ("ಸಮಾಜದಲ್ಲಿ ನಿಮ್ಮ ಚಿತ್ರಣ ಸಹಾಯಕವಾಗಿದೆ; ಆತ್ಮವಿಶ್ವಾಸದಿಂದ ಮುಂದುವರಿಯಿರಿ.",
                         "Your public image works in your favour; carry it with confidence.")[i]
