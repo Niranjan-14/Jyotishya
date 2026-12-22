@@ -259,7 +259,7 @@ details.dn.l0.now,details.md.now{background:#FEF3C7;border-color:#FDE68A}
 .bt{border-radius:28px;padding:16px 17px;background:#FFFFFF;box-shadow:var(--shadow);min-width:0}
 .bt small{display:block;font-size:12px;color:#5B6779;margin-bottom:2px}.bt b{font-family:var(--serif);font-size:21px;line-height:1.25;color:#1E293B;display:block;overflow-wrap:anywhere}.bt .sb{font-size:12.5px;color:#5B6779;margin-top:3px}
 .bt.th{grid-row:span 2;background:linear-gradient(135deg,#FFFBEB 0%,#FFFFFF 65%);color:#fff;box-shadow:0 10px 26px rgba(30,41,59,.08);display:flex;flex-direction:column}
-.bt.th small,.bt.th .sb{color:#475569}.bt.th b{color:#fff;font-size:26px}.bt.th .mn{margin-top:auto;padding-top:12px}
+.bt.th small,.bt.th .sb{color:#475569}.bt.th b{color:#fff;font-size:26px}.bt.th .mn{margin-top:auto;padding-top:12px;align-self:flex-end}
 .bt.yk{background:#EFE9DF}.bt.nx{grid-column:span 2;background:#D97706;color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 24px rgba(217,119,6,.3)}
 .bt.nx small{color:#FEF3C7}.bt.nx b{color:#fff;font-size:20px}.bt.nx .tm2{font-size:28px;font-weight:700;white-space:nowrap;padding-left:10px}
 .bt.sm{padding:14px 16px}.bt.sm b{font-size:17px;font-family:system-ui,sans-serif;font-weight:700}
@@ -1005,7 +1005,7 @@ async function rToday(keep){
       <div class="ms">${t('ritu')}: ${d.ritu} · ${t('ayana')}: ${d.ayana} · ${t('saka')} ${d.saka_year}</div></div>
     ${forYou}
     <div class="bento">
-      <div class="bt th"><small>${t('tithi')}</small><b>${d.tithi[0].name}</b><div class="sb">${t('upto')} ${d.tithi[0].end}</div><div class="mn">${moonSvg(d.tithi[0].number,48)}</div></div>
+      <div class="bt th"><small>${t('tithi')}</small><b>${d.tithi[0].name}</b><div class="sb">${t('upto')} ${d.tithi[0].end}</div><div class="mn">${moonSvg(d.tithi[0].number,40)}</div></div>
       <div class="bt"><small>${t('nak')}</small><b>${d.nakshatra[0].name}</b><div class="sb">${t('upto')} ${d.nakshatra[0].end}</div></div>
       <div class="bt yk"><small>${t('yoga')} · ${t('karana')}</small><b style="font-size:18px">${d.yoga[0].name}</b><div class="sb">${d.karana[0].name}</div></div>
       ${nxt?`<div class="bt nx"><div><small>${nxt[3]}</small><b>${nxt[0]}</b></div><div class="tm2">${nxt[4]?'→ '+nxt[1].split(' – ')[1]:nxt[1].split(' – ')[0]}</div></div>`:''}
@@ -1050,9 +1050,9 @@ function moonSvg(n,r){
   const wax=n<=15,m=wax?n:n-15,k=n===30||n===15&&false?0:(wax?m/15:(15-m)/15);
   const kk=n===15?1:(n===30?0:k),cx=r+2,cy=r+2,rx=r*Math.abs(2*kk-1);
   let lit='';
-  if(kk>=.99)lit=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f7f1e1"/>`;
-  else if(kk>.01)lit=`<path d="M${cx} ${cy-r} A${r} ${r} 0 0 1 ${cx} ${cy+r} A${rx.toFixed(1)} ${r} 0 0 ${kk>.5?1:0} ${cx} ${cy-r}Z" fill="#f7f1e1"${wax?'':` transform="translate(${2*cx} 0) scale(-1 1)"`}/>`;
-  return `<svg width="${2*r+4}" height="${2*r+4}" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,.2)"/>${lit}</svg>`;
+  if(kk>=.99)lit=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FDE68A"/>`;
+  else if(kk>.01)lit=`<path d="M${cx} ${cy-r} A${r} ${r} 0 0 1 ${cx} ${cy+r} A${rx.toFixed(1)} ${r} 0 0 ${kk>.5?1:0} ${cx} ${cy-r}Z" fill="#FDE68A"${wax?'':` transform="translate(${2*cx} 0) scale(-1 1)"`}/>`;
+  return `<svg width="${2*r+4}" height="${2*r+4}" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#334155"/>${lit}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#D97706" stroke-width="1.5"/></svg>`;
 }
 
 /* ---------------- Calendar ---------------- */
