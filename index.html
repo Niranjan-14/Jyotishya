@@ -1688,6 +1688,15 @@ function conjCard(j){
   const rows=j.conjunctions.length?j.conjunctions.map(b=>`<div class="kv" style="display:block"><b>${b.pair}</b> · ${L('ಭಾವ','house')} ${b.house}${b.good.length?`<div>${b.good.join(' · ')}</div>`:''}${b.care.length?`<div class="mute">⚑ ${b.care.join(' · ')}</div>`:''}</div>`).join(''):`<div class="mute">${L('ಈ ಜಾತಕದಲ್ಲಿ ಎರಡು, ಮೂರು ಅಥವಾ ನಾಲ್ಕು ಗ್ರಹಗಳ ಯುತಿ ಇಲ್ಲ.','No two-, three- or four-planet conjunction in this chart.')}</div>`;
   return `<div class="card"><h2>${L('ಗ್ರಹ ಯುತಿ','Planet conjunctions')}</h2>${rows}<div class="note" style="margin-top:8px">${L('ಗ್ರಂಥದ ಪ್ರಕಾರ ಈ ಫಲಗಳು ಸಾಮಾನ್ಯ ಮತ್ತು ಯಾವುದೇ ಭಾವದಲ್ಲಿನ ಯುತಿಗೆ ಅನ್ವಯಿಸುತ್ತವೆ. ರಾಹು-ಕೇತು ಹಾಗೂ ಮೂರಕ್ಕೂ ಹೆಚ್ಚು ಗ್ರಹಗಳ ಯುತಿ ಇನ್ನೂ ಸೇರಿಲ್ಲ.','The book says these results are general and apply to a conjunction in any house. Rahu, Ketu and conjunctions of three or more planets are not added yet.')}</div></div>`;
 }
+function charaCard(j){
+  const c=j.chara;if(!c)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
+  const fd=s=>{const d=new Date(s);return d.toLocaleDateString(kn?'kn-IN':'en-IN',{month:'short',year:'numeric'})};
+  const rows=c.periods.map(p=>`<details class="dtl" ${p.now?'open':''}><summary><b>${p.sign}</b> · ${p.years} ${L('ವರ್ಷ','yrs')} · ${fd(p.start)} – ${fd(p.end)}${p.now?` <span class="pill">${L('ಈಗ','now')}</span>`:''}</summary>
+   <div class="mute" style="margin:6px 0">${L('ಲಗ್ನದಿಂದ','House')} ${p.house}${L('ನೇ ಭಾವ',' from the Lagna')}: ${p.area}${p.planets.length?` · ${p.planets.join(', ')}`:''}</div>
+   <div style="font-size:13px">${p.sub.map(s=>`<div class="kv"><span>${s.sign}</span><span class="mute">${fd(s.start)} – ${fd(s.end)}</span></div>`).join('')}</div></details>`).join('');
+  return `<div class="card"><h2>${L('ಜೈಮಿನಿ ಚರ ದಶಾ','Jaimini Chara dasha')}</h2>${rows}
+  <div class="note" style="margin-top:8px">${L('ರಾಶಿಗಳ ದಶಾ: ಪ್ರತಿ ರಾಶಿ ಜೀವನದ ಯಾವ ಕ್ಷೇತ್ರದತ್ತ ಗಮನ ಸೆಳೆಯುತ್ತದೆ ಎಂದು ತೋರಿಸುತ್ತದೆ. ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಘಟನೆಗಳ ಭವಿಷ್ಯವಲ್ಲ.','Sign periods: each shows which area of life takes the focus. These are tendencies, not event predictions.')} ${L('ಚಕ್ರ ಮುಗಿಯುವುದು','Cycle ends')}: ${fd(c.cycle_end)}</div></div>`;
+}
 function gulikaCard(j){
   const g=j.gulika;if(!g)return '';const kn=lang==='kn',L=(a,b)=>kn?a:b;
   const ord=n=>kn?`${n}ನೇ`:`${n}${['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]}`;
@@ -2074,8 +2083,9 @@ function chartTabs(j){window.LA_J=j;
   return `<div class="seg" id="ctabs"><button data-p="sum" class="on">${t('tSum')}</button><button data-p="info">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button><button data-p="gd">${t('tGd')}</button></div>
   <div class="cp" id="cp-sum">${guideHtml('c_sum')}${lifeOnePage(j)}</div>
   <div class="cp" id="cp-info" hidden>${guideHtml('c_info')}${mineCard('c_info',j)}${(window.LA_J=j,lifeCard(j))}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${jaiCard(j)}${grahaCard(j)}${conjCard(j)}${groupCard(j)}${gulikaCard(j)}${remCard(j)}</div>
-  <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>${guideHtml('c_dasha')}
+  <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button><button data-d="chara">${lang==='kn'?'ಜೈಮಿನಿ ಚರ':'Jaimini Chara'}</button></div>${guideHtml('c_dasha')}
     <div id="dv-vim">${mineCard('c_dasha',j)}${reflectCard(j)}${dashaList(j)}<details class="dtl"><summary>${lang==='kn'?'ವಿವರ ನೋಡಿ':'See details'}</summary>${lordsCard(j)}${readCard(j)}</details><div class="card"><h2>${t('dashaFull')}</h2><div class="mute">${t('balance')}: ${j.dasha.balance_at_birth_years} ${t('yrs')}</div>${vim}</div></div>
+    <div id="dv-chara" hidden>${charaCard(j)}</div>
     <div id="dv-yog" hidden>${yoginiMine(j)}<div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${mineCard('c_av',j)}${avReadCard(j)}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
   <div class="cp" id="cp-bala" hidden>${guideHtml('c_bala')}${mineCard('c_bala',j)}${balaView(j.shadbala)}</div>
@@ -2119,7 +2129,7 @@ function wireChartTabs(root){
     rec('event',{kind:'chart',name:b.dataset.p});root.querySelectorAll('.cp').forEach(x=>x.hidden=x.id!=='cp-'+b.dataset.p)};
   root.querySelector('#dtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     root.querySelectorAll('#dtabs button').forEach(x=>x.classList.toggle('on',x===b));
-    root.querySelector('#dv-vim').hidden=b.dataset.d!=='vim';root.querySelector('#dv-yog').hidden=b.dataset.d!=='yog'};
+    root.querySelector('#dv-vim').hidden=b.dataset.d!=='vim';root.querySelector('#dv-yog').hidden=b.dataset.d!=='yog';root.querySelector('#dv-chara').hidden=b.dataset.d!=='chara'};
 }
 function gochSummary(g){
   try{

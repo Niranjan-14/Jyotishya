@@ -24,7 +24,7 @@ import phases
 import grahabhava
 import phalayoga
 import records
-import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, jaimini, jaipada, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svhouse, svbhukti, svlagna, remedies, janmadosha
+import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, jaimini, jaipada, jaichara, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svhouse, svbhukti, svlagna, remedies, janmadosha
 import rajayoga
 import reminders
 import sankalpa
@@ -327,6 +327,7 @@ def post_chart(r: ChartReq):
     c["karmajiva"] = karmajiva.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["jaimini"] = jaimini.compute(lons, lag, lang_of(r.lang))
     c["jaimini"]["arudha"] = jaipada.compute(lons, lag, lang_of(r.lang))
+    c["chara"] = jaichara.compute(lons, lag, dt.replace(tzinfo=None), lang_of(r.lang), datetime.now(ZoneInfo(dt.tzinfo.key)).replace(tzinfo=None))
     c["av_phala"] = {"natal": avphala.natal(lons, lag, c["ashtakavarga"]["bav"], c["shadbala"]["rows"], lang_of(r.lang)),
                      "transit": avphala.transit(c["ashtakavarga"]["bav"], lag, c["gochara"]["rows"], lang_of(r.lang))}
     c["lucky"] = ref.rasi_lucky(A.rasi_of(lons["Moon"]), lang_of(r.lang))
