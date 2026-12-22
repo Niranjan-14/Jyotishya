@@ -23,7 +23,7 @@ import lifeareas
 import phases
 import grahabhava
 import phalayoga
-import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svlagna, remedies, janmadosha
+import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svhouse, svlagna, remedies, janmadosha
 import rajayoga
 import reminders
 import sankalpa
@@ -301,6 +301,7 @@ def post_chart(r: ChartReq):
     c["yogas"] += svkarma.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["yogas"] += svdvi.compute(lons, lag, lang_of(r.lang))
     c["yogas"] += svninth.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
+    c["yogas"] += svhouse.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["yogas"] += svlagna.compute(lons, lag, lang_of(r.lang))
     c["yogas"] += svraja.compute(lons, lag, c["lagna"]["degree_in_sign"], c["shadbala"]["rows"], lang_of(r.lang))
     c["yogas"] += phalaraja.compute(lons, lag, retro, c["shadbala"]["rows"], lang_of(r.lang))
