@@ -2013,12 +2013,39 @@ function wireChartTabs(root){
     root.querySelectorAll('#dtabs button').forEach(x=>x.classList.toggle('on',x===b));
     root.querySelector('#dv-vim').hidden=b.dataset.d!=='vim';root.querySelector('#dv-yog').hidden=b.dataset.d!=='yog'};
 }
+function gochSummary(g){
+  try{
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,R=g.rows||[];
+  const slow=R.filter(r=>['Saturn','Jupiter','Rahu','Ketu'].includes(r.key)),fast=R.filter(r=>!['Saturn','Jupiter','Rahu','Ketu'].includes(r.key));
+  const good=R.filter(r=>r.nature>0),care=R.filter(r=>r.nature<0);
+  const nm=a=>a.map(r=>r.planet).join(', ')||'–';
+  const TIP={Saturn:[L('ದೊಡ್ಡ ಬದ್ಧತೆಗಳನ್ನು ನಿಧಾನವಾಗಿ ಮಾಡಿ; ದಿನಚರಿ ಮತ್ತು ಆರೋಗ್ಯ ಸ್ಥಿರವಾಗಿರಲಿ.','Take big commitments slowly and keep routine and health steady.'),L('ಸ್ಥಿರ ಕೆಲಸಕ್ಕೆ ಒಳ್ಳೆಯ ಸಮಯ.','A good time for steady work.')],
+   Jupiter:[L('ದೊಡ್ಡ ನಿರ್ಧಾರಗಳ ಮೊದಲು ಹಿರಿಯರ ಸಲಹೆ ಪಡೆಯಿರಿ; ಸ್ಥಾನ ಬದಲಾವಣೆಗೆ ಅವಸರ ಬೇಡ.','Take elders\' advice before big decisions and avoid hasty moves in position.'),L('ಕಲಿಕೆ ಮತ್ತು ಮಾರ್ಗದರ್ಶನಕ್ಕೆ ಒಳ್ಳೆಯ ಸಮಯ.','A good time for learning and guidance.')],
+   Rahu:[L('ಅಪಾಯದ ಹೂಡಿಕೆ ಮತ್ತು ಪರಿಶೀಲಿಸದ ಆಫರ್‌ಗಳನ್ನು ತಪ್ಪಿಸಿ.','Avoid risky ventures and unchecked offers.'),L('ಲಾಭದ ಸಾಧ್ಯತೆ ಇದೆ; ಕ್ರಮ ಕೈಗೊಳ್ಳುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.','Gains are possible; verify before acting.')],
+   Ketu:[L('ಕೆಲಸಗಳನ್ನು ಚಿಕ್ಕ ಹಂತಗಳಲ್ಲಿ ಮುಗಿಸಿ; ಹೆಚ್ಚು ಹೊರೆ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ.','Finish tasks in small steps and do not over-commit.'),L('ಏಕಾಗ್ರತೆ ಮತ್ತು ಆಂತರಿಕ ಸ್ಥಿರತೆಗೆ ಸಹಾಯ.','Helps focus and inner steadiness.')],
+   Mars:[L('ಅವಸರದ ಖರ್ಚು ಮತ್ತು ಜಗಳ ತಪ್ಪಿಸಿ.','Avoid impulsive spending and quarrels.'),'' ],
+   Sun:[L('ಶಾಂತವಾಗಿರಿ; ಅಹಂಕಾರದ ಘರ್ಷಣೆ ತಪ್ಪಿಸಿ.','Stay calm and avoid ego clashes.'),'' ],
+   Moon:[L('ಮನಸ್ಸಿಗೆ ವಿಶ್ರಾಂತಿ ನೀಡಿ.','Give your mind rest.'),'' ],
+   Mercury:[L('ಸಹಿ ಮತ್ತು ಒಪ್ಪಂದ ಓದಿ ಮಾಡಿ.','Read before you sign.'),'' ],
+   Venus:[L('ಖರ್ಚಿಗೆ ಮಿತಿ ಇರಿಸಿ.','Keep spending within a limit.'),'' ]};
+  const tips=[];
+  slow.forEach(r=>{const t=TIP[r.key];if(!t)return;if(r.nature<0)tips.push(`<b>${r.planet}</b>: ${t[0]}`);else if(r.nature>0&&t[1])tips.push(`<b>${r.planet}</b>: ${t[1]}`)});
+  fast.filter(r=>r.nature<0).forEach(r=>{const t=TIP[r.key];if(t&&t[0])tips.push(`<b>${r.planet}</b>: ${t[0]}`)});
+  return `<div class="card mine"><h2>${L('ಸರಳ ಮಾತಿನಲ್ಲಿ','In plain words')}</h2>
+   <div>${L(`ಈಗ ${good.length} ಗ್ರಹ ಅನುಕೂಲ, ${care.length} ಗ್ರಹ ಎಚ್ಚರ ಬೇಕಾದ ಸ್ಥಿತಿಯಲ್ಲಿವೆ.`,`Right now ${good.length} planets are favourable and ${care.length} need care.`)}</div>
+   <div style="margin-top:6px"><b>${L('ಅನುಕೂಲ','Favourable')}:</b> ${nm(good)}<br><b>${L('ಎಚ್ಚರ ಬೇಕು','Needs care')}:</b> ${nm(care)}</div>
+   <div style="margin-top:6px" class="mute">${L('ಶನಿ, ಗುರು, ರಾಹು ಮತ್ತು ಕೇತು ನಿಧಾನವಾಗಿ ಚಲಿಸುವುದರಿಂದ ತಿಂಗಳುಗಳ ಕಾಲದ ಧೋರಣೆಯನ್ನು ಅವು ನಿರ್ಧರಿಸುತ್ತವೆ. ಸೂರ್ಯ, ಬುಧ, ಶುಕ್ರ, ಕುಜ ಮತ್ತು ಚಂದ್ರ ವಾರಗಳಲ್ಲಿ ಬದಲಾಗುತ್ತಾರೆ.','Saturn, Jupiter, Rahu and Ketu move slowly, so they set the tone for months. Sun, Mercury, Venus, Mars and Moon change within weeks.')}</div>
+   ${slow.length?`<div style="margin-top:8px"><b>${L('ನಿಧಾನ ಗ್ರಹಗಳು','Slow planets')}:</b>${slow.map(r=>`<div>${r.planet} · ${kn?r.from_moon+'ನೇ ಭಾವ':'house '+r.from_moon} · <span class="${r.nature>0?'g-ok':r.nature<0?'g-bad':''}">${r.result}</span></div>`).join('')}</div>`:''}
+   ${tips.length?`<div style="margin-top:8px"><b>${L('ಏನು ಮಾಡಬಹುದು','What you can do')}:</b><ul style="margin:4px 0 0 18px;padding:0">${tips.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ಇದು ಈ ದಿನದ ಸ್ಥಿತಿ; ತಿಂಗಳಿಗೊಮ್ಮೆ ಮತ್ತೆ ನೋಡಿ. ಇದು ಪ್ರವೃತ್ತಿ, ನಿಶ್ಚಿತ ಫಲವಲ್ಲ; ನಿಮ್ಮ ದಶೆ ಮತ್ತು ಜಾತಕವೇ ಮುಖ್ಯ.','This is today\'s picture, so look again once a month. It is a tendency, not a fixed outcome; your dasha and birth chart come first.')}</div></div>`;
+  }catch(e){console.error('gsum',e);return ''}
+}
 function gochView(g){
   const sc=g.score,mood=sc>=2?t('gGood'):sc<=-2?t('gBad'):t('gMix');
   const rows=g.rows.map(r=>`<tr><td><b>${r.planet}${r.retro&&r.key!=='Rahu'&&r.key!=='Ketu'?' ℞':''}</b></td><td>${r.rasi}</td><td>${r.from_moon}</td><td class="${r.nature>0?'g-ok':r.nature<0?'g-bad':''}">${r.result}</td></tr>`).join('');
   return `<div class="card"><h2>${t('gochTitle')}</h2><div class="mute">${t('gochNote')} <b>${mood}</b> (${t('gScore')} ${sc>0?'+':''}${sc})</div>
    <div class="mute">${g.as_of.replace('T',' ')}</div>
-   <table class="tbl"><tr><th>${t('planet')}</th><th>${t('rasi')}</th><th>${t('fromMoon')}</th><th>${t('result')}</th></tr>${rows}</table></div>`;
+   <table class="tbl"><tr><th>${t('planet')}</th><th>${t('rasi')}</th><th>${t('fromMoon')}</th><th>${t('result')}</th></tr>${rows}</table></div>${gochSummary(g)}`;
 }
 /* ---------------- Info / reference ---------------- */
 let INFO=null;
