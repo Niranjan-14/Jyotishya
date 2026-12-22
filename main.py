@@ -23,7 +23,7 @@ import lifeareas
 import phases
 import grahabhava
 import phalayoga
-import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svhouse, svlagna, remedies, janmadosha
+import conjunct, trigraha, dashabhukti, nabhasa, chaturgraha, bhavabala, avphala, bjyoga, karmajiva, bjdvigraha, bjnakshatra, bjmoonrasi, bjgraharasi, bjmisc, phalaraja, phalabhukti, svraja, svmisc, svkarma, svdvi, svninth, svhouse, svbhukti, svlagna, remedies, janmadosha
 import rajayoga
 import reminders
 import sankalpa
@@ -264,6 +264,17 @@ def post_chart(r: ChartReq):
         for _tone, _t in svstate.entries(_p, lons, lang_of(r.lang)) + svdasha.entries(_p, lons, lag, lang_of(r.lang)):
             _v["reasons"].insert(max(len(_v["reasons"]) - 1, 0), {"s": "+" if _tone == "good" else "-", "t": _t})
     c["dasha_phala"]["pairs"] = dashareading.pairs(lons, lag, lang_of(r.lang), dashareading.pair_results(lons, lag, retro, lang_of(r.lang)))
+    for _md, _row in c["dasha_phala"]["pairs"].items():
+        for _ad, _v in _row.items():
+            try:
+                _x = svbhukti.rel(_md, _ad, lons, lang_of(r.lang))
+            except Exception:
+                _x = None
+            if _x:
+                _v["book"] = {"tone": _x[0], "text": _x[1]}
+                _parts = _v["note"].split(" | ")
+                _parts.insert(max(len(_parts) - 1, 0), _x[1])
+                _v["note"] = " | ".join(_parts)
     c["dasha_phala"]["jp"] = dashabhukti.compute(lang_of(r.lang))
     c["dasha_phala"]["pd"] = phalabhukti.compute(lang_of(r.lang))
     c["remedies"] = remedies.table(lang_of(r.lang))
