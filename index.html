@@ -1581,8 +1581,8 @@ function groupCard(j){
   const hs=(arr)=>arr.map(ord).join(' & ');
   const body=G.map(g=>{
     const area=((j.life_areas||[])[g.house-1]||{}).area||'';
-    const tog=g.together.filter(t=>t.pair.split('+').length>=3);
-    const togH=tog.slice(0,6).map(t=>`<div>• <b>${t.pair}</b>: ${[...t.good,...t.care.map(x=>'⚑ '+x)].join(' · ')||'—'}</div>`).join('')+(tog.length>6?`<div class="mute">${L(`ಇನ್ನೂ ${tog.length-6} ಸಂಯೋಜನೆಗಳು`,`and ${tog.length-6} more combinations`)}</div>`:'');
+    const small=g.planets.length<=4,tog=g.together.filter(t=>small||t.pair.split('+').length>=3).sort((a,b)=>b.pair.split('+').length-a.pair.split('+').length);
+    const togH=tog.slice(0,8).map(t=>`<div>• <b>${t.pair}</b>: ${[...t.good,...t.care.map(x=>'⚑ '+x)].join(' · ')||'—'}</div>`).join('')+(tog.length>8?`<div class="mute">${L(`ಇನ್ನೂ ${tog.length-8} ಸಂಯೋಜನೆಗಳು`,`and ${tog.length-8} more combinations`)}</div>`:'');
     let gc=0,cc=0;
     const mem=g.members.map(m=>{gc+=m.good.length;cc+=m.care.length;
       const rl=m.rules.length?`${L('ಅಧಿಪತಿ','rules')} ${hs(m.rules)}`:L('ಛಾಯಾ ಗ್ರಹ','shadow planet');
@@ -1591,7 +1591,7 @@ function groupCard(j){
     const note=g.own_lord_in?L('ಈ ಭಾವದ ಅಧಿಪತಿಯೇ ಈ ಗುಂಪಿನಲ್ಲಿದ್ದಾನೆ; ಆದ್ದರಿಂದ ಈ ಭಾವದ ವಿಷಯಗಳು ನೇರವಾಗಿ ಪ್ರಭಾವಿತ.','The lord of this house is part of the group, so this house\'s matters are directly affected.'):'';
     const bal=gc>=2*cc?L('ಒಟ್ಟಾರೆ: ಬೆಂಬಲ ಹೆಚ್ಚು; ಈ ಭಾವದ ವಿಷಯಗಳಲ್ಲಿ ಪ್ರಯತ್ನಕ್ಕೆ ಫಲ ಸಿಗುವ ಸಾಧ್ಯತೆ.','Overall: mostly supportive; effort in this house\'s matters tends to bear fruit.'):cc>gc?L('ಒಟ್ಟಾರೆ: ಎಚ್ಚರದ ಅಂಶಗಳು ಹೆಚ್ಚು; ಈ ಭಾವದ ವಿಷಯಗಳಲ್ಲಿ ಶಿಸ್ತು ಮತ್ತು ಹಿರಿಯರ ಸಲಹೆ ಬೇಕು.','Overall: the cautions weigh more; this house\'s matters need discipline and an elder\'s advice.'):L('ಒಟ್ಟಾರೆ: ಬೆಂಬಲ ಮತ್ತು ಎಚ್ಚರ ಸಮತೋಲನದಲ್ಲಿ.','Overall: support and caution are balanced.');
     return `<div class="kv" style="display:block;margin-bottom:10px"><b>${g.planets.join(' + ')}</b> · ${hs([g.house])} ${L('ಭಾವ','house')}${area?` <span class="mute">(${area})</span>`:''}
-      ${togH?`<div class="mute" style="margin-top:4px">${L('ಒಟ್ಟಿಗೆ ಇದ್ದಾಗ','Together')}</div>${togH}`:''}
+      ${togH?`<div class="mute" style="margin-top:4px">${L('ಒಟ್ಟಿಗೆ ಇದ್ದಾಗ (ಮೂವರ ಫಲ ಮತ್ತು ಜೋಡಿ ಫಲಗಳನ್ನು ಸೇರಿಸಿ ಓದಿ)','Together (read the trio result and the pair results combined)')}</div>${togH}`:''}
       <div class="mute" style="margin-top:6px">${L('ಈ ಭಾವದಲ್ಲಿ ಪ್ರತಿ ಗ್ರಹದ ಫಲ','What each planet brings to this house')}</div>${mem}
       ${note?`<div style="margin-top:4px">${note}</div>`:''}<div class="note" style="margin-top:6px">${bal}</div></div>`}).join('');
   return `<div class="card"><h2>${L('ಮೂರು ಅಥವಾ ಹೆಚ್ಚು ಗ್ರಹಗಳು ಒಟ್ಟಿಗೆ: ಭಾವ ಪ್ರಕಾರ','Three or more planets together: house by house')}</h2>${body}<div class="note">${L('ಇದು ಹೊಸ ನಿಯಮವಲ್ಲ: ಪ್ರತಿ ಗ್ರಹ ಈ ಭಾವದಲ್ಲಿರುವ ಫಲ, ಅದು ಅಧಿಪತಿಯಾಗಿರುವ ಭಾವಗಳ ಫಲ ಮತ್ತು ಯುತಿಯ ಫಲವನ್ನು ಒಂದೆಡೆ ಜೋಡಿಸಲಾಗಿದೆ. ಇವು ಪ್ರವೃತ್ತಿಗಳು.','Nothing new is invented here: each planet\'s result in this house, the results of the houses it rules, and the combination result are lined up in one place. These are tendencies.')}</div></div>`;

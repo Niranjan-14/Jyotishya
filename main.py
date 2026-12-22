@@ -15,6 +15,7 @@ import dashareading
 import yogas
 import bhavesha
 import groupstudy
+import phalaconj
 import lifeareas
 import phases
 import grahabhava
@@ -278,6 +279,7 @@ def post_chart(r: ChartReq):
     c["gochara"] = ref.transits(A.rasi_of(lons["Moon"]), lag, datetime.now(dt.tzinfo), sy, lang_of(r.lang))
     c["yogas"] += bjyoga.compute(lons, lag, c["shadbala"]["rows"], lang_of(r.lang))
     c["conjunctions"] += bjdvigraha.compute(lons, lag, lang_of(r.lang))
+    c["conjunctions"] += phalaconj.compute(lons, lag, lang_of(r.lang))
     c["group_study"] = groupstudy.compute(lons, lag, c["bhavesha"], c["grahabhava"], c["conjunctions"], lang_of(r.lang))
     c["bj_nakshatra"] = bjnakshatra.compute(lons, lang_of(r.lang))
     c["bj_nakshatra"]["rasi"] = bjmoonrasi.compute(lons, lang_of(r.lang))
