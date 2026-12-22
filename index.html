@@ -206,6 +206,11 @@ select,input[type=date],input[type=time],input[type=number],input[type=text],.dn
  #jsum h4{margin:3mm 0 1mm;font-size:9.6pt;break-after:avoid;color:#7a1f2b;border-bottom:.8pt solid #d9921f;padding-bottom:.6mm}
  #jsum ul{margin:0;padding-left:4mm}#jsum .js-k{color:#7b6a5d;width:34%}#jsum small{font-size:7pt;color:#7b6a5d}#jsum .js-t tr{break-inside:avoid}#jsum li{margin:.5mm 0;break-inside:avoid}
  #jsum .js-n{margin-top:3mm;font-size:7pt;color:#7b6a5d;border-top:.5pt solid #d9921f;padding-top:1.5mm}
+ #jsum.lifepdf .card{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;margin:0 0 4mm!important;break-inside:avoid-page}
+ #jsum.lifepdf h2{font-size:12pt;color:#7a1f2b;border-bottom:.8pt solid #d9921f;padding-bottom:.8mm;margin:4mm 0 2mm}
+ #jsum.lifepdf h3{font-size:9.8pt!important;color:#7a1f2b!important;margin:3mm 0 1mm!important}
+ #jsum.lifepdf .mute,#jsum.lifepdf .note{color:#6b5b4f}#jsum.lifepdf details>summary{font-weight:700}
+ #jsum.lifepdf .pill{border:.5pt solid #999;border-radius:2mm;padding:0 1.5mm;font-size:7.5pt}
 }
 
 /* ---- Theme J: sage + sand, soft tiles (screen only) ---- */
@@ -356,7 +361,7 @@ const T={
   sysOnt:"Ontikoppal (traditional)",sysMod:"Modern (Drik)",
   sysOntNote:"Tithi, nakshatra, yoga, karana and Varjyam follow the traditional Surya Siddhanta method used by Ontikoppal. Fitted to the 2025-26 book, typically within 5 minutes.",
   sysModNote:"Modern astronomical positions, as on Drik Panchang. Times can differ from printed Ontikoppal by 1 to 5 hours.",
-  tSum:"Summary",tInfo:"Info",tDasha:"Dasha",tAv:"Ashtakavarga",tBala:"Bala",vimsh:"Vimshottari",yogini:"Yogini",
+  tSum:"Summary",tGd:"Guide",infoLearn:"Learn",infoAbout:"About",tInfo:"Info",tDasha:"Dasha",tAv:"Ashtakavarga",tBala:"Bala",vimsh:"Vimshottari",yogini:"Yogini",
   yoginiFull:"Yogini Dasha (36-year cycle) – tap to open inner periods",
   avTitle:"Ashtakavarga",avNote:"Bindus (points) each planet gets in every sign. Sarva row = total of all seven. 28+ is strong, below 25 is weak.",sav:"Sarva",
   balaTitle:"Shadbala – planetary strength",balaNote:"Six-fold strength in virupas (60 virupas = 1 rupa). Ratio 1.0 or more means the planet meets its required strength.",
@@ -401,7 +406,7 @@ const T={
   sysOnt:"ಒಂಟಿಕೊಪ್ಪಲ್ (ಸಾಂಪ್ರದಾಯಿಕ)",sysMod:"ಆಧುನಿಕ (ದೃಕ್)",
   sysOntNote:"ತಿಥಿ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ, ವರ್ಜ್ಯ ಒಂಟಿಕೊಪ್ಪಲ್ ಬಳಸುವ ಸೂರ್ಯಸಿದ್ಧಾಂತ ಪದ್ಧತಿಯಲ್ಲಿವೆ. 2025-26 ಪಂಚಾಂಗಕ್ಕೆ ಹೊಂದಿಸಲಾಗಿದೆ, ಸಾಮಾನ್ಯವಾಗಿ 5 ನಿಮಿಷದೊಳಗೆ.",
   sysModNote:"ಆಧುನಿಕ ಖಗೋಳ ಲೆಕ್ಕ (ದೃಕ್ ಪಂಚಾಂಗದಂತೆ). ಮುದ್ರಿತ ಒಂಟಿಕೊಪ್ಪಲ್‌ಗಿಂತ 1–5 ಗಂಟೆ ವ್ಯತ್ಯಾಸ ಇರಬಹುದು.",
-  tSum:"ಸಾರಾಂಶ",tInfo:"ಮಾಹಿತಿ",tDasha:"ದಶಾ",tAv:"ಅಷ್ಟಕವರ್ಗ",tBala:"ಬಲ",vimsh:"ವಿಂಶೋತ್ತರಿ",yogini:"ಯೋಗಿನಿ",
+  tSum:"ಸಾರಾಂಶ",tGd:"ಮಾರ್ಗದರ್ಶಿ",infoLearn:"ಕಲಿಯಿರಿ",infoAbout:"ಬಗ್ಗೆ",tInfo:"ಮಾಹಿತಿ",tDasha:"ದಶಾ",tAv:"ಅಷ್ಟಕವರ್ಗ",tBala:"ಬಲ",vimsh:"ವಿಂಶೋತ್ತರಿ",yogini:"ಯೋಗಿನಿ",
   yoginiFull:"ಯೋಗಿನಿ ದಶಾ (36 ವರ್ಷ ಚಕ್ರ) – ಒಳ ದಶಾ ನೋಡಲು ಒತ್ತಿ",
   avTitle:"ಅಷ್ಟಕವರ್ಗ",avNote:"ಪ್ರತಿ ರಾಶಿಯಲ್ಲಿ ಪ್ರತಿ ಗ್ರಹಕ್ಕೆ ಸಿಗುವ ಬಿಂದುಗಳು. ಸರ್ವ ಸಾಲು = ಏಳೂ ಗ್ರಹಗಳ ಒಟ್ಟು. 28+ ಬಲಿಷ್ಠ, 25ಕ್ಕಿಂತ ಕಡಿಮೆ ದುರ್ಬಲ.",sav:"ಸರ್ವ",
   balaTitle:"ಷಡ್ಬಲ – ಗ್ರಹಬಲ",balaNote:"ಆರು ಬಗೆಯ ಬಲ, ವಿರೂಪದಲ್ಲಿ (60 ವಿರೂಪ = 1 ರೂಪ). ಅನುಪಾತ 1.0 ಅಥವಾ ಹೆಚ್ಚು ಇದ್ದರೆ ಗ್ರಹ ಬೇಕಾದ ಬಲ ಹೊಂದಿದೆ.",
@@ -459,6 +464,8 @@ const GUIDE={
        kn:["ಉಲ್ಲೇಖ ಮಾಹಿತಿ: ರಾಹು ದಿಕ್ಕು, ವಾಸ್ತು, ಗೌರಿ ಮೊದಲಾದವು.","ಬೇರೆಡೆ ಪರಿಚಯವಿಲ್ಲದ ಪದ ಕಂಡಾಗ ತೆರೆಯಿರಿ.","ಪದಗಳನ್ನು ಕಲಿಯಲು ಬಳಸಿ; ಆಗ ಇತರ ಟ್ಯಾಬ್‌ಗಳು ಸುಲಭವಾಗಿ ಓದಲು ಸಿಗುತ್ತವೆ."]},
  c_sum:{en:["Your whole chart in one page: who you are, strengths, where to grow, your responsibilities and the phase you are in.","Read it top to bottom once. Notice which lines you agree with and which you do not.","Pick one point to work on this month and log it in the Dasha tab."],
          kn:["ನಿಮ್ಮ ಇಡೀ ಜಾತಕ ಒಂದೇ ಪುಟದಲ್ಲಿ: ನೀವು ಯಾರು, ಬಲಗಳು, ಬೆಳೆಯಬೇಕಾದ ಕ್ಷೇತ್ರಗಳು, ಹೊಣೆಗಳು ಮತ್ತು ಈಗಿನ ಹಂತ.","ಮೇಲಿನಿಂದ ಕೆಳಗೆ ಒಮ್ಮೆ ಓದಿ. ಯಾವ ಮಾತುಗಳು ನಿಮಗೆ ಹೊಂದುತ್ತವೆ, ಯಾವುವು ಹೊಂದುವುದಿಲ್ಲ ಎಂದು ಗಮನಿಸಿ.","ಈ ತಿಂಗಳು ಒಂದು ಅಂಶವನ್ನು ಆರಿಸಿ, 'ದಶಾ' ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಅದನ್ನು ದಾಖಲಿಸಿ."]},
+ c_gd:{en:["Practical guides built from your chart: your year ahead, career and money, and parenting.","Read the year-ahead card first, then the compass. For parenting, save your child's chart in the Chart tab.","Choose one small action from each card and try it for a month."],
+         kn:["ನಿಮ್ಮ ಜಾತಕದಿಂದ ರೂಪಿಸಿದ ಪ್ರಾಯೋಗಿಕ ಮಾರ್ಗದರ್ಶಿಗಳು: ಮುಂದಿನ ವರ್ಷ, ವೃತ್ತಿ ಮತ್ತು ಹಣ, ಹಾಗೂ ಪಾಲಕತ್ವ.","ಮೊದಲು ವರ್ಷದ ಸೂತ್ರವನ್ನು ಓದಿ, ನಂತರ ದಿಕ್ಸೂಚಿ. ಪಾಲಕತ್ವಕ್ಕೆ ಮಗುವಿನ ಜಾತಕವನ್ನು 'ಜಾತಕ' ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಉಳಿಸಿ.","ಪ್ರತಿ ಕಾರ್ಡ್‌ನಿಂದ ಒಂದು ಚಿಕ್ಕ ಕ್ರಿಯೆಯನ್ನು ಆರಿಸಿ ಒಂದು ತಿಂಗಳು ಪ್ರಯತ್ನಿಸಿ."]},
  c_info:{en:["Your nature: birth details, yogas, strengths and areas needing care.","Read it once, slowly. Notice which lines sound like you.","Use the strengths when choosing work and habits. Treat the care points as things to watch, not as fate."],
          kn:["ನಿಮ್ಮ ಸ್ವಭಾವ: ಜನ್ಮ ವಿವರ, ಯೋಗ, ಬಲ ಮತ್ತು ಗಮನಿಸಬೇಕಾದ ಅಂಶಗಳು.","ಒಮ್ಮೆ ನಿಧಾನವಾಗಿ ಓದಿ. ನಿಮಗೆ ಹೊಂದುವ ಸಾಲುಗಳನ್ನು ಗುರುತಿಸಿ.","ಬಲಗಳನ್ನು ವೃತ್ತಿ ಮತ್ತು ಅಭ್ಯಾಸ ಆರಿಸುವಾಗ ಬಳಸಿ. ಗಮನಿಸಬೇಕಾದ ಅಂಶಗಳು ವಿಧಿಯಲ್ಲ, ಎಚ್ಚರಿಕೆಯ ಸೂಚನೆ."]},
  c_dasha:{en:["The chapter of life you are in. Each period lasts one to three years.","Read only the period marked running now.","Put effort where the period supports you. Turn one care point into one small habit this month, and at month end ask if it fit."],
@@ -614,6 +621,7 @@ function jrInner(){
     h+=`<div class="rz now"><div><b>${L('ಗಮನಿಸಬೇಕಾದ ಅಂಶ','Watch')}:</b> ${cur.f||'—'}</div><div><b>${L('ಅಭ್ಯಾಸ','Habit')}:</b> ${cur.h||'—'}</div></div>
     <div style="margin:10px 0 4px"><b>${L('ಈ ತಿಂಗಳು ಇದು ಹೊಂದಿತೇ?','Did it fit this month?')}</b></div>
     <div class="jrres">${['held','part','no'].map(k=>`<button type="button" class="${cur.r===k?'on':''}" data-a="res" data-v="${k}">${ICO[k]} ${RS[k]}</button>`).join('')}</div>
+    <button type="button" class="jlink" data-a="ics" style="display:block;margin:8px 0">🔔 ${L('ವಾರಕ್ಕೊಮ್ಮೆ ನೆನಪಿಸುವ ಕ್ಯಾಲೆಂಡರ್ ಸೂಚನೆ ಸೇರಿಸಿ','Add a weekly calendar reminder')}</button>
     <button type="button" class="jlink" data-a="reset">${L('ಮತ್ತೆ ಆರಂಭಿಸಿ','Start again')}</button>`;
   }
   const old=log.filter(x=>x.m!==ym).sort((a,b)=>a.m<b.m?1:-1);
@@ -815,6 +823,14 @@ function phasesCard(j){
    <div class="mute" style="font-size:12px;margin-top:8px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಘಟನೆಗಳ ಭವಿಷ್ಯವಲ್ಲ. ದಿನಾಂಕಗಳು ತಿಂಗಳ ಮಟ್ಟದ ಅಂದಾಜು.','These are tendencies, not predictions of events. Dates are to the month.')}</div></div>`;
   }catch(e){console.error('phases',e);return ''}
 }
+function jrIcs(c){
+  const e=t=>String(t||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'),p=n=>String(n).padStart(2,'0'),L=(a,b)=>lang==='kn'?a:b;
+  const d=new Date();if(d.getHours()>=8)d.setDate(d.getDate()+1);
+  const ds=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T080000`,de=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T081500`;
+  const uid='jr-'+Date.now()+'@jyotishya',desc=L('ಗಮನಿಸಬೇಕಾದ ಅಂಶ','Watch')+': '+(c.f||'-')+'\\n'+L('ಅಭ್ಯಾಸ','Habit')+': '+(c.h||'-');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jyotishya//Habit//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+ds,'DTEND:'+de,'RRULE:FREQ=WEEKLY;COUNT=5','SUMMARY:'+e(L('ಜ್ಯೋತಿಷ್ಯ ಅಭ್ಯಾಸ: ','Jyotishya habit: ')+(c.h||c.f)),'DESCRIPTION:'+desc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(c.h||c.f),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const b=new Blob([ics],{type:'text/calendar;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jyotishya-habit.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
 function reflectCard(j){if(!j.dasha_phala||!runLords(j).length)return '';JR_J=j;return `<div class="card" id="jr">${jrInner()}</div>`}
 document.addEventListener('click',e=>{
   const b=e.target.closest('#jr [data-a]');if(!b)return;const a=b.dataset.a,ym=iso(new Date()).slice(0,7);let log=jrLoad();
@@ -823,6 +839,7 @@ document.addEventListener('click',e=>{
     const [md,ad]=runLords(JR_J);log=log.filter(x=>x.m!==ym);log.push({m:ym,md,ad,f:f.trim(),h:h.trim(),r:''})}
   if(a==='res'){const c=log.find(x=>x.m===ym);if(c)c.r=c.r===b.dataset.v?'':b.dataset.v}
   if(a==='reset')log=log.filter(x=>x.m!==ym);
+  if(a==='ics'){const c=log.find(x=>x.m===ym);if(c)jrIcs(c);return}
   jrSave(log);document.getElementById('jr').innerHTML=jrInner();
 });
 function show(k){tab=k;document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));buildNav();render()}
@@ -1627,10 +1644,133 @@ function summaryPdf(j){
   const done=()=>{document.body.classList.remove('psum');el.remove();pg.remove();window.removeEventListener('afterprint',done)};
   window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
 }
+/* ---------------- Guide tab: year ahead, career and money compass, parenting ---------------- */
+const GFMT=d=>{const [y,m]=d.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString(lang==='kn'?'kn-IN':'en-IN',{month:'long',year:'numeric'})};
+const GRATE=(r)=>r==='great'||r==='good'?'good':r==='hard'?'hard':'mixed';
+function stScore(j,h){const a=(j.life_areas||[])[h-1];return a?({strong:2,mixed:1,weak:0}[a.status]):1}
+function savAt(j,h){const A=j.ashtakavarga;return A&&j.lagna?A.sav[(j.lagna.rasi_no-1+h-1)%12]:null}
+function periodList(j){ // flat list of antardashas with English planet keys
+  const SQ=['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'],out=[];
+  ((j.dasha||{}).mahadasha||[]).forEach(m=>(m.antardasha||[]).forEach((a,k)=>out.push({md:m.key,ad:SQ[(SQ.indexOf(m.key)+k)%9],start:a.start,end:a.end,mdend:m.end})));return out}
+function pairInfo(j,md,ad){return (((j.dasha_phala||{}).pairs||{})[md]||{})[ad]||null}
+function pairMarks(j,md,ad){const x=(((j.dasha_periods||{}).pairs||{})[md]||{})[ad];return x&&x.marks||null}
+function yearCard(j){
+  try{
+  const kn=lang==='kn',i=kn?0:1,L=(a,b)=>kn?a:b,nm=((j.dasha_phala||{}).names)||{},t0=iso(new Date()),d1=new Date();d1.setFullYear(d1.getFullYear()+1);const t1=iso(d1);
+  const pl=periodList(j),ci=pl.findIndex(x=>x.start<=t0&&t0<x.end);if(ci<0)return '';
+  const cur=pl[ci],pi=pairInfo(j,cur.md,cur.ad),rate=GRATE(pi&&pi.rating),P=j.phases,S=P&&P.saturn,G=P&&P.jupiter;
+  const TH={good:[['ವಿಸ್ತರಣೆಯ ವರ್ಷ','A year to build and expand'],['ಈ ವರ್ಷ ಪ್ರಯತ್ನಕ್ಕೆ ಬೆಂಬಲ ಸಿಗುವ ಪ್ರವೃತ್ತಿ ಇದೆ. ಈಗಾಗಲೇ ಯೋಜಿಸಿದ ದೊಡ್ಡ ಕೆಲಸಗಳನ್ನು ಮುಂದುವರಿಸಲು ಇದು ಸೂಕ್ತ ಸಮಯ.','The year tends to support your effort. It is a fitting time to push ahead with big work you have already planned.']],
+    mixed:[['ಸ್ಥಿರಗೊಳಿಸುವ ವರ್ಷ','A year to steady and refine'],['ಬೆಂಬಲ ಮತ್ತು ಪರೀಕ್ಷೆ ಎರಡೂ ಇರುವ ವರ್ಷ. ದಿನಚರಿ, ಉಳಿತಾಯ ಮತ್ತು ಸಂಬಂಧಗಳನ್ನು ಬಲಪಡಿಸಿ.','A year with both support and testing. Strengthen routine, savings and relationships.']],
+    hard:[['ತಾಳ್ಮೆ ಮತ್ತು ಬಲಪಡಿಸುವ ವರ್ಷ','A year for patience and consolidation'],['ದೊಡ್ಡ ಹೊಸ ಬದ್ಧತೆಗಳಿಗಿಂತ ಅಡಿಪಾಯವನ್ನು ಬಲಪಡಿಸುವುದಕ್ಕೆ ಆದ್ಯತೆ ಕೊಡಿ; ನಿರ್ಧಾರಗಳನ್ನು ಸಲಹೆ ಪಡೆದು ತೆಗೆದುಕೊಳ್ಳಿ.','Give priority to strengthening your foundation over big new commitments, and decide with advice.']]}[rate];
+  const ev=[];
+  if(cur.end<=t1){const nx=pl[ci+1];if(nx){const np=pairInfo(j,nx.md,nx.ad);ev.push([cur.end,nx.md!==cur.md?L(`ಮಹಾದಶೆ ಬದಲಾಗುತ್ತದೆ: ${nm[nx.md]||nx.md} ದಶೆ, ${nm[nx.ad]||nx.ad} ಭುಕ್ತಿ ಆರಂಭ`,`Mahadasha changes: ${nm[nx.md]||nx.md} dasha with ${nm[nx.ad]||nx.ad} bhukti begins`):L(`ಭುಕ್ತಿ ಬದಲಾಗುತ್ತದೆ: ${nm[nx.ad]||nx.ad} ಭುಕ್ತಿ ಆರಂಭ`,`Bhukti changes: ${nm[nx.ad]||nx.ad} bhukti begins`),np?np.label:'']);
+      const n2=pl[ci+2];if(n2&&nx.end<=t1){const p2=pairInfo(j,n2.md,n2.ad);ev.push([nx.end,L(`ಮತ್ತೆ ಭುಕ್ತಿ ಬದಲಾವಣೆ: ${nm[n2.ad]||n2.ad}`,`Another bhukti change: ${nm[n2.ad]||n2.ad}`),p2?p2.label:''])}}}
+  if(S&&S.until_iso&&S.until_iso<=t1)ev.push([S.until_iso,L('ಶನಿ ಬೇರೆ ರಾಶಿಗೆ ಸಂಚರಿಸುತ್ತಾನೆ: ಹಂತ ಬದಲಾಗುತ್ತದೆ','Saturn moves to another sign: its phase changes'),'']);
+  if(G&&G.until_iso&&G.until_iso<=t1)ev.push([G.until_iso,L('ಗುರು ಬೇರೆ ರಾಶಿಗೆ ಸಂಚರಿಸುತ್ತಾನೆ','Jupiter moves to another sign'),'']);
+  ev.sort((a,b)=>a[0]<b[0]?-1:1);
+  const PU=(j.purushartha||[]).slice().sort((a,b)=>a.score-b.score)[0],R=DD_RATE[pi&&pi.rating]||DD_RATE.mixed;
+  const sec=(h,b)=>b?`<h3 style="margin:14px 0 6px;font-size:15px;color:var(--brand)">${h}</h3>${b}`:'';
+  return `<div class="card" id="yrc"><h2>${L('ಮುಂದಿನ ಒಂದು ವರ್ಷದ ಸೂತ್ರ','Your year ahead')}</h2>
+   <div class="mute">${GFMT(t0)} – ${GFMT(t1)}</div>
+   <div style="margin:8px 0;font-weight:700;font-size:16px">${TH[0][i]}</div><div>${TH[1][i]}</div>
+   <div style="margin-top:6px">${L(`ಈಗ ${nm[cur.md]} ದಶೆ, ${nm[cur.ad]} ಭುಕ್ತಿ`,`Now: ${nm[cur.md]} dasha, ${nm[cur.ad]} bhukti`)}${pi?` (${pi.label})`:''}.</div>
+   ${S?`<div style="margin-top:4px">${S.title}.</div>`:''}${G?`<div style="margin-top:4px">${G.title}.</div>`:''}
+   ${sec(L('ವರ್ಷದೊಳಗಿನ ಬದಲಾವಣೆಗಳು','Changes within the year'),ev.length?ev.map(e=>`<div style="margin:5px 0"><b>${GFMT(e[0])}</b>: ${e[1]}${e[2]?` (${e[2]})`:''}</div>`).join(''):`<div>${L('ಈ ವರ್ಷ ದಶೆ-ಭುಕ್ತಿ ಅಥವಾ ಶನಿ-ಗುರುವಿನ ಹಂತದಲ್ಲಿ ದೊಡ್ಡ ಬದಲಾವಣೆ ಇಲ್ಲ; ಒಂದೇ ಸ್ವರದಲ್ಲಿ ಸ್ಥಿರವಾಗಿ ಸಾಗುತ್ತದೆ.','No major change in your dasha-bhukti or in Saturn and Jupiter this year; it runs in one steady tone.')}</div>`)}
+   ${sec(L('ವರ್ಷದ ಗಮನ','Focus for the year'),PU?`<div>${L(`"${PU.name}" (${PU.what}) ಕಡೆ ಹೆಚ್ಚು ಗಮನ ಕೊಡಿ.`,`Give extra attention to "${PU.name}" (${PU.what}).`)}</div><div style="margin-top:4px"><b>${L('ಮಾಡಿ','Do')}:</b> ${R.d[i]}. <b>${L('ತಪ್ಪಿಸಿ','Avoid')}:</b> ${R.a[i]}.</div>`:'')}
+   <div class="mute" style="font-size:12px;margin-top:10px">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು, ಘಟನೆಗಳ ಭವಿಷ್ಯವಲ್ಲ.','These are tendencies, not predictions of events.')}</div></div>`;
+  }catch(e){console.error('year',e);return ''}
+}
+const GWORK={Sun:['ನಾಯಕತ್ವ, ಆಡಳಿತ ಮತ್ತು ಜವಾಬ್ದಾರಿಯ ಹುದ್ದೆಗಳು','leadership, administration and roles of responsibility'],Moon:['ಜನರೊಂದಿಗೆ, ಸೇವೆ ಮತ್ತು ಆರೈಕೆಯ ಕೆಲಸಗಳು','work with people, service and care'],Mars:['ತಾಂತ್ರಿಕ, ಕ್ರಿಯಾಶೀಲ ಮತ್ತು ಸಮಸ್ಯೆ ಪರಿಹರಿಸುವ ಕೆಲಸಗಳು','technical, hands-on and problem-solving work'],Mercury:['ವಿಶ್ಲೇಷಣೆ, ಸಂವಹನ ಮತ್ತು ವ್ಯವಹಾರದ ಕೆಲಸಗಳು','analysis, communication and business'],Jupiter:['ಬೋಧನೆ, ಸಲಹೆ ಮತ್ತು ಮಾರ್ಗದರ್ಶನದ ಕೆಲಸಗಳು','teaching, advising and guiding'],Venus:['ಕಲೆ, ವಿನ್ಯಾಸ ಮತ್ತು ಜನರ ಸೇವೆಯ ಕೆಲಸಗಳು','art, design and hospitality'],Saturn:['ವ್ಯವಸ್ಥಿತ, ದೀರ್ಘಕಾಲದ ಮತ್ತು ಶಿಸ್ತಿನ ಕೆಲಸಗಳು','systematic, long-term and disciplined work']};
+function compassCard(j){
+  try{
+  const kn=lang==='kn',i=kn?0:1,L=(a,b)=>kn?a:b,nm=((j.dasha_phala||{}).names)||{};
+  const lv=x=>x>=1.5?'strong':x>=.8?'mixed':'weak';
+  const work=lv((stScore(j,10)+stScore(j,6))/2),earn=lv((stScore(j,2)+stScore(j,11))/2);
+  const WT={strong:['ಉದ್ಯೋಗ ಮತ್ತು ಸ್ಥಾನಕ್ಕೆ ಸಹಜ ಬೆಂಬಲ ಇದೆ; ಹೆಚ್ಚಿನ ಜವಾಬ್ದಾರಿ ತೆಗೆದುಕೊಳ್ಳಲು ಉತ್ತಮ ಆಧಾರ.','Work and standing have natural support, a good base for taking more responsibility.'],
+    mixed:['ಉದ್ಯೋಗಕ್ಕೆ ಬೆಂಬಲ ಇದೆ, ಆದರೆ ನಿರಂತರ ಪ್ರಯತ್ನವೂ ಬೇಕು.','Work has support, but it also needs steady effort.'],
+    weak:['ಉದ್ಯೋಗ ಮತ್ತು ಸ್ಥಾನ ನಿಧಾನವಾಗಿ ಬೆಳೆಯುತ್ತವೆ; ಕೌಶಲ್ಯ ಮತ್ತು ಸ್ಥಿರತೆಯೇ ನಿಮ್ಮ ಆಧಾರ.','Work and standing grow slowly; skill and consistency are your foundation.']}[work];
+  const ET={strong:['ಸಂಪಾದನೆ ಮತ್ತು ಲಾಭಕ್ಕೆ ಸಹಜ ಬೆಂಬಲ ಇದೆ.','Earning and gains have natural support.'],mixed:['ಸಂಪಾದನೆಗೆ ಬೆಂಬಲ ಇದೆ, ಆದರೆ ಯೋಜನೆ ಮತ್ತು ಶಿಸ್ತು ಬೇಕು.','Earning is supported, but needs planning and discipline.'],weak:['ಸಂಪಾದನೆ ಹಂತಹಂತವಾಗಿ ಬೆಳೆಯುತ್ತದೆ; ಅನೇಕ ಮೂಲಗಳ ಬದಲು ಒಂದು ಗಟ್ಟಿ ಮೂಲ ಕಟ್ಟಿ.','Earning builds step by step; build one solid source rather than many shaky ones.']}[earn];
+  const s11=savAt(j,11),s12=savAt(j,12),s8=savAt(j,8);
+  const keep=s11!=null?(s11>=s12?L('ಲಾಭ ಖರ್ಚಿಗಿಂತ ಮುಂದಿರುವ ಪ್ರವೃತ್ತಿ ಇದೆ: ಇದನ್ನು ಉಳಿಸಿಕೊಳ್ಳಲು ಮೊದಲು ಉಳಿತಾಯ, ನಂತರ ಖರ್ಚು.','Gains tend to run ahead of spending: keep it so by saving first and spending after.'):L('ಖರ್ಚು ಲಾಭಕ್ಕಿಂತ ಮುಂದೆ ಓಡುವ ಪ್ರವೃತ್ತಿ ಇದೆ: ಮಾಸಿಕ ಬಜೆಟ್ ಮತ್ತು ಖರ್ಚಿನ ಮಿತಿ ಇರಿಸಿ.','Spending tends to run ahead of gains: keep a monthly budget and a spending limit.')):'';
+  const emer=s8!=null&&s8<25?L('ಅನಿರೀಕ್ಷಿತ ಖರ್ಚಿಗೆ ತುರ್ತು ನಿಧಿ ಇರಿಸುವುದು ವಿಶೇಷವಾಗಿ ಸೂಕ್ತ.','An emergency fund is especially fitting for you.'):'';
+  const rows=(j.shadbala||{}).rows||[],top=[...rows].sort((a,b)=>b.ratio-a.ratio).find(r=>GWORK[r.planet]);
+  const flav=top?L(`ನಿಮ್ಮ ಸಹಜ ಕೆಲಸದ ಶೈಲಿ: ${GWORK[top.planet][0]}.`,`Your natural working style leans to ${GWORK[top.planet][1]}.`):'';
+  const pl=periodList(j),t0=iso(new Date()),ci=pl.findIndex(x=>x.start<=t0&&t0<x.end);
+  const MK={good:[L('ಬೆಂಬಲ','supported'),'f'],mid:[L('ಸ್ಥಿರ','steady'),''],bad:[L('ಎಚ್ಚರ ಬೇಕು','needs care'),'e'],none:[L('ವಿಶೇಷವಿಲ್ಲ','neutral'),'']};
+  const per=(p,lab)=>{const mk=p&&pairMarks(j,p.md,p.ad);if(!mk)return '';const c=MK[mk.career]||MK.none,m=MK[mk.money]||MK.none;
+    return `<div style="margin:6px 0"><b>${lab}</b> (${nm[p.md]} – ${nm[p.ad]}, ${GFMT(p.start.slice(0,7)+'-01')} – ${GFMT(p.end.slice(0,7)+'-01')}): ${L('ಉದ್ಯೋಗ','work')}: <span class="pill ${c[1]}">${c[0]}</span> ${L('ಹಣ','money')}: <span class="pill ${m[1]}">${m[0]}</span></div>`};
+  const nowCareer=ci>=0&&((pairMarks(j,pl[ci].md,pl[ci].ad)||{}).career);
+  const doL=[work==='weak'?L('ಒಂದೊಂದಾಗಿ ಕೌಶಲ್ಯ ಕಲಿಯಿರಿ ಮತ್ತು ದಿನದ ಕೆಲಸದ ಪಟ್ಟಿ ಇರಿಸಿ','Learn one skill at a time and keep a daily task list'):L('ವರ್ಷಕ್ಕೆ ಒಂದು ವೃತ್ತಿ ಗುರಿ ಬರೆದು ತಿಂಗಳಿಗೊಂದು ಹೆಜ್ಜೆ ಇಡಿ','Write one career goal a year and take one step each month'),
+    L('ಪ್ರತಿ ತಿಂಗಳ ಆರಂಭದಲ್ಲೇ ನಿಗದಿತ ಮೊತ್ತ ಉಳಿಸಿ','Set aside a fixed amount at the start of every month'),L('ಸಾಲ ಮತ್ತು ಖರ್ಚಿನ ಲೆಕ್ಕ ತಿಂಗಳಿಗೊಮ್ಮೆ ನೋಡಿ','Review debts and spending once a month')];
+  const dontL=[nowCareer==='bad'?L('ಈ ಅವಧಿಯಲ್ಲಿ ಯೋಜನೆ ಇಲ್ಲದ ಉದ್ಯೋಗ ಬದಲಾವಣೆ','An unplanned job change in this period'):L('ಸಲಹೆ ಪಡೆಯದೆ ಹಿಂತಿರುಗಲಾಗದ ದೊಡ್ಡ ನಿರ್ಧಾರ','A big irreversible decision without advice'),L('ಜಾಮೀನು ಮತ್ತು ಅಪರಿಚಿತರಿಗೆ ಹಣ ನೀಡುವುದು','Standing guarantor or lending to strangers'),L('ವೇಗದ ಲಾಭದ ಆಮಿಷ','Chasing quick gains')];
+  const sec=(h,b)=>b?`<h3 style="margin:14px 0 6px;font-size:15px;color:var(--brand)">${h}</h3>${b}`:'';
+  return `<div class="card" id="cmp"><h2>${L('ವೃತ್ತಿ ಮತ್ತು ಹಣದ ದಿಕ್ಸೂಚಿ','Career and money compass')}</h2>
+   ${sec(L('ಕೆಲಸ','Work'),`<div>${WT[i]}</div>${flav?`<div style="margin-top:4px">${flav}</div>`:''}`)}
+   ${sec(L('ಸಂಪಾದನೆ ಮತ್ತು ಉಳಿತಾಯ','Earning and keeping'),`<div>${ET[i]}</div>${keep?`<div style="margin-top:4px">${keep}</div>`:''}${emer?`<div style="margin-top:4px">${emer}</div>`:''}`)}
+   ${sec(L('ಈ ಹಂತದಲ್ಲಿ','In the periods around now'),ci>=0?per(pl[ci],L('ಈಗ','Now'))+per(pl[ci+1],L('ಮುಂದೆ','Next'))+per(pl[ci+2],L('ನಂತರ','After')):'')}
+   ${sec(L('ಮಾಡಿ','Do'),'<ul style="margin:4px 0 0 18px;padding:0">'+doL.map(x=>`<li>${x}</li>`).join('')+'</ul>')}
+   ${sec(L('ತಪ್ಪಿಸಿ','Avoid'),'<ul style="margin:4px 0 0 18px;padding:0">'+dontL.map(x=>`<li>${x}</li>`).join('')+'</ul>')}
+   <div class="mute" style="font-size:12px;margin-top:10px">${L('ಇವು ಅಭ್ಯಾಸ ಸೂಚನೆಗಳು ಮತ್ತು ಪ್ರವೃತ್ತಿಗಳು; ಹೂಡಿಕೆ ಅಥವಾ ಹಣಕಾಸಿನ ಸಲಹೆಯಲ್ಲ.','These are habit suggestions and tendencies; not investment or financial advice.')}</div></div>`;
+  }catch(e){console.error('compass',e);return ''}
+}
+function parentCard(j){
+  try{
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,fst=a=>String(a).split(/ ಮತ್ತು |, | and /)[0],A=(j.life_areas||[])[4];
+  const kids=famLoad().filter(p=>p.rel==='son'||p.rel==='daughter');
+  const own=A?`<div>${A.line}</div><div style="margin-top:4px"><b>${L('ಅಭ್ಯಾಸ','Habit')}:</b> ${A.habit}</div>`:'';
+  const list=kids.length?kids.map(p=>`<div style="margin:8px 0"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1"><b>${esc(p.name)}</b> <span class="mute">· ${famRel(p.rel)}</span></div><button class="btn" data-pg="${p.id}" type="button" style="width:auto;margin:0;padding:6px 14px">${L('ಮಾರ್ಗದರ್ಶಿ','Guide')}</button></div><div id="pg_${p.id}"></div></div>`).join(''):`<div class="mute">${L('ನಿಮ್ಮ ಮಗು ಅಥವಾ ಮಗಳ ಜಾತಕವನ್ನು "ಜಾತಕ" ಟ್ಯಾಬ್‌ನ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಲೆಕ್ಕ ಮಾಡಿ, "ಮಗ" ಅಥವಾ "ಮಗಳು" ಎಂದು ಉಳಿಸಿ; ನಂತರ ಇಲ್ಲಿ ಅವರ ಮಾರ್ಗದರ್ಶಿ ಕಾಣಿಸುತ್ತದೆ.','Calculate your child\'s chart in the Chart tab, save it as Son or Daughter, and the guide for them will appear here.')}</div>`;
+  return `<div class="card" id="par"><h2>${L('ಪಾಲಕರ ಮಾರ್ಗದರ್ಶಿ','Parenting guide')}</h2>
+   <h3 style="margin:8px 0 6px;font-size:15px;color:var(--brand)">${L('ನಿಮ್ಮ ಸ್ವಂತ ಶೈಲಿ','Your own style')}</h3>${own}
+   <h3 style="margin:14px 0 6px;font-size:15px;color:var(--brand)">${L('ನಿಮ್ಮ ಮಕ್ಕಳು','Your children')}</h3>${list}
+   <div class="mute" style="font-size:12px;margin-top:10px">${L('ಇದು ಮಗುವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಸಹಾಯ ಮಾಡುವ ಸೂಚನೆ; ಮಗುವಿನ ಭವಿಷ್ಯದ ಭವಿಷ್ಯವಾಣಿಯಲ್ಲ.','This is an aid to understanding your child, not a prediction of their future.')}</div></div>`;
+  }catch(e){console.error('parent',e);return ''}
+}
+const CH={1:['ನಿಗದಿತ ನಿದ್ರೆ ಮತ್ತು ದಿನಕ್ಕೆ ಆಟ ಅಥವಾ ವ್ಯಾಯಾಮ','A fixed sleep time and daily play or exercise'],2:['ಕುಟುಂಬದೊಂದಿಗೆ ಊಟ ಮತ್ತು ಮಾತುಕತೆ; ಸಣ್ಣ ಉಳಿತಾಯದ ಹುಂಡಿ','Meals and talk with the family, and a small savings jar'],3:['ಚಿಕ್ಕ ಸವಾಲುಗಳನ್ನು ಸ್ವಂತವಾಗಿ ಮಾಡಲು ಪ್ರೋತ್ಸಾಹಿಸಿ; ಸಹೋದರ-ಮಿತ್ರರೊಂದಿಗೆ ಆಡಲು ಅವಕಾಶ ಕೊಡಿ','Encourage small challenges done on their own, and time to play with siblings and friends'],4:['ಶಾಂತ, ಸ್ಥಿರ ದಿನಚರಿ; ಮಲಗುವ ಮುನ್ನ ಕಥೆ ಅಥವಾ ಪ್ರಾರ್ಥನೆ','A calm, steady routine, with a story or prayer before bed'],5:['ದಿನಕ್ಕೆ ಸ್ವಲ್ಪ ಸಮಯ ಓದು ಅಥವಾ ಹವ್ಯಾಸ; ಹೋಲಿಕೆ ಇಲ್ಲದ ಮೆಚ್ಚುಗೆ','A little reading or hobby time daily, with appreciation and no comparisons'],6:['ಸಮಯಕ್ಕೆ ಊಟ ಮತ್ತು ಶುಚಿತ್ವದ ಅಭ್ಯಾಸ; ಕಠಿಣ ಕೆಲಸವನ್ನು ಹಂತ ಹಂತವಾಗಿ ಕಲಿಸಿ','Meals on time and cleanliness habits; teach hard tasks step by step'],9:['ಹಿರಿಯರ ಗೌರವ ಮತ್ತು ಕಥೆ-ಸಂಸ್ಕೃತಿಯ ಪರಿಚಯ','Respect for elders and an introduction to stories and culture']};
+const CHN={1:['ದೇಹ ಮತ್ತು ಚೈತನ್ಯ','Body and energy'],2:['ಕುಟುಂಬ ಮತ್ತು ಮಾತು','Family and speech'],3:['ಪ್ರಯತ್ನ ಮತ್ತು ಧೈರ್ಯ','Effort and courage'],4:['ಮನೆ ಮತ್ತು ಮನಃಶಾಂತಿ','Home and peace of mind'],5:['ವಿದ್ಯೆ ಮತ್ತು ಸೃಜನಶೀಲತೆ','Learning and creativity'],6:['ಆರೋಗ್ಯ ಮತ್ತು ಶಿಸ್ತು','Health and discipline'],9:['ಮೌಲ್ಯ ಮತ್ತು ಮಾರ್ಗದರ್ಶನ','Values and guidance']};
+function childGuideHtml(p,jc){
+  const kn=lang==='kn',i=kn?0:1,L=(a,b)=>kn?a:b,fst=a=>String(a).split(/ ಮತ್ತು |, | and /)[0],nm=((jc.dasha_phala||{}).names)||{},n=esc(p.name);
+  const lg=jc.lagna.rasi_no,mn=jc.moon.rasi_no,A=jc.life_areas||[];
+  const strong=A.filter(x=>x.status==='strong'&&[1,3,4,5,9].includes(x.house)).slice(0,3).map(x=>CHN[x.house][i]),weak=A.filter(x=>x.status==='weak'&&[1,2,3,4,5,6].includes(x.house)).slice(0,3);
+  const aims=(jc.purushartha||[]).filter(x=>x.level==='weak');
+  const r=runLords(jc),v=r.length>1&&pairInfo(jc,r[0],r[1]);
+  const tip={hard:L('ಈಗಿನ ಅವಧಿಯಲ್ಲಿ ಹೆಚ್ಚು ತಾಳ್ಮೆ, ಮೆಚ್ಚುಗೆ ಮತ್ತು ಸ್ಥಿರ ದಿನಚರಿ ಕೊಡಿ.','In this period give extra patience, appreciation and a steady routine.'),mixed:L('ಸ್ಥಿರ ದಿನಚರಿ ಮತ್ತು ಸ್ಪಷ್ಟ ಮಾತುಕತೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.','A steady routine and clear talk help.'),good:L('ಬೆಂಬಲದ ಅವಧಿ: ಹೊಸ ಆಸಕ್ತಿಗಳನ್ನು ಪ್ರೋತ್ಸಾಹಿಸಿ.','A supportive period: encourage new interests.')}[GRATE(v&&v.rating)];
+  const sec=(h,b)=>b?`<h3 style="margin:12px 0 4px;font-size:14px;color:var(--brand)">${h}</h3>${b}`:'';
+  return `<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--soft)">
+   ${sec(L('ಸ್ವಭಾವ','Nature'),`<div>${L(`${n}: ${MN.lag[lg-1][0]}; ${MN.moon[mn-1][0]}.`,`${n} tends to be ${MN.lag[lg-1][1]}, with ${MN.moon[mn-1][1]}.`)}</div>`)}
+   ${sec(L('ಸಹಜ ಬಲಗಳು','Natural strengths'),strong.length?`<div>${strong.join(', ')}.</div>`:'')}
+   ${sec(L('ಒಟ್ಟಿಗೆ ಬೆಳೆಸಬೇಕಾದ ಅಭ್ಯಾಸಗಳು','Habits to build together'),weak.length?'<ul style="margin:2px 0 0 18px;padding:0">'+weak.map(x=>`<li><b>${CHN[x.house][i]}:</b> ${CH[x.house][i]}</li>`).join('')+'</ul>':'')}
+   ${sec(L('ಹೆಚ್ಚು ಪ್ರೋತ್ಸಾಹ ಬೇಕಾದ ಕ್ಷೇತ್ರ','Where they need extra encouragement'),aims.length?`<div>${aims.map(x=>`${x.name} (${x.what})`).join('; ')}.</div>`:`<div>${L('ನಾಲ್ಕೂ ಕ್ಷೇತ್ರಗಳಲ್ಲಿ ಸಮತೋಲನ ಇದೆ.','The four areas look balanced.')}</div>`)}
+   ${sec(L('ಈಗಿನ ಹಂತ','Their phase now'),v?`<div>${nm[r[0]]} – ${nm[r[1]]} (${v.label}). ${tip}</div>`:'')}
+   <div class="mute" style="font-size:12px;margin-top:6px">${L('ಬಾಲ್ಯದಲ್ಲಿ ದಶೆಯ ಮಾತುಗಳು ಸಾಮಾನ್ಯ; ಪ್ರೀತಿ ಮತ್ತು ಸ್ಥಿರತೆಯೇ ಮುಖ್ಯ.','In childhood the dasha remarks are general; love and consistency matter most.')}</div></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('[data-pg]');if(!b)return;
+  const p=famLoad().find(x=>x.id===b.dataset.pg),out=document.getElementById('pg_'+b.dataset.pg);if(!p||!out)return;
+  if(out.innerHTML){out.innerHTML='';return}
+  out.innerHTML=`<div class="loading">${t('loading')}</div>`;
+  try{const jc=await post('/api/chart',{date:p.date,time:p.time,...p.place,lang,system:sysm});out.innerHTML=childGuideHtml(p,jc)}catch(x){out.innerHTML=err(x)}
+});
+function guideTab(j){return guideHtml('c_gd')+yearCard(j)+compassCard(j)+parentCard(j)}
+
+
+/* ---------------- Life report PDF (Summary + phases + year + compass) ---------------- */
+function lifePdf(j){
+  const kn=lang==='kn',L=(a,b)=>kn?a:b,td=iso(new Date()),lg=j.lagna||{},mo=(j.planets||[]).find(p=>p.key==='Moon')||{};
+  const strip=h=>String(h).replace(/<details class="dtl">/g,'<details class="dtl" open>').replace(/ id="[a-z]+"/g,'');
+  const el=document.createElement('div');el.id='jsum';el.className='lifepdf';
+  el.innerHTML=`<div class="js-ban"><div><b class="js-br">${L('ಜ್ಯೋತಿಷ್ಯ','Jyotishya')}</b><div>${L('ನನ್ನ ಜೀವನ ವರದಿ','My life report')}</div></div><div class="js-r">${td}</div></div>
+   <p class="js-m">${L('ಜನ್ಮ','Born')}: <b>${j.dasha.birth_dt.replace('T',' ').slice(0,16)}</b>${j.place?' · '+esc(j.place):''}<br>${L('ಲಗ್ನ','Lagna')}: <b>${lg.rasi||''}</b> · ${L('ಚಂದ್ರ','Moon')}: <b>${mo.rasi||''}</b> ${mo.nakshatra?'· <b>'+mo.nakshatra+'-'+mo.pada+'</b>':''}</p>
+   ${strip(lifeOnePage(j))}${strip(phasesCard(j))}${strip(yearCard(j))}${strip(compassCard(j))}
+   <p class="js-n">${L('ಇವು ಪ್ರವೃತ್ತಿಗಳು ಮತ್ತು ಅಭ್ಯಾಸ ಸೂಚನೆಗಳು; ಭವಿಷ್ಯವಾಣಿಯಲ್ಲ. ಲೆಕ್ಕಾಚಾರ: ಲಾಹಿರಿ ಅಯನಾಂಶ, ಸ್ವಿಸ್ ಎಫಿಮೆರಿಸ್.','These are tendencies and habit suggestions, not predictions. Calculated with Lahiri ayanamsa and the Swiss Ephemeris.')}</p>`;
+  const pg=document.createElement('style');pg.textContent='@page{size:A4;margin:12mm}';document.head.appendChild(pg);
+  document.body.appendChild(el);document.body.classList.add('psum');
+  const done=()=>{document.body.classList.remove('psum');el.remove();pg.remove();window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50);
+}
 function chartTabs(j){window.LA_J=j;
   DPH=j.dasha_phala||null;
   const vim=dashaTree(j.dasha,'vim','dtree'),yog=dashaTree(j.yogini,'yog','ytree');
-  return `<div class="seg" id="ctabs"><button data-p="sum" class="on">${t('tSum')}</button><button data-p="info">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button></div>
+  return `<div class="seg" id="ctabs"><button data-p="sum" class="on">${t('tSum')}</button><button data-p="info">${t('tInfo')}</button><button data-p="dasha">${t('tDasha')}</button><button data-p="av">${t('tAv')}</button><button data-p="bala">${t('tBala')}</button><button data-p="goch">${t('tGoch')}</button><button data-p="gd">${t('tGd')}</button></div>
   <div class="cp" id="cp-sum">${guideHtml('c_sum')}${lifeOnePage(j)}</div>
   <div class="cp" id="cp-info" hidden>${guideHtml('c_info')}${mineCard('c_info',j)}${(window.LA_J=j,lifeCard(j))}${report(j)}${yogaCard(j)}${bheshaCard(j)}${bbalaCard(j)}${bjNakCard(j)}${bjRasiCard(j)}${karmaCard(j)}${grahaCard(j)}${conjCard(j)}${remCard(j)}</div>
   <div class="cp" id="cp-dasha" hidden><div class="seg sm" id="dtabs"><button data-d="vim" class="on">${t('vimsh')}</button><button data-d="yog">${t('yogini')}</button></div>${guideHtml('c_dasha')}
@@ -1638,7 +1778,8 @@ function chartTabs(j){window.LA_J=j;
     <div id="dv-yog" hidden>${yoginiMine(j)}<div class="card"><h2>${t('yoginiFull')}</h2><div class="mute">${t('balance')}: ${j.yogini.balance_at_birth_years} ${t('yrs')}</div>${yog}</div></div></div>
   <div class="cp" id="cp-av" hidden>${guideHtml('c_av')}${mineCard('c_av',j)}${avView(j.ashtakavarga)}${avPhalaCard(j)}</div>
   <div class="cp" id="cp-bala" hidden>${guideHtml('c_bala')}${mineCard('c_bala',j)}${balaView(j.shadbala)}</div>
-  <div class="cp" id="cp-goch" hidden>${guideHtml('c_goch')}${mineCard('c_goch',j)}${phasesCard(j)}${gochView(j.gochara)}</div>`;
+  <div class="cp" id="cp-goch" hidden>${guideHtml('c_goch')}${mineCard('c_goch',j)}${phasesCard(j)}${gochView(j.gochara)}</div>
+  <div class="cp" id="cp-gd" hidden>${guideTab(j)}</div>`;
 }
 function foldCards(root){
   const kn=lang==='kn',L=(a,b)=>kn?a:b;
@@ -1682,9 +1823,9 @@ async function rInfo(){
   el.innerHTML=`<div class="loading">${t('loading')}</div>`;
   try{INFO=await get('/api/info',{lang})}catch(e){el.innerHTML=err(e);return}
   const works=INFO.works;
-  el.innerHTML=`<div class="seg" id="itabs"><button data-p="muh" class="on">${t('infoMuh')}</button><button data-p="goch">${t('infoGoch')}</button><button data-p="rasi">${t('infoRasi')}</button><button data-p="vakra">${t('infoVakra')}</button><button data-p="vastu">${t('infoVastu')}</button></div>
+  el.innerHTML=`<div class="seg" id="itabs"><button data-p="muh" class="on">${t('infoMuh')}</button><button data-p="goch">${t('infoGoch')}</button><button data-p="rasi">${t('infoRasi')}</button><button data-p="vakra">${t('infoVakra')}</button><button data-p="vastu">${t('infoVastu')}</button><button data-p="learn">${t('infoLearn')}</button><button data-p="about">${t('infoAbout')}</button></div>
    <div id="ip-muh"><div class="card"><label>${t('workT')}</label><select id="iw">${works.map(w=>`<option value="${w.key}">${w.name}</option>`).join('')}</select></div><div id="iwres"></div></div>
-   <div id="ip-goch" hidden></div><div id="ip-rasi" hidden></div><div id="ip-vakra" hidden></div><div id="ip-vastu" hidden></div><div class="note">${t('infoSrc')}</div>`;
+   <div id="ip-goch" hidden></div><div id="ip-rasi" hidden></div><div id="ip-vakra" hidden></div><div id="ip-vastu" hidden></div><div id="ip-learn" hidden></div><div id="ip-about" hidden></div><div class="note">${t('infoSrc')}</div>`;
   const showW=()=>{const w=works.find(x=>x.key===$('#iw').value);
     const nm=(a,m)=>`<b>${t('bestN')}:</b> ${a.join(', ')||'–'}${m&&m.length?`<br><b>${t('medN')}:</b> ${m.join(', ')}`:''}`;
     $('#iwres').innerHTML=`<div class="card"><h2>${w.name}</h2>
@@ -1702,10 +1843,110 @@ async function rInfo(){
   $('#ip-vastu').innerHTML=`<div class="card"><h2>${t('vastuH')}</h2><table class="tbl">${V.head.map(h=>`<tr><td>${h.months}</td><td><b>${h.dir}</b></td></tr>`).join('')}</table><div class="note">${t('vastuHN')}</div></div>
    <div class="card"><h2>${t('vastuD')}</h2><table class="tbl">${V.door_by_rasi.map(h=>`<tr><td>${h.rasis}</td><td><b>${h.dir}</b></td></tr>`).join('')}</table><div class="note">${t('vastuDN')}</div></div>
    <div class="card"><h2>${t('gowliT')}</h2><div class="xs"><table class="tbl av"><tr><th>${t('dirT')}</th>${WD.map(x=>`<th>${x}</th>`).join('')}</tr>${G.dirs.map((d,i)=>`<tr><td><b>${d}</b></td>${G.rows[i].map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div><div class="note">${t('gowliN')}</div></div>`;
+  wireLearn();
   $('#itabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     document.querySelectorAll('#itabs button').forEach(x=>x.classList.toggle('on',x===b));
-    ['muh','goch','rasi','vakra','vastu'].forEach(k=>$('#ip-'+k).hidden=b.dataset.p!==k)};
+    ['muh','goch','rasi','vakra','vastu','learn','about'].forEach(k=>$('#ip-'+k).hidden=b.dataset.p!==k)};
 }
+/* ---------------- Learn mode, About and accuracy, Backup ---------------- */
+const GLOS=[
+ ['ಪಂಚಾಂಗ','Panchang','ದಿನದ ಐದು ಅಂಗಗಳು: ತಿಥಿ, ವಾರ, ನಕ್ಷತ್ರ, ಯೋಗ, ಕರಣ.','The five limbs of a day: tithi, vara, nakshatra, yoga, karana.'],
+ ['ತಿಥಿ','Tithi','ಸೂರ್ಯ-ಚಂದ್ರರ ನಡುವಿನ 12 ಅಂಶ ಅಂತರ; ತಿಂಗಳಲ್ಲಿ 30 ತಿಥಿಗಳು.','The Moon–Sun gap in steps of 12 degrees; 30 tithis in a month.'],
+ ['ವಾರ','Vara','ವಾರದ ದಿನ; ಪ್ರತಿ ದಿನಕ್ಕೆ ಒಬ್ಬ ಗ್ರಹ ಅಧಿಪತಿ.','Weekday; each day is ruled by a planet.'],
+ ['ನಕ್ಷತ್ರ','Nakshatra','ಚಂದ್ರನು ಇರುವ 27 ಭಾಗಗಳಲ್ಲಿ ಒಂದು; ಪ್ರತಿಯೊಂದಕ್ಕೆ 4 ಪಾದ.','One of 27 divisions of the sky where the Moon stands; each has 4 padas.'],
+ ['ಯೋಗ (ಪಂಚಾಂಗ)','Yoga (panchang)','ಸೂರ್ಯ ಮತ್ತು ಚಂದ್ರರ ರೇಖಾಂಶಗಳ ಮೊತ್ತದಿಂದ ಬರುವ 27 ಭಾಗಗಳು.','27 divisions from the sum of the Sun\'s and Moon\'s longitudes.'],
+ ['ಕರಣ','Karana','ತಿಥಿಯ ಅರ್ಧ ಭಾಗ.','Half of a tithi.'],
+ ['ಪಕ್ಷ','Paksha','ಚಂದ್ರನ ಬೆಳೆಯುವ (ಶುಕ್ಲ) ಅಥವಾ ಕ್ಷೀಣಿಸುವ (ಕೃಷ್ಣ) ಹದಿನೈದು ದಿನ.','The fortnight of the waxing (shukla) or waning (krishna) Moon.'],
+ ['ಮಾಸ','Masa','ಚಾಂದ್ರ ತಿಂಗಳು; ಹಬ್ಬಗಳು ಇದನ್ನು ಅವಲಂಬಿಸಿವೆ.','The lunar month, on which festivals depend.'],
+ ['ಸಂವತ್ಸರ','Samvatsara','60 ವರ್ಷಗಳ ಚಕ್ರದ ಹೆಸರಿನ ವರ್ಷ.','A named year in the 60-year cycle.'],
+ ['ರಾಹುಕಾಲ','Rahu kala','ಹಗಲಿನ ಎಂಟನೇ ಒಂದು ಭಾಗ; ಹೊಸ ಕಾರ್ಯ ಆರಂಭಕ್ಕೆ ನಿಷಿದ್ಧ.','One eighth of the daytime; avoided for starting new work.'],
+ ['ಯಮಗಂಡ','Yamaganda','ಹಗಲಿನ ಇನ್ನೊಂದು ಅಶುಭ ಭಾಗ.','Another inauspicious part of the day.'],
+ ['ಗುಳಿಕ','Gulika','ಶನಿಯ ಉಪಗ್ರಹದ ಕಾಲ; ಶುಭ ಕಾರ್ಯಕ್ಕೆ ನಿಷಿದ್ಧ.','The period of Saturn\'s sub-planet; avoided for auspicious work.'],
+ ['ಅಭಿಜಿತ್ ಮುಹೂರ್ತ','Abhijit muhurta','ಮಧ್ಯಾಹ್ನದ ಸುತ್ತಲಿನ ಶುಭ ಕ್ಷಣ.','An auspicious window around midday.'],
+ ['ಚೌಘಡಿಯ','Choghadiya','ದಿನವನ್ನು ಎಂಟು ಭಾಗ ಮಾಡಿ ಶುಭ-ಅಶುಭ ಎಂದು ಗುರುತಿಸುವ ವಿಧಾನ.','Dividing the day into eight parts marked favourable or not.'],
+ ['ಮುಹೂರ್ತ','Muhurta','ಒಂದು ಕಾರ್ಯಕ್ಕೆ ಆಯ್ಕೆ ಮಾಡಿದ ಶುಭ ಸಮಯ.','A time chosen as suitable for an undertaking.'],
+ ['ರಾಶಿ','Rasi','12 ರಾಶಿಗಳಲ್ಲಿ ಒಂದು; ಪ್ರತಿ ರಾಶಿ 30 ಅಂಶ.','One of the 12 signs, each of 30 degrees.'],
+ ['ಲಗ್ನ','Lagna','ಹುಟ್ಟಿದ ಕ್ಷಣದಲ್ಲಿ ಪೂರ್ವದಲ್ಲಿ ಉದಯಿಸುತ್ತಿದ್ದ ರಾಶಿ; ನಿಮ್ಮ ಸ್ವಭಾವ ಮತ್ತು ದೇಹ.','The sign rising in the east at birth; your nature and body.'],
+ ['ಜನ್ಮ ರಾಶಿ','Janma rasi','ಹುಟ್ಟಿದಾಗ ಚಂದ್ರ ಇದ್ದ ರಾಶಿ; ನಿಮ್ಮ ಮನಸ್ಸು.','The sign of the Moon at birth; your mind.'],
+ ['ಭಾವ','Bhava (house)','ಜಾತಕದ 12 ಮನೆಗಳು; ಪ್ರತಿಯೊಂದೂ ಜೀವನದ ಒಂದು ಕ್ಷೇತ್ರ.','The 12 houses of the chart; each is an area of life.'],
+ ['ಭಾವೇಶ','Bhavesha','ಒಂದು ಮನೆಯ ಅಧಿಪತಿ ಗ್ರಹ.','The ruling planet of a house.'],
+ ['ಗ್ರಹ','Graha','ಒಂಬತ್ತು ಗ್ರಹಗಳು: ಸೂರ್ಯ, ಚಂದ್ರ, ಕುಜ, ಬುಧ, ಗುರು, ಶುಕ್ರ, ಶನಿ, ರಾಹು, ಕೇತು.','The nine grahas: Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu.'],
+ ['ಕಾರಕ','Karaka','ಒಂದು ವಿಷಯದ ಸಹಜ ಸೂಚಕ ಗ್ರಹ; ಉದಾ: ಗುರು ವಿದ್ಯೆ ಮತ್ತು ಮಕ್ಕಳಿಗೆ.','A planet that naturally signifies something, e.g. Jupiter for learning and children.'],
+ ['ಉಚ್ಚ','Uchcha (exalted)','ಗ್ರಹ ಅತಿ ಬಲಿಷ್ಠವಾಗಿರುವ ರಾಶಿ.','The sign where a planet is strongest.'],
+ ['ನೀಚ','Neecha (debilitated)','ಗ್ರಹ ದುರ್ಬಲವಾಗಿರುವ ರಾಶಿ.','The sign where a planet is weakest.'],
+ ['ಸ್ವಕ್ಷೇತ್ರ','Swakshetra','ಗ್ರಹ ತನ್ನದೇ ರಾಶಿಯಲ್ಲಿರುವುದು; ಬಲ ಹೆಚ್ಚು.','A planet in its own sign; extra strength.'],
+ ['ವಕ್ರಿ','Vakri (retrograde)','ಗ್ರಹ ಹಿಂದೆ ಚಲಿಸುವಂತೆ ಕಾಣುವುದು.','A planet appearing to move backwards.'],
+ ['ಅಸ್ತ','Asta (combust)','ಸೂರ್ಯನಿಗೆ ತುಂಬಾ ಹತ್ತಿರ ಬಂದು ಗ್ರಹ ಕ್ಷೀಣವಾಗುವುದು.','A planet weakened by being very close to the Sun.'],
+ ['ದೃಷ್ಟಿ','Drishti (aspect)','ಒಂದು ಗ್ರಹ ಬೇರೆ ಮನೆ ಅಥವಾ ಗ್ರಹದ ಮೇಲೆ ಬೀರುವ ಪ್ರಭಾವ.','The influence a planet casts on another house or planet.'],
+ ['ಯುತಿ','Yuti (conjunction)','ಎರಡು ಅಥವಾ ಹೆಚ್ಚು ಗ್ರಹಗಳು ಒಂದೇ ಮನೆಯಲ್ಲಿರುವುದು.','Two or more planets in the same house.'],
+ ['ಯೋಗ (ಜಾತಕ)','Yoga (chart)','ಗ್ರಹಗಳ ವಿಶೇಷ ಜೋಡಣೆ; ಫಲ ಅದರ ಸ್ವರೂಪದ ಮೇಲೆ.','A special planetary combination; its result depends on its nature.'],
+ ['ನವಾಂಶ','Navamsa','ಪ್ರತಿ ರಾಶಿಯ ಒಂಬತ್ತನೇ ಭಾಗದ ಚಾರ್ಟ್; ಗ್ರಹಗಳ ಆಂತರಿಕ ಬಲ ಮತ್ತು ದಾಂಪತ್ಯ.','The chart of ninth-parts of each sign; inner strength of planets and marriage.'],
+ ['ದಶೆ','Dasha','ಜೀವನದ ಗ್ರಹಾಧಾರಿತ ಅಧ್ಯಾಯ.','A planet-ruled chapter of life.'],
+ ['ಮಹಾದಶೆ','Mahadasha','ದೊಡ್ಡ ದಶೆ (6–20 ವರ್ಷ).','The main dasha (6–20 years).'],
+ ['ಭುಕ್ತಿ (ಅಂತರ್ದಶೆ)','Bhukti (antardasha)','ಮಹಾದಶೆಯೊಳಗಿನ ಉಪ-ಅವಧಿ.','A sub-period within a mahadasha.'],
+ ['ವಿಂಶೋತ್ತರಿ','Vimshottari','120 ವರ್ಷಗಳ ದಶಾ ಪದ್ಧತಿ; ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ ಆರಂಭ.','The 120-year dasha system starting from the birth star.'],
+ ['ಯೋಗಿನಿ ದಶೆ','Yogini dasha','36 ವರ್ಷಗಳ ದಶಾ ಪದ್ಧತಿ; ಎರಡನೇ ಅಭಿಪ್ರಾಯಕ್ಕೆ.','A 36-year dasha system, used as a second opinion.'],
+ ['ಗೋಚಾರ','Gochara (transit)','ಇಂದಿನ ಆಕಾಶದ ಗ್ರಹಗಳ ಸ್ಥಾನ, ಜನ್ಮ ಚಂದ್ರನಿಂದ ಎಣಿಸಿ.','Today\'s planetary positions counted from your birth Moon.'],
+ ['ಸಾಡೇಸಾತಿ','Sade Sati','ಶನಿ ಜನ್ಮ ರಾಶಿಯ 12, 1 ಮತ್ತು 2ನೇ ರಾಶಿಗಳಲ್ಲಿ ಸಂಚರಿಸುವ ಸುಮಾರು ಏಳೂವರೆ ವರ್ಷ.','The roughly seven and a half years when Saturn passes the 12th, 1st and 2nd signs from your Moon.'],
+ ['ಅಷ್ಟಕವರ್ಗ','Ashtakavarga','ರಾಶಿಗಳಿಗೆ ಗ್ರಹಗಳು ಕೊಡುವ ಅಂಕದ ಪದ್ಧತಿ.','The scoring of signs by the planets.'],
+ ['ಷಡ್ಬಲ','Shadbala','ಗ್ರಹದ ಆರು ವಿಧದ ಬಲ.','The six kinds of planetary strength.'],
+ ['ತಾರಾ ಬಲ','Tara Bala','ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ ಇಂದಿನ ನಕ್ಷತ್ರದ ಅನುಕೂಲ.','How suitable today\'s star is from your birth star.'],
+ ['ಚಂದ್ರ ಬಲ','Chandra Bala','ಜನ್ಮ ರಾಶಿಯಿಂದ ಇಂದಿನ ಚಂದ್ರನ ಅನುಕೂಲ.','How suitable today\'s Moon is from your birth sign.'],
+ ['ಅಷ್ಟಕೂಟ','Ashtakuta','ವಿವಾಹ ಹೊಂದಾಣಿಕೆಯ ಎಂಟು ಅಂಶಗಳ 36 ಗುಣ.','The eight factors, 36 points, of marriage matching.'],
+ ['ಕುಜ ದೋಷ','Kuja dosha','ಕುಜನ ಕೆಲವು ಸ್ಥಾನಗಳಿಂದ ಬರುವ ದೋಷ; ಹೊಂದಾಣಿಕೆಯಲ್ಲಿ ನೋಡುತ್ತಾರೆ.','A dosha from Mars in certain houses, checked in matching.'],
+ ['ಪುರುಷಾರ್ಥ','Purushartha','ಜೀವನದ ನಾಲ್ಕು ಗುರಿ: ಧರ್ಮ, ಅರ್ಥ, ಕಾಮ, ಮೋಕ್ಷ.','The four aims of life: dharma, artha, kama, moksha.'],
+ ['ಅಯನಾಂಶ','Ayanamsa','ವಸಂತ ಬಿಂದು ಮತ್ತು ನಕ್ಷತ್ರ ರಾಶಿಚಕ್ರದ ನಡುವಿನ ಅಂತರ; ಭಾರತೀಯ ಪದ್ಧತಿಯಲ್ಲಿ ಲಾಹಿರಿ.','The offset between the spring point and the star-based zodiac; Lahiri in the Indian system.'],
+ ['ಸಂಕಲ್ಪ','Sankalpa','ಪೂಜೆಯ ಆರಂಭದಲ್ಲಿ ಕಾಲ ಮತ್ತು ಸ್ಥಳವನ್ನು ಹೇಳುವ ಪ್ರತಿಜ್ಞೆ.','The statement of time and place at the start of a ritual.'],
+ ['ಶ್ರಾದ್ಧ','Shraddha','ಪಿತೃಗಳಿಗೆ ತಿಥಿಯಂದು ಮಾಡುವ ಕರ್ಮ.','The rite for ancestors, done on the tithi.']];
+const COURSE=[
+ [['ದಿನ 1: ಪಂಚಾಂಗ ಓದುವುದು','Day 1: Reading the panchang'],['ಪಂಚಾಂಗ ದಿನದ ಐದು ಅಂಗಗಳನ್ನು ಹೇಳುತ್ತದೆ. ತಿಥಿ ಚಂದ್ರನ ಹಂತ, ನಕ್ಷತ್ರ ಚಂದ್ರ ಇರುವ ತಾರಾಪುಂಜ, ಯೋಗ ಮತ್ತು ಕರಣ ಸೂಕ್ಷ್ಮ ವಿಭಾಗಗಳು. ಶುಭ ಮತ್ತು ಅಶುಭ ಕಾಲಗಳು ಹೊಸ ಕಾರ್ಯ ಆರಂಭಕ್ಕೆ ಮಾರ್ಗದರ್ಶಿ.','The panchang gives the five limbs of the day. Tithi is the Moon\'s phase, nakshatra the star group the Moon is in, and yoga and karana finer divisions. Good and avoid windows guide when to begin new work.'],['ಇಂದಿನ ಟ್ಯಾಬ್ ತೆರೆದು ಇಂದಿನ ತಿಥಿ ಮತ್ತು ನಕ್ಷತ್ರ ಗುರುತಿಸಿ.','Open the Today tab and note today\'s tithi and nakshatra.']],
+ [['ದಿನ 2: ರಾಶಿ, ಲಗ್ನ ಮತ್ತು ಭಾವ','Day 2: Signs, lagna and houses'],['ಆಕಾಶವನ್ನು 12 ರಾಶಿಗಳಾಗಿ ಭಾಗಿಸಲಾಗಿದೆ. ಹುಟ್ಟಿದ ಕ್ಷಣದಲ್ಲಿ ಉದಯಿಸುತ್ತಿದ್ದ ರಾಶಿ ಲಗ್ನ; ಅಲ್ಲಿಂದ ಎಣಿಸಿದ 12 ಮನೆಗಳು (ಭಾವ) ಜೀವನದ 12 ಕ್ಷೇತ್ರಗಳನ್ನು ಸೂಚಿಸುತ್ತವೆ.','The sky is split into 12 signs. The sign rising at birth is the lagna; the 12 houses counted from it stand for 12 areas of life.'],['ಜಾತಕ ಟ್ಯಾಬ್‌ನಲ್ಲಿ "ಮಾಹಿತಿ" ತೆರೆದು "ಜೀವನದ ಕ್ಷೇತ್ರಗಳು" ಓದಿ.','In the Chart tab open "Info" and read "Life areas".']],
+ [['ದಿನ 3: ಗ್ರಹಗಳು','Day 3: The planets'],['ಒಂಬತ್ತು ಗ್ರಹಗಳು ಒಂಬತ್ತು ಶಕ್ತಿಗಳು: ಸೂರ್ಯ ಚೈತನ್ಯ, ಚಂದ್ರ ಮನಸ್ಸು, ಕುಜ ಧೈರ್ಯ, ಬುಧ ಬುದ್ಧಿ, ಗುರು ಮಾರ್ಗದರ್ಶನ, ಶುಕ್ರ ಸುಖ, ಶನಿ ಶಿಸ್ತು. ಪ್ರತಿ ಗ್ರಹದ ಬಲ ಷಡ್ಬಲದಲ್ಲಿ ಕಾಣುತ್ತದೆ.','The nine planets are nine energies: Sun vitality, Moon mind, Mars courage, Mercury intellect, Jupiter guidance, Venus comfort, Saturn discipline. Each planet\'s strength shows in Shadbala.'],['"ಬಲ" ಟ್ಯಾಬ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಅತಿ ಬಲಿಷ್ಠ ಗ್ರಹ ಯಾವುದು ಎಂದು ನೋಡಿ.','In the "Bala" tab find your strongest planet.']],
+ [['ದಿನ 4: ಚಂದ್ರ ಮತ್ತು ನಕ್ಷತ್ರ','Day 4: The Moon and your star'],['ಭಾರತೀಯ ಜ್ಯೋತಿಷ್ಯದಲ್ಲಿ ಚಂದ್ರನೇ ಮನಸ್ಸು. ನಿಮ್ಮ ಜನ್ಮ ರಾಶಿ ಮತ್ತು ನಕ್ಷತ್ರ ನಿಮ್ಮ ಸ್ವಭಾವ, ತಾರಾ ಬಲ ಮತ್ತು ಚಂದ್ರ ಬಲಕ್ಕೆ ಆಧಾರ.','In Indian astrology the Moon is the mind. Your birth sign and star are the base of your temperament, Tara Bala and Chandra Bala.'],['"ಇಂದು" ಟ್ಯಾಬ್‌ನಲ್ಲಿ ನಿಮ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ರಾಶಿ ಆರಿಸಿ ಇಂದಿನ ತಾರಾ ಬಲ ನೋಡಿ.','In the Today tab choose your star and sign and see today\'s Tara Bala.']],
+ [['ದಿನ 5: ದಶೆ ಮತ್ತು ಭುಕ್ತಿ','Day 5: Dasha and bhukti'],['ದಶೆ ಜೀವನದ ಅಧ್ಯಾಯಗಳು. ಮಹಾದಶೆ ಮೂಲ ಸ್ವರ, ಭುಕ್ತಿ ಆ ಕಾಲದ ಛಾಯೆ. ಹಸಿರು, ಹಳದಿ, ಕೆಂಪು ಬಣ್ಣಗಳು ಅವಧಿಯ ಸ್ವರೂಪ ತೋರಿಸುತ್ತವೆ; ಕೆಂಪು ಎಂದರೆ ಎಚ್ಚರ ಮತ್ತು ಸಲಹೆ ಪಡೆಯುವ ಕಾಲ.','Dashas are the chapters of life. The mahadasha is the main tone and the bhukti its shade. Green, amber and red show the character of a period; red means care and taking advice.'],['"ದಶಾ" ಟ್ಯಾಬ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಈಗಿನ ಅವಧಿಯ "ಮಾಡಿ / ತಪ್ಪಿಸಿ" ಓದಿ.','In the Dasha tab read the Do and Avoid for your current period.']],
+ [['ದಿನ 6: ಗೋಚಾರ ಮತ್ತು ದೊಡ್ಡ ಹಂತಗಳು','Day 6: Transits and big seasons'],['ಜಾತಕ ಹುಟ್ಟಿನ ಚಿತ್ರ; ಗೋಚಾರ ಇಂದಿನ ಹವಾಮಾನ. ಶನಿ ಮತ್ತು ಗುರು ನಿಧಾನವಾಗಿ ಚಲಿಸುವುದರಿಂದ ವರ್ಷಗಟ್ಟಲೆ ಜೀವನದ ಹಂತಗಳನ್ನು ಸೂಚಿಸುತ್ತವೆ. ಅಷ್ಟಕವರ್ಗ ಸಂಚಾರ ಸುಲಭವೇ ಕಠಿಣವೇ ಎಂದು ಹೇಳುತ್ತದೆ.','The chart is the picture at birth and gochara is today\'s weather. Saturn and Jupiter move slowly and mark seasons of years. Ashtakavarga shows whether a transit is easy or demanding.'],['"ಗೋಚಾರ" ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಶನಿ-ಗುರುವಿನ ಹಂತಗಳ ಕಾರ್ಡ್ ಓದಿ.','In the Gochara tab read the Saturn and Jupiter phases card.']],
+ [['ದಿನ 7: ಎಲ್ಲವನ್ನೂ ಜೀವನಕ್ಕೆ ಜೋಡಿಸಿ','Day 7: Bringing it into life'],['ಸಾರಾಂಶ ಪುಟ ಎಲ್ಲವನ್ನೂ ಒಟ್ಟುಗೂಡಿಸುತ್ತದೆ: ನಿಮ್ಮ ಬಲಗಳು, ಬೆಳೆಯಬೇಕಾದ ಕ್ಷೇತ್ರಗಳು ಮತ್ತು ಹೊಣೆಗಳು. ಒಂದು ತಿಂಗಳಿಗೆ ಒಂದೇ ಅಭ್ಯಾಸ ಆರಿಸಿ, ತಿಂಗಳ ಕೊನೆಗೆ ಹೊಂದಿತೇ ಎಂದು ಗಮನಿಸಿ; ಇದೇ ನಿಜವಾದ ಕಲಿಕೆ.','The Summary page brings it together: your strengths, where to grow and your responsibilities. Choose one habit a month and notice at month end whether it fit; that is the real learning.'],['"ಸಾರಾಂಶ" ಟ್ಯಾಬ್ ಓದಿ ಮತ್ತು "ದಶಾ" ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಈ ತಿಂಗಳ ಅಭ್ಯಾಸ ಉಳಿಸಿ.','Read the Summary tab and save this month\'s practice in the Dasha tab.']]];
+function learnHtml(){
+  const kn=lang==='kn',i=kn?0:1,L=(a,b)=>kn?a:b;let done;try{done=JSON.parse(localStorage.getItem('learn')||'[]')}catch(e){done=[]}
+  const course=COURSE.map((d,k)=>`<details class="dtl" style="margin:6px 0"><summary><b>${done.includes(k)?'✓ ':''}${d[0][i]}</b></summary><p>${d[1][i]}</p><p><b>${L('ಇಂದು ಮಾಡಿ','Try today')}:</b> ${d[2][i]}</p><button class="btn" type="button" data-lrn="${k}" style="width:auto;margin:4px 0;padding:6px 14px">${done.includes(k)?L('ಗುರುತು ತೆಗೆಯಿರಿ','Unmark'):L('ಮುಗಿಯಿತು','Mark done')}</button></details>`).join('');
+  const g=GLOS.slice().sort((a,b)=>a[i].localeCompare(b[i],kn?'kn':'en')).map(x=>`<div class="glr" style="padding:7px 0;border-top:1px solid rgba(79,107,84,.15)" data-s="${(x[0]+' '+x[1]+' '+x[2]+' '+x[3]).toLowerCase().replace(/"/g,'')}"><b>${x[i]}</b> <span class="mute">${kn?x[1]:x[0]}</span><div>${x[2+i]}</div></div>`).join('');
+  return `<div class="card"><h2>${L('7 ದಿನಗಳ ಕಲಿಕೆ','7-day course')}</h2><div class="mute">${L('ದಿನಕ್ಕೆ ಐದು ನಿಮಿಷ: ಈ ಆ್ಯಪ್‌ನ ಜಾತಕವನ್ನು ನೀವೇ ಓದಲು ಕಲಿಯಿರಿ.','Five minutes a day to learn to read your own chart in this app.')} ${done.length}/7 ${L('ಮುಗಿದಿದೆ','done')}.</div>${course}</div>
+   <div class="card"><h2>${L('ಪದಕೋಶ','Glossary')}</h2><input id="gsq" type="search" placeholder="${L('ಪದ ಹುಡುಕಿ','Search a term')}">${g}</div>`;
+}
+function aboutHtml(){
+  const L=(a,b)=>lang==='kn'?a:b,sec=(h,b)=>`<h3 style="margin:14px 0 6px;font-size:15px;color:var(--brand)">${h}</h3>${b}`,ul=a=>'<ul style="margin:4px 0 0 18px;padding:0">'+a.map(x=>`<li style="margin:3px 0">${x}</li>`).join('')+'</ul>';
+  return `<div class="card"><h2>${L('ಈ ಆ್ಯಪ್ ಬಗ್ಗೆ ಮತ್ತು ನಿಖರತೆ','About this app and its accuracy')}</h2>
+   ${sec(L('ಲೆಕ್ಕಾಚಾರ ಹೇಗೆ','How things are calculated'),ul([L('ಗ್ರಹಗಳ ಸ್ಥಾನ: ಸ್ವಿಸ್ ಎಫಿಮೆರಿಸ್, ಲಾಹಿರಿ ಅಯನಾಂಶ.','Planet positions: Swiss Ephemeris with the Lahiri ayanamsa.'),L('ಪಂಚಾಂಗ: ಕನ್ನಡ ಸಂಪ್ರದಾಯದ ಆಧಾರವಾಗಿ ಒಂಟಿಕೊಪ್ಪಲ್ ಪಂಚಾಂಗ; ಆಧುನಿಕ ಲೆಕ್ಕವನ್ನೂ ಆಯ್ಕೆ ಮಾಡಬಹುದು. ಎರಡರ ನಡುವೆ ಕೆಲವು ನಿಮಿಷಗಳ ವ್ಯತ್ಯಾಸ ಬರಬಹುದು; ಯಾವುದನ್ನು ಬಳಸಿದೆ ಎಂದು ಆ್ಯಪ್ ಹೇಳುತ್ತದೆ.','Panchang: the Ontikoppal panchanga is the basis for the Kannada tradition; a modern calculation can also be chosen. A few minutes of difference may appear between the two, and the app says which one it used.'),L('ದಶೆಯ ದಿನಾಂಕಗಳು ಜನ್ಮ ಚಂದ್ರನ ನಿಖರ ಸ್ಥಾನದಿಂದ ಬರುತ್ತವೆ; ಹುಟ್ಟಿದ ಸಮಯದ ನಿಖರತೆ ಮುಖ್ಯ.','Dasha dates come from the exact birth Moon, so the accuracy of the birth time matters.'),L('ಲಗ್ನ ಸುಮಾರು ಪ್ರತಿ ಎರಡು ಗಂಟೆಗೆ ಬದಲಾಗುತ್ತದೆ; ಆದ್ದರಿಂದ ಜನ್ಮ ಸಮಯ ಮತ್ತು ಸ್ಥಳ ನಿಖರವಾಗಿರಲಿ.','The lagna changes about every two hours, so birth time and place should be exact.')]))}
+   ${sec(L('ಫಲ ಹೇಗೆ ಬರುತ್ತದೆ','How the readings are made'),`<div>${L('ಶಾಸ್ತ್ರೀಯ ಗ್ರಂಥಗಳ ನಿಯಮಗಳನ್ನು ನಿಮ್ಮ ಜಾತಕಕ್ಕೆ ಅನ್ವಯಿಸಿ ಸರಳ ಮಾತಿನಲ್ಲಿ ಹೇಳಲಾಗುತ್ತದೆ. ಅಲ್ಲಿ ಯಾವುದೇ ವ್ಯಕ್ತಿಯ ಊಹೆ ಇಲ್ಲ; ಒಂದೇ ಜಾತಕಕ್ಕೆ ಯಾವಾಗಲೂ ಒಂದೇ ಫಲ ಬರುತ್ತದೆ.','Rules from the classical texts are applied to your chart and put in plain words. No one\'s guesswork is involved; the same chart always gives the same reading.')}</div>`)}
+   ${sec(L('ಈ ಆ್ಯಪ್ ಮಾಡುವುದಿಲ್ಲ','What this app does not do'),ul([L('ಘಟನೆಗಳ ದಿನಾಂಕ, ಮದುವೆ ಅಥವಾ ಕೆಲಸದ ಸಮಯದ ಭವಿಷ್ಯ ಹೇಳುವುದಿಲ್ಲ. ಇಂಥ ನಿಯಮಗಳನ್ನು ನಿಜ ಜೀವನದ ಘಟನೆಗಳ ಮೇಲೆ ಪರೀಕ್ಷಿಸಿದಾಗ ಅವು ಆಕಸ್ಮಿಕಕ್ಕಿಂತ ಉತ್ತಮವಾಗಿರಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅವನ್ನು ಸೇರಿಸಿಲ್ಲ.','It does not predict dates of events, marriage or job changes. When such rules were tested against real life events they did no better than chance, so they are left out.'),L('ಆರೋಗ್ಯ, ಆಯುಸ್ಸು ಅಥವಾ ಸಾವಿನ ಬಗ್ಗೆ ಭವಿಷ್ಯ ಹೇಳುವುದಿಲ್ಲ.','It does not predict health, lifespan or death.'),L('ಜಾಹೀರಾತು, ಹಣ ಪಾವತಿಸಿದ ಸಲಹೆ ಅಥವಾ ರತ್ನ ಮಾರಾಟ ಇಲ್ಲ.','There are no ads, paid consultations or gemstone sales.')]))}
+   ${sec(L('ಇದನ್ನು ಹೇಗೆ ಬಳಸಿ','How best to use it'),`<div>${L('ಜ್ಯೋತಿಷ್ಯಕ್ಕೆ ಘಟನೆಗಳನ್ನು ಊಹಿಸುವ ವೈಜ್ಞಾನಿಕ ಸಾಬೀತು ಇಲ್ಲ. ಇಲ್ಲಿನ ಫಲಗಳನ್ನು ಸ್ವ-ಚಿಂತನೆ ಮತ್ತು ಅಭ್ಯಾಸಗಳಿಗೆ ಆಧಾರವಾಗಿ ಬಳಸಿ; ದೊಡ್ಡ ನಿರ್ಧಾರಗಳನ್ನು ನಿಮ್ಮ ವಿವೇಚನೆ ಮತ್ತು ಹಿರಿಯರ ಸಲಹೆಯಿಂದ ತೆಗೆದುಕೊಳ್ಳಿ.','There is no scientific proof that astrology predicts events. Use these readings as a basis for reflection and habits, and make big decisions with your own judgement and the advice of elders.')}</div>`)}
+   ${sec(L('ಗೌಪ್ಯತೆ','Privacy'),`<div>${L('ಉಳಿಸಿದ ಕುಟುಂಬ ವಿವರ, ಮಾಸಿಕ ಅಭ್ಯಾಸ ಮತ್ತು ಆಯ್ಕೆಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ. ಜಾತಕ ಲೆಕ್ಕಕ್ಕಾಗಿ ಜನ್ಮ ವಿವರ ಸರ್ವರ್‌ಗೆ ಹೋಗುತ್ತದೆ, ಆದರೆ ಆ್ಯಪ್ ಅದನ್ನು ಉಳಿಸುವುದಿಲ್ಲ.','Saved family details, monthly practice and settings stay on this phone. Birth details go to the server only to calculate the chart, and the app does not keep them.')}</div>`)}</div>
+   <div class="card"><h2>${L('ಬ್ಯಾಕಪ್ ಮತ್ತು ಮರುಸ್ಥಾಪನೆ','Backup and restore')}</h2><div class="mute">${L('ನಿಮ್ಮ ಕುಟುಂಬ ವಿವರ ಮತ್ತು ಮಾಸಿಕ ಅಭ್ಯಾಸ ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುವುದರಿಂದ, ಫೋನ್ ಬದಲಿಸುವ ಮೊದಲು ಬ್ಯಾಕಪ್ ತೆಗೆದಿಡಿ.','Your family details and monthly practice live only on this phone, so keep a backup before changing phones.')}</div>
+    <button class="btn" id="bkx" type="button">${L('ಬ್ಯಾಕಪ್ ಫೈಲ್ ಉಳಿಸಿ','Save a backup file')}</button>
+    <label style="margin-top:10px">${L('ಬ್ಯಾಕಪ್ ಫೈಲ್‌ನಿಂದ ಮರುಸ್ಥಾಪಿಸಿ','Restore from a backup file')}</label><input type="file" id="bki" accept="application/json,.json"><div id="bkm" class="note"></div></div>`;
+}
+const BK_KEYS=/^(fam|jr_log|mystar|myrasi|city|lang|sys|learn|g_[a-z_]+)$/;
+function bkExport(){
+  const o={app:'jyotishya',v:1,at:new Date().toISOString(),data:{}};
+  try{for(let k=0;k<localStorage.length;k++){const key=localStorage.key(k);if(BK_KEYS.test(key))o.data[key]=localStorage.getItem(key)}}catch(e){}
+  const b=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jyotishya-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function bkImport(file,msg){
+  const L=(a,b)=>lang==='kn'?a:b,r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||o.app!=='jyotishya'||typeof o.data!=='object')throw 0;let n=0;
+      Object.keys(o.data).forEach(k=>{if(!BK_KEYS.test(k)||typeof o.data[k]!=='string')return;if(/^(fam|jr_log|learn)$/.test(k)){try{if(!Array.isArray(JSON.parse(o.data[k])))return}catch(e){return}}localStorage.setItem(k,o.data[k]);n++});
+      msg.textContent=L(`${n} ಅಂಶಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ. ಆ್ಯಪ್ ಮರುಲೋಡ್ ಆಗುತ್ತದೆ.`,`${n} items restored. The app will reload.`);setTimeout(()=>location.reload(),1200)
+    }catch(e){msg.textContent=L('ಇದು ಮಾನ್ಯ ಬ್ಯಾಕಪ್ ಫೈಲ್ ಅಲ್ಲ.','This is not a valid backup file.')}};
+  r.readAsText(file);
+}
+function wireLearn(){
+  const lr=document.getElementById('ip-learn');if(lr){lr.innerHTML=learnHtml();
+    lr.onclick=e=>{const b=e.target.closest('[data-lrn]');if(!b)return;let d;try{d=JSON.parse(localStorage.getItem('learn')||'[]')}catch(x){d=[]}const k=+b.dataset.lrn;d=d.includes(k)?d.filter(x=>x!==k):d.concat(k);try{localStorage.setItem('learn',JSON.stringify(d))}catch(x){};const open=[...lr.querySelectorAll('details.dtl')].map(x=>x.open),q=(lr.querySelector('#gsq')||{}).value||'';lr.innerHTML=learnHtml();lr.querySelectorAll('details.dtl').forEach((x,i)=>x.open=open[i]);const s=lr.querySelector('#gsq');if(s){s.value=q;lr.oninput({target:s})}};
+    lr.oninput=e=>{if(e.target.id!=='gsq')return;const q=e.target.value.trim().toLowerCase();lr.querySelectorAll('.glr').forEach(r=>r.hidden=q&&!r.dataset.s.includes(q))};
+    const s=lr.querySelector('#gsq');if(s)s.oninput=()=>lr.oninput({target:s})}
+  const ab=document.getElementById('ip-about');if(ab){ab.innerHTML=aboutHtml();ab.querySelector('#bkx').onclick=bkExport;ab.querySelector('#bki').onchange=e=>{const f=e.target.files[0];if(f)bkImport(f,ab.querySelector('#bkm'))}}
+}
+
 /* ---------------- Chart ---------------- */
 /* ---------------- Family profiles (saved only on this phone) + "how we fit" ---------------- */
 const FREL=[['self','ನಾನು','Me'],['spouse','ಸಂಗಾತಿ','Spouse'],['son','ಮಗ','Son'],['daughter','ಮಗಳು','Daughter'],['father','ತಂದೆ','Father'],['mother','ತಾಯಿ','Mother'],['brother','ಸಹೋದರ','Brother'],['sister','ಸಹೋದರಿ','Sister'],['friend','ಸ್ನೇಹಿತ','Friend'],['other','ಇತರರು','Other']];
@@ -1833,10 +2074,10 @@ function rChart(){
       res.innerHTML=famSaveForm()+`<div class="card"><h2>${t('lagna')}: ${j.lagna.rasi} · ${j.lagna.nakshatra}-${j.lagna.pada}</h2><div class="sc">${g}</div>
       <div class="mute" style="margin-top:8px"><b>${t('chartKey')}:</b> ${j.planets.map(p=>`<b>${ABB[p.key][lang==='kn'?1:0]}</b> = ${p.planet}`).join(' · ')}</div></div>
       <div class="mute" style="margin:4px 2px">${j.system==='ontikoppal'?t('chOntNote'):(j.system_requested==='ontikoppal'?t('sysFall'):t('chModNote'))}</div>
-      <div class="noprint"><button class="btn" id="jsumBtn" type="button">↓ ${lang==='kn'?'ಜಾತಕ ಸಾರಾಂಶ PDF':'Jataka summary PDF'}</button></div>
+      <div class="noprint"><button class="btn" id="lifeBtn" type="button">↓ ${lang==='kn'?'ಜೀವನ ವರದಿ PDF':'Life report PDF'}</button><button class="btn" id="jsumBtn" type="button">↓ ${lang==='kn'?'ಜಾತಕ ಸಾರಾಂಶ PDF':'Jataka summary PDF'}</button></div>
       ${chartTabs(j)}
       <div class="note">Lahiri ayanamsa ${j.ayanamsa_value}° · whole-sign houses.</div>`;
-      res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';famWireSave(res);wireChartTabs(res);const jb=res.querySelector('#jsumBtn');if(jb)jb.onclick=()=>summaryPdf(j);
+      res.querySelector('.sc').style.gridTemplateRows='repeat(4,70px)';famWireSave(res);wireChartTabs(res);const jb=res.querySelector('#jsumBtn');if(jb)jb.onclick=()=>summaryPdf(j);const lb=res.querySelector('#lifeBtn');if(lb)lb.onclick=()=>lifePdf(j);
     }catch(e){res.innerHTML=err(e)}
   };
 }

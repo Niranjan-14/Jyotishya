@@ -143,7 +143,7 @@ def compute(moon_rasi_no, when, tz, lang="en"):
             if b >= jd:
                 break
     out["saturn"] = {"house": house, "rasi": rn(cur[0]), "kind": kind, "title": title, "about": about, "do": do, "avoid": av,
-                     "since": _fmt(cur[1], tz, kn), "until": _fmt(cur[2], tz, kn), "timeline": tl, "sade_sati": ss}
+                     "since": _fmt(cur[1], tz, kn), "until": _fmt(cur[2], tz, kn), "until_iso": A.from_jd(cur[2], tz).date().isoformat(), "timeline": tl, "sade_sati": ss}
 
     # ---------- Jupiter ----------
     jsegs = _sign_segments(A.JUPITER, jd - 365 * 13, jd + 365 * 13, 3)
@@ -159,7 +159,7 @@ def compute(moon_rasi_no, when, tz, lang="en"):
                       "title": L(kn, "ಗುರು ಅನುಕೂಲ ಸ್ಥಾನದಲ್ಲಿ" if good else "ಗುರು ಮಿಶ್ರ ಸ್ಥಾನದಲ್ಲಿ", "Jupiter in a supportive place" if good else "Jupiter in a middling place"),
                       "about": (L(kn, "ಗುರು ಅನುಕೂಲ ಸ್ಥಾನದಲ್ಲಿದ್ದಾನೆ: ", "Jupiter is in a supportive place: ") + JUP_GOOD[jh][i] + "." if good else JUP_MIX[i]),
                       "do": (JUP_GOOD_DO[i] if good else JUP_MIX_DO[i]), "avoid": (JUP_GOOD_AV[i] if good else JUP_MIX_AV[i]),
-                      "since": _fmt(jcur[1], tz, kn), "until": _fmt(jcur[2], tz, kn), "next_good": nxt}
+                      "since": _fmt(jcur[1], tz, kn), "until": _fmt(jcur[2], tz, kn), "until_iso": A.from_jd(jcur[2], tz).date().isoformat(), "next_good": nxt}
     return out
 
 
