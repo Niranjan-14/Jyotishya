@@ -2594,7 +2594,7 @@ function prashnaCalc(c,mystar,myrasi){
 let PS={topic:'general',rasi:0,c:[0,0,0],done:false};
 function prashBody(el){
   const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
-  const topics=[['general',L('ಸಾಮಾನ್ಯ','General')],['marriage',L('ವಿವಾಹ','Marriage')],['job',L('ಉದ್ಯೋಗ','Job')],['property',L('ಆಸ್ತಿ, ಮನೆ','Property')],['travel',L('ಪ್ರಯಾಣ','Travel')],['lost',L('ಕಳೆದುಹೋದ ವಸ್ತು','Lost item')],['child',L('ಸಂತಾನ','Children')],['well',L('ನೀರು, ಬಾವಿ','Water, well')]];
+  const topics=[['general',L('ಸಾಮಾನ್ಯ','General')],['marriage',L('ವಿವಾಹ','Marriage')],['job',L('ಉದ್ಯೋಗ','Job')],['property',L('ಆಸ್ತಿ, ಮನೆ','Property')],['travel',L('ಪ್ರಯಾಣ','Travel')],['lost',L('ಕಳೆದುಹೋದ ವಸ್ತು','Lost item')],['child',L('ಸಂತಾನ','Children')],['well',L('ನೀರು, ಬಾವಿ','Water, well')],['rain',L('ಮಳೆ','Rainfall')]];
   const rs=RASIS[K];
   el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${L('ಅಷ್ಟಮಂಗಲ ಪ್ರಶ್ನೆ','Ashtamangala Prashna')}</h3>
   <details style="margin:8px 0"><summary style="cursor:pointer;font-size:14px"><b>${L('ಬಳಸುವ ಕ್ರಮ','How to use')}</b></summary><ol style="margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.55">
@@ -2815,6 +2815,38 @@ function koopaChakra(j,pj,n){
    <div style="margin-top:8px;font-size:14px">${L('ದಿನಾರ್ಧ ನಕ್ಷತ್ರ','Dinarsha')}: ${NAKS[K][din]} · ${L('ಉದಯ ನಕ್ಷತ್ರ','Udaya nakshatra')}: ${NAKS[K][udaya]}</div>${rows}
    <div class="mute" style="font-size:12px;margin-top:8px">${L('ನಿಮ್ಮ ನಿವೇಶನವನ್ನು ಚೌಕಗಳಾಗಿ ಭಾಗಿಸಿ ಆ ದಿಕ್ಕಿನ ಭಾಗದಲ್ಲಿ ಹುಡುಕಿ. ಭೂಜಲ ತಜ್ಞರ ಸಲಹೆಯೊಂದಿಗೆ ಬಳಸಿ.','Divide your plot by that direction and look in that part. Use it along with a groundwater expert\'s advice.')}</div></div>`;
 }
+function rainReading(j,ar){
+  const L=(a,b)=>lang==='kn'?a:b,P={};j.planets.forEach(p=>P[p.key]=p);
+  const lag=j.lagna.rasi_no,hs=p=>((p.rasi_no-lag+12)%12)+1;
+  const asp={Jupiter:[5,7,9],Mars:[4,7,8],Saturn:[3,7,10]};
+  const reach=(p,r)=>{const d=((r-p.rasi_no+12)%12)+1;return d===1||(asp[p.key]||[7]).includes(d)};
+  const W=[2,4,6,7,8,11,12],PR=[1,2,4,9,10];
+  const {Sun,Moon,Mars,Mercury,Jupiter,Venus,Saturn,Rahu}=P;
+  const ben=[Jupiter,Venus,Mercury,Moon],mal=[Sun,Mars,Saturn,Rahu];
+  const wp=[Moon,Venus].concat([Mercury,Jupiter].filter(p=>W.includes(p.rasi_no)));
+  const more=[],less=[];
+  if(W.includes(lag)&&W.includes(Moon.rasi_no)&&W.includes(Venus.rasi_no)&&(Moon.rasi_no===lag||Venus.rasi_no===lag||true))more.push(L('ಲಗ್ನ, ಚಂದ್ರ, ಶುಕ್ರ ಮೂರೂ ಜಲರಾಶಿಗಳಲ್ಲಿ','Lagna, Moon and Venus all in watery signs'));
+  if(reach(Venus,ar)&&reach(Moon,ar))more.push(L('ಆರೂಢ ರಾಶಿಗೆ ಶುಕ್ರ ಮತ್ತು ಚಂದ್ರರ ದೃಷ್ಟಿ','Venus and Moon both influence the Arudha sign'));
+  if((W.includes(ar)||W.includes(lag))&&wp.some(p=>reach(p,ar)||reach(p,lag)))more.push(L('ಜಲರಾಶಿ ಮತ್ತು ಜಲಕಾರಕ ಗ್ರಹದ ಸಂಬಂಧ','A watery sign linked with a watery planet'));
+  if(PR.includes(ar)&&PR.includes(lag))more.push(L('ಆರೂಢ ಮತ್ತು ಲಗ್ನ ಎರಡೂ ಪೃಷ್ಠೋದಯ','Arudha and Lagna both Prishtodaya signs'));
+  const angBen=ben.filter(p=>[1,4,7,10].includes(hs(p))&&(p.key!=='Moon'||true));
+  if(angBen.length>=2)more.push(L('ಕೇಂದ್ರಗಳಲ್ಲಿ ಶುಭ ಗ್ರಹಗಳ ಬಲ','Benefics placed in the angles'));
+  const cj=(a,b)=>a.rasi_no===b.rasi_no;
+  if(cj(Mercury,Jupiter)||cj(Mercury,Venus)||cj(Jupiter,Venus))more.push(L('ಬುಧ, ಗುರು, ಶುಕ್ರರಲ್ಲಿ ಎರಡು ಒಂದೇ ರಾಶಿಯಲ್ಲಿ','Two of Mercury, Jupiter and Venus together'));
+  if(reach(Mercury,lag)&&!W.includes(lag))less.push(L('ಬುಧನ ಸಂಬಂಧ ಲಗ್ನಕ್ಕೆ: ಗಾಳಿ, ಮಳೆ ಕಡಿಮೆ','Mercury linked with the Lagna: wind rather than rain'));
+  const angMal=[Mars,Mercury,Saturn,Rahu].filter(p=>[1,4,7,10].includes(hs(p)));
+  if(angMal.length>=2&&angBen.length<2)less.push(L('ಕೇಂದ್ರಗಳಲ್ಲಿ ಪಾಪ ಗ್ರಹಗಳು: ಮೋಡ ಚದುರುವ ಸೂಚನೆ','Malefics in the angles: clouds tend to disperse'));
+  if([Sun,Mars,Saturn,Rahu].filter(p=>W.includes(p.rasi_no)).length>=3)less.push(L('ಸೂರ್ಯ, ಕುಜ, ಶನಿ, ರಾಹು ಜಲರಾಶಿಗಳಲ್ಲಿ: ಸ್ವಲ್ಪ ಮಳೆ','Sun, Mars, Saturn, Rahu in watery signs: only a little rain'));
+  const storm=cj(Mars,Saturn)&&!ben.some(b=>reach(b,Mars.rasi_no));
+  const lean=more.length>=2&&more.length>less.length?L('ಮಳೆಯ ಸೂಚನೆ ಹೆಚ್ಚು','Rain is favoured'):less.length>more.length?L('ಮಳೆ ಕಡಿಮೆ ಎಂಬ ಸೂಚನೆ','Rain looks scanty'):L('ಸ್ಪಷ್ಟ ಸೂಚನೆ ಇಲ್ಲ, ಮಿಶ್ರ ಫಲ','No clear lean, mixed signs');
+  const li=a=>a.length?'<ul style="margin:4px 0 0 18px;padding:0;font-size:14px">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'';
+  return `<div class="card"><h3 style="margin:0 0 4px">${L('ಮಳೆ ಪ್ರಶ್ನೆ','Rainfall question')}</h3>
+   <div style="margin-top:6px;font-size:15px"><b>${lean}</b></div>
+   ${more.length?`<div style="margin-top:8px;font-size:14px"><b>${L('ಮಳೆಗೆ ಅನುಕೂಲ','Favouring rain')}</b>${li(more)}</div>`:''}
+   ${less.length?`<div style="margin-top:8px;font-size:14px"><b>${L('ಮಳೆ ಕಡಿಮೆ ಸೂಚನೆ','Against rain')}</b>${li(less)}</div>`:''}
+   ${storm?`<div style="margin-top:8px;font-size:14px">${L('ಕುಜ ಮತ್ತು ಶನಿ ಶುಭ ದೃಷ್ಟಿ ಇಲ್ಲದೆ ಕೂಡಿದ್ದಾರೆ: ಗುಡುಗು ಮಿಂಚು ಗಾಳಿಯ ಬಗ್ಗೆ ಎಚ್ಚರ','Mars and Saturn together without a benefic influence: take care about lightning and storms')}</div>`:''}
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ಇದು ಈ ಕ್ಷಣದ ಸೂಚನೆ ಮಾತ್ರ. ಮಳೆಯ ನಿಖರ ಮುನ್ಸೂಚನೆಗೆ ಹವಾಮಾನ ಇಲಾಖೆಯನ್ನು ನೋಡಿ.','This is only an indication for this moment. For an actual forecast, check the weather service.')}</div></div>`;
+}
 const PLORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
 const AVT={
  own:{Sun:[5],Moon:[4],Mars:[1,8],Mercury:[3,6],Jupiter:[9,12],Venus:[2,7],Saturn:[10,11]},
@@ -2886,6 +2918,7 @@ async function prashChart(el){
      ${J.bad?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢಾಧಿಪತಿ ದುರ್ಬಲ, 8ನೇ ಭಾವಾಧಿಪತಿ ಬಲಿಷ್ಠ: ಅಡೆತಡೆ ಸಾಧ್ಯ, ಎಚ್ಚರ ವಹಿಸಿ.','The Arudha lord is weak while the 8th lord is strong: obstacles are possible, so take care.')}</div>`:''}
      <div class="mute" style="font-size:12px;margin-top:8px">${L('ಸಂಬಂಧಿತ ರಾಶಿಗಳಲ್ಲಿ ಶುಭ ಗ್ರಹಗಳ ಸ್ಥಿತಿ ಅಥವಾ ದೃಷ್ಟಿ ಇದ್ದರೆ ಬಲಿಷ್ಠ, ಅಶುಭ ಗ್ರಹಗಳಿದ್ದರೆ ದುರ್ಬಲ.','A rasi is strong when benefics occupy or aspect it, and weak when malefics do.')}</div></div>`;
     if(PS.topic==='lost')el.insertAdjacentHTML('beforeend',lostReading(j,PS.rasi));
+    if(PS.topic==='rain')el.insertAdjacentHTML('beforeend',rainReading(j,PS.rasi));
     if(PS.topic==='well'){el.insertAdjacentHTML('beforeend',koopaReading(j,PS.rasi));
       try{const q=new URLSearchParams(Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='place')));q.set('lang','en');q.set('system',sysm);
         const pj=await (await fetch('/api/panchang?'+q)).json();el.insertAdjacentHTML('beforeend',koopaChakra(j,pj,n))}catch(e){}}
