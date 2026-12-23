@@ -2312,7 +2312,7 @@ function aboutHtml(){
     <button class="btn" id="bkx" type="button">${L('ಬ್ಯಾಕಪ್ ಫೈಲ್ ಉಳಿಸಿ','Save a backup file')}</button>
     <label style="margin-top:10px">${L('ಬ್ಯಾಕಪ್ ಫೈಲ್‌ನಿಂದ ಮರುಸ್ಥಾಪಿಸಿ','Restore from a backup file')}</label><input type="file" id="bki" accept="application/json,.json"><div id="bkm" class="note"></div></div>`;
 }
-const BK_KEYS=/^(fam|jr_log|mystar|myrasi|city|lang|sys|learn|g_[a-z_]+)$/;
+const BK_KEYS=/^(fam|jr_log|pr_log|mystar|myrasi|city|lang|sys|learn|g_[a-z_]+)$/;
 function bkExport(){
   const o={app:'jyotishya',v:1,at:new Date().toISOString(),data:{}};
   try{for(let k=0;k<localStorage.length;k++){const key=localStorage.key(k);if(BK_KEYS.test(key))o.data[key]=localStorage.getItem(key)}}catch(e){}
@@ -2937,6 +2937,21 @@ function prashTimeCheck(j,pj,n){
    <ul style="margin:4px 0 0 18px;padding:0;font-size:14px">${w.map(x=>'<li>'+x+'</li>').join('')}</ul>
    <div class="mute" style="font-size:12px;margin-top:6px">${L('ಈ ಸಮಯದಲ್ಲಿ ಕೇಳಿದ ಪ್ರಶ್ನೆಯ ಫಲ ಕಡಿಮೆ ಭರವಸೆಯದು. ಸಾಧ್ಯವಾದರೆ ಶುಭ ಸಮಯದಲ್ಲಿ ಮತ್ತೆ ನೋಡಿ.','A reading taken now is less dependable. If you can, ask again at a better time.')}</div></div>`;
 }
+function prLog(){try{return JSON.parse(localStorage.getItem('pr_log')||'[]')}catch(e){return[]}}
+function prFeedback(el,topic,stamp){
+  const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
+  const tn=Object.fromEntries([['general',L('ಸಾಮಾನ್ಯ','General')],['marriage',L('ವಿವಾಹ','Marriage')],['job',L('ಉದ್ಯೋಗ','Job')],['property',L('ಆಸ್ತಿ, ಮನೆ','Property')],['travel',L('ಪ್ರಯಾಣ','Travel')],['lost',L('ಕಳೆದುಹೋದ ವಸ್ತು','Lost item')],['child',L('ಸಂತಾನ','Children')],['well',L('ನೀರು, ಬಾವಿ','Water, well')],['rain',L('ಮಳೆ','Rainfall')]]);
+  const sum=()=>{const g=prLog();if(!g.length)return L('ಇನ್ನೂ ಯಾವುದೇ ದಾಖಲೆ ಇಲ್ಲ.','Nothing recorded yet.');
+    const m={};g.forEach(x=>{(m[x.t]=m[x.t]||{y:0,p:0,n:0})[x.v]++});
+    return Object.keys(m).map(t=>`${tn[t]||t}: ${m[t].y} ${L('ಸರಿ','right')}, ${m[t].p} ${L('ಭಾಗಶಃ','partly')}, ${m[t].n} ${L('ತಪ್ಪು','wrong')}`).join('<br>')};
+  const done=prLog().find(x=>x.s===stamp);
+  el.insertAdjacentHTML('beforeend',`<div class="card" id="prFb"><h3 style="margin:0 0 4px">${L('ಫಲ ಸರಿಯಾಗಿತ್ತೇ?','Was this right?')}</h3>
+   <div class="mute" style="font-size:12px">${L('ನಿಜವಾದ ಫಲ ತಿಳಿದ ಮೇಲೆ ಒತ್ತಿ. ಇದು ನಿಮ್ಮ ಫೋನಿನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.','Tap once you know the real outcome. This stays on your phone only.')}</div>
+   <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-v="y" style="flex:1">${L('ಸರಿ','Right')}</button><button type="button" class="btn" data-v="p" style="flex:1">${L('ಭಾಗಶಃ','Partly')}</button><button type="button" class="btn" data-v="n" style="flex:1">${L('ತಪ್ಪು','Wrong')}</button></div>
+   <div id="prFbS" class="mute" style="font-size:13px;margin-top:8px">${done?L('ದಾಖಲಾಗಿದೆ. ','Saved. '):''}${sum()}</div></div>`);
+  document.querySelectorAll('#prFb button').forEach(b=>b.onclick=()=>{const g=prLog().filter(x=>x.s!==stamp);g.push({s:stamp,t:topic,v:b.dataset.v,d:iso(new Date())});try{localStorage.setItem('pr_log',JSON.stringify(g))}catch(e){}
+    document.getElementById('prFbS').innerHTML=L('ದಾಖಲಾಗಿದೆ. ','Saved. ')+sum()});
+}
 async function prashChart(el){
   const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
   let pl;try{pl=readPlace('pp')}catch(e){el.innerHTML='';return}
@@ -2971,6 +2986,7 @@ async function prashChart(el){
         const pj=await (await fetch('/api/panchang?'+q)).json();el.insertAdjacentHTML('beforeend',koopaChakra(j,pj,n))}catch(e){}}
     if(PS.topic==='child')el.insertAdjacentHTML('beforeend',santhathiReading(j,PS.rasi)+santhathiRemedy(j));
     if(PS.topic==='marriage')el.insertAdjacentHTML('beforeend',vivahaReading(j,PS.rasi));
+    prFeedback(el,PS.topic,+n);
   }catch(e){el.innerHTML=`<div class="card">${err(e)}</div>`}
 }
 function prashOut(el){
