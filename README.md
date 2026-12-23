@@ -1,4 +1,4 @@
-# Jyotish Panchanga (Kannada + English)
+# Jyotishya Panchanga (Kannada + English)
 
 FastAPI + Swiss Ephemeris backend, installable mobile web app (PWA), Play Store via Trusted Web Activity.
 
