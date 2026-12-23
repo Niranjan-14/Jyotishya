@@ -1070,7 +1070,8 @@ async function rCal(){
       cells+=`<div class="cell ${x.date===todayIso?'t':''}" data-d="${x.date}"><div class="d">${+x.date.slice(8)}</div>${x.tithi}${tg}</div>`;
     });
     const mn=new Date(calY,calM-1,1).toLocaleDateString(lang==='kn'?'kn-IN':'en-IN',{month:'long',year:'numeric'});
-    const list=days.filter(x=>x.tags.some(g=>['festival','sankranti'].includes(g.type))).map(x=>`<div class="kv"><span>${x.date.slice(8)} · ${x.weekday}</span><b>${x.tags.filter(g=>['festival','sankranti'].includes(g.type)).map(g=>g.name+(g.time?' '+g.time:'')).join(', ')}</b></div>${x.tags.filter(g=>g.type==='sankranti'&&g.note).map(g=>`<div class="mute" style="margin:0 0 8px">${g.note}</div>`).join('')}`).join('');
+    const showT=g=>['festival','sankranti'].includes(g.type)||(g.type.startsWith('ekadashi')&&g.note);
+    const list=days.filter(x=>x.tags.some(showT)).map(x=>`<div class="kv"><span>${x.date.slice(8)} · ${x.weekday}</span><b>${x.tags.filter(showT).map(g=>g.name+(g.time?' '+g.time:'')).join(', ')}</b></div>${x.tags.filter(g=>(g.type==='sankranti'||g.type.startsWith('ekadashi'))&&g.note).map(g=>`<div class="mute" style="margin:0 0 8px">${g.note}</div>`).join('')}`).join('');
     el.innerHTML=`<div class="dnav"><button id="cp">‹</button><b style="flex:1;text-align:center">${mn}</b><button id="cn">›</button></div>
       <div class="grid">${cells}</div>
       ${list?`<div class="card" style="margin-top:12px"><h2>🪔</h2>${list}</div>`:''}

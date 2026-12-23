@@ -108,6 +108,50 @@ def punya_note(ri, when, late, day, kn):
             else "Entry before midnight: snana and dana in the second half of this day (after noon).")
 
 
+def _sun_tithi(day: date, lat, lon, tz_name, system):
+    return _day(day, lat, lon, tz_name, system)["tithi"][0]["number"]
+
+
+def _ekadashi_tags(day: date, tnum: int, lat, lon, tz_name, kn, system):
+    """Ekadashi day, after Dharma Sindhu (Purvardha, Ekadashi nirnaya).
+    Smarta householders: the day on which Ekadashi is at sunrise; if it is at two sunrises, the first day;
+    if it is at neither (Ekadashi begins after one sunrise and ends before the next, so the Dashami-touched
+    Ekadashi is rejected), the Dwadashi day. Vaishnavas: Dashami reaching into arunodaya (4 ghatis = 96 min before sunrise)
+    spoils the day, so they take the next day, and in the two-sunrise case the second day."""
+    isek = lambda n: (n - 1) % 15 + 1 == 11
+    prev = _sun_tithi(day - timedelta(days=1), lat, lon, tz_name, system)
+    nxt = _sun_tithi(day + timedelta(days=1), lat, lon, tz_name, system)
+    k = (tnum - 1) % 15 + 1
+    out = []
+    tz = ZoneInfo(tz_name)
+    nm = ("ಏಕಾದಶಿ", "Ekadashi")[0 if kn else 1]
+
+    def viddha_arunodaya(dd):
+        sr, _ = A.sunrise_sunset(dd, lat, lon, tz)
+        t = _tithi_at(sr - 96 / 1440, system)
+        return (t - 1) % 15 + 1 == 10
+
+    if isek(tnum):
+        if isek(prev):      # second sunrise of a long Ekadashi
+            out.append({"type": "ekadashi_vaishnava", "name": nm + (" (ವೈಷ್ಣವ)" if kn else " (Vaishnava day)"),
+                        "note": ("ಏಕಾದಶಿ ಎರಡು ಸೂರ್ಯೋದಯಗಳನ್ನು ಮುಟ್ಟಿದೆ: ಸ್ಮಾರ್ತರಿಗೆ ಹಿಂದಿನ ದಿನ, ವೈಷ್ಣವರಿಗೆ ಇಂದು ಉಪವಾಸ." if kn
+                                 else "Ekadashi touches two sunrises: Smartas fasted yesterday; Vaishnavas fast today.")})
+        else:
+            note = None
+            if isek(nxt):
+                note = ("ಏಕಾದಶಿ ಎರಡು ಸೂರ್ಯೋದಯಗಳನ್ನು ಮುಟ್ಟಿದೆ: ಸ್ಮಾರ್ತರಿಗೆ ಇಂದು, ವೈಷ್ಣವರಿಗೆ ನಾಳೆ." if kn
+                        else "Ekadashi touches two sunrises: Smartas fast today; Vaishnavas tomorrow.")
+            elif viddha_arunodaya(day):
+                note = ("ದಶಮಿ ಅರುಣೋದಯವನ್ನು ಮುಟ್ಟಿದೆ: ವೈಷ್ಣವರಿಗೆ ವಿದ್ಧೆ, ಅವರು ನಾಳೆ (ದ್ವಾದಶಿ) ಉಪವಾಸ." if kn
+                        else "Dashami reaches arunodaya: viddha for Vaishnavas, who fast tomorrow (Dwadashi).")
+            out.append({"type": "ekadashi", "name": nm, "note": note})
+    elif k == 12 and (prev - 1) % 15 + 1 == 10:   # Ekadashi began after one sunrise and ended before this one
+        out.append({"type": "ekadashi", "name": nm + (" (ದ್ವಾದಶಿ ದಿನ)" if kn else " (on Dwadashi)"),
+                    "note": ("ಏಕಾದಶಿ ಸೂರ್ಯೋದಯವನ್ನು ಮುಟ್ಟಿಲ್ಲ, ದಶಮಿಯಿಂದ ವಿದ್ಧ: ಉಪವಾಸ ದ್ವಾದಶಿ ದಿನ." if kn
+                             else "Ekadashi touches no sunrise and is spoiled by Dashami: the fast is taken on the Dwadashi day.")})
+    return out
+
+
 def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
     d = _day(day, lat, lon, tz_name, system)
     t = d["tithi"][0]
@@ -137,8 +181,7 @@ def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
                 tags.append({"type": "festival", "name": names[1] if kn else names[0],
                              "rule": kind, "approx": False})
     k = (tnum - 1) % 15 + 1
-    if k == 11:
-        tags.append({"type": "ekadashi", "name": "ಏಕಾದಶಿ" if kn else "Ekadashi"})
+    tags.extend(_ekadashi_tags(day, tnum, lat, lon, tz_name, kn, system))
     if tnum == 30:
         tags.append({"type": "amavasya", "name": "ಅಮಾವಾಸ್ಯೆ" if kn else "Amavasya"})
     if tnum == 15:
