@@ -2789,6 +2789,32 @@ function koopaReading(j,ar){
    ${t4.length?row(L('ನೀರಿನ ರುಚಿ (ಸೂಚನೆ)','Taste of the water (indication)'),[...new Set(t4)].join(', ')):''}
    <div class="mute" style="font-size:12px;margin-top:8px">${L('ಪುಸ್ತಕದ ಯೋಗಗಳು ಮಾತ್ರ. ಬಾವಿ ತೋಡುವ ಮೊದಲು ಭೂಜಲ ತಜ್ಞರ ಸಲಹೆ ಪಡೆಯಿರಿ.','Only the book\'s yogas are used. Before digging, take advice from a groundwater expert.')}</div></div>`;
 }
+function koopaChakra(j,pj,n){
+  const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en',P={};j.planets.forEach(p=>P[p.key]=p);
+  const nk=NAKS.en,ni=name=>nk.indexOf(name);
+  const hm=x=>{const a=String(x||'').split(':');return (+a[0])*60+(+a[1]||0)};
+  const nowM=n.getHours()*60+n.getMinutes(),sr=hm(pj.sunrise),ss=hm(pj.sunset);
+  let since=nowM-sr;if(since<0)since+=1440;
+  const gh=since/24,din=Math.floor(gh/(15/7))%27,udaya=ni(j.lagna.nakshatra);
+  const GRID=[[1,2,3,4,5,16,17],[28,9,8,7,6,15,18],[27,10,11,12,13,14,19],[26,25,24,23,22,21,20]];
+  const pos={};GRID.forEach((r,y)=>r.forEach((v,x)=>pos[v]=[y,x]));
+  const noon=720;
+  const per=nowM>=sr&&nowM<noon?0:nowM>=noon&&nowM<ss?1:nowM>=ss&&nowM<1440?2:3;
+  const O=[['E','S','W','N'],['S','W','N','E'],['W','N','E','S'],['N','E','S','W']][per];  /* top,right,bottom,left */
+  const nm={E:L('ಪೂರ್ವ','East'),S:L('ದಕ್ಷಿಣ','South'),W:L('ಪಶ್ಚಿಮ','West'),N:L('ಉತ್ತರ','North')};
+  const comp=sq=>{const [y,x]=pos[sq],v=y<2?O[0]:O[2],h=x<2?O[3]:x>4?O[1]:'';
+    const key=[v,h].filter(Boolean);const m={ES:'SE',SE:'SE',EN:'NE',NE:'NE',WS:'SW',SW:'SW',WN:'NW',NW:'NW'};
+    if(key.length===1)return nm[key[0]];
+    const c=m[key.join('')]||key.join('');
+    return {SE:L('ಆಗ್ನೇಯ','South-east'),NE:L('ಈಶಾನ್ಯ','North-east'),SW:L('ನೈಋತ್ಯ','South-west'),NW:L('ವಾಯವ್ಯ','North-west')}[c]||c};
+  const sqOf=nakIdx=>{const su=((udaya-din+27)%27)+1;const d=((nakIdx-udaya+27)%27);return ((su-1+d)%28)+1};
+  const rows=[['Moon',L('ಚಂದ್ರ','Moon')],['Jupiter',L('ಗುರು','Jupiter')],['Venus',L('ಶುಕ್ರ','Venus')]].map(([k,nmk],i)=>{
+    const q=sqOf(ni(P[k].nakshatra));return `<div style="margin-top:6px;font-size:14px">${i===0?'<b>':''}${nmk}${i===0?' ('+L('ಮುಖ್ಯ','main')+')':''}${i===0?'</b>':''}: ${L('ಚೌಕ','square')} ${q} — ${comp(q)}</div>`}).join('');
+  return `<div class="card"><h3 style="margin:0 0 4px">${L('ಚಂದ್ರ ಗುಪ್ತಿ ಚಕ್ರ: ಬಾವಿಯ ದಿಕ್ಕು','Chandra Gupti Chakra: direction for the well')}</h3>
+   <div class="mute" style="font-size:12px">${L('ಪ್ರಶ್ನೆ ಸಮಯ ಮತ್ತು ಉದಯ ನಕ್ಷತ್ರದಿಂದ ಲೆಕ್ಕ. ಇದು ಸಾಂಪ್ರದಾಯಿಕ ವಿಧಾನಗಳಲ್ಲಿ ಒಂದು; ಬೇರೆ ವಿಧಾನಗಳೂ ಇವೆ.','Worked from the time of asking and the Udaya nakshatra. This is one of several traditional methods.')}</div>
+   <div style="margin-top:8px;font-size:14px">${L('ದಿನಾರ್ಧ ನಕ್ಷತ್ರ','Dinarsha')}: ${NAKS[K][din]} · ${L('ಉದಯ ನಕ್ಷತ್ರ','Udaya nakshatra')}: ${NAKS[K][udaya]}</div>${rows}
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ನಿಮ್ಮ ನಿವೇಶನವನ್ನು ಚೌಕಗಳಾಗಿ ಭಾಗಿಸಿ ಆ ದಿಕ್ಕಿನ ಭಾಗದಲ್ಲಿ ಹುಡುಕಿ. ಭೂಜಲ ತಜ್ಞರ ಸಲಹೆಯೊಂದಿಗೆ ಬಳಸಿ.','Divide your plot by that direction and look in that part. Use it along with a groundwater expert\'s advice.')}</div></div>`;
+}
 const PLORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
 const AVT={
  own:{Sun:[5],Moon:[4],Mars:[1,8],Mercury:[3,6],Jupiter:[9,12],Venus:[2,7],Saturn:[10,11]},
@@ -2860,7 +2886,9 @@ async function prashChart(el){
      ${J.bad?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢಾಧಿಪತಿ ದುರ್ಬಲ, 8ನೇ ಭಾವಾಧಿಪತಿ ಬಲಿಷ್ಠ: ಅಡೆತಡೆ ಸಾಧ್ಯ, ಎಚ್ಚರ ವಹಿಸಿ.','The Arudha lord is weak while the 8th lord is strong: obstacles are possible, so take care.')}</div>`:''}
      <div class="mute" style="font-size:12px;margin-top:8px">${L('ಸಂಬಂಧಿತ ರಾಶಿಗಳಲ್ಲಿ ಶುಭ ಗ್ರಹಗಳ ಸ್ಥಿತಿ ಅಥವಾ ದೃಷ್ಟಿ ಇದ್ದರೆ ಬಲಿಷ್ಠ, ಅಶುಭ ಗ್ರಹಗಳಿದ್ದರೆ ದುರ್ಬಲ.','A rasi is strong when benefics occupy or aspect it, and weak when malefics do.')}</div></div>`;
     if(PS.topic==='lost')el.insertAdjacentHTML('beforeend',lostReading(j,PS.rasi));
-    if(PS.topic==='well')el.insertAdjacentHTML('beforeend',koopaReading(j,PS.rasi));
+    if(PS.topic==='well'){el.insertAdjacentHTML('beforeend',koopaReading(j,PS.rasi));
+      try{const q=new URLSearchParams(Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='place')));q.set('lang','en');q.set('system',sysm);
+        const pj=await (await fetch('/api/panchang?'+q)).json();el.insertAdjacentHTML('beforeend',koopaChakra(j,pj,n))}catch(e){}}
     if(PS.topic==='child')el.insertAdjacentHTML('beforeend',santhathiReading(j,PS.rasi));
     if(PS.topic==='marriage')el.insertAdjacentHTML('beforeend',vivahaReading(j,PS.rasi));
   }catch(e){el.innerHTML=`<div class="card">${err(e)}</div>`}
