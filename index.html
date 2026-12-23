@@ -2676,6 +2676,12 @@ async function prashChart(el){
     const lab=v=>v>0?L('ಬಲಿಷ್ಠ (ಶುಭ ಗ್ರಹ ಸಂಬಂಧ)','Strong (benefic influence)'):v<0?L('ದುರ್ಬಲ (ಅಶುಭ ಗ್ರಹ ಸಂಬಂಧ)','Weak (malefic influence)'):L('ಸಮ','Neutral');
     const tot=J.out.reduce((a,x)=>a+Math.sign(x.v),0);
     const lean=tot>0?L('ಒಟ್ಟಾರೆ ಅನುಕೂಲ','Overall supportive'):tot<0?L('ಒಟ್ಟಾರೆ ಎಚ್ಚರ ಅಗತ್ಯ','Overall needs care'):L('ಮಿಶ್ರ','Mixed');
+    const sm=document.getElementById('pSum');
+    if(sm){const cp=tot>0,np=PS.numPos;
+      const msg=cp&&np?L('ಸಂಖ್ಯೆ ಮತ್ತು ಕುಂಡಲಿ ಎರಡೂ ಅನುಕೂಲ. ಸ್ಥಿರವಾಗಿ ಮುಂದುವರಿಯಬಹುದು.','Both the number and the chart are supportive. You can go ahead steadily.')
+        :(!cp&&!np)?L('ಸಂಖ್ಯೆ ಮತ್ತು ಕುಂಡಲಿ ಎರಡೂ ಎಚ್ಚರ ಹೇಳುತ್ತವೆ. ನಿಧಾನವಾಗಿ ಹೋಗಿ, ಹಿರಿಯರ ಸಲಹೆ ಪಡೆಯಿರಿ, ಪರಿಹಾರ ಮಾಡಿ.','Both the number and the chart ask for care. Go slowly, take advice from elders and do the remedies.')
+        :L('ಮಿಶ್ರ ಫಲ: ಒಂದು ಅನುಕೂಲ, ಇನ್ನೊಂದು ಎಚ್ಚರ ಹೇಳುತ್ತದೆ. ಹಂತ ಹಂತವಾಗಿ ಮುಂದುವರಿಯಿರಿ, ಹಿರಿಯರ ಸಲಹೆ ಪಡೆಯಿರಿ, ವಾದ ತಪ್ಪಿಸಿ.','Mixed: one is supportive and the other asks for care. Go step by step, take advice from elders and avoid arguments.');
+      sm.insertAdjacentHTML('beforeend',`<div style="font-size:15px;margin-top:6px"><b>${msg}</b></div><div class="mute" style="font-size:12px;margin-top:4px">${L('ಸಂಖ್ಯೆ ಭಾವನೆಯನ್ನು, ಕುಂಡಲಿ ಈಗಿನ ಸ್ಥಿತಿಯ ಬಲವನ್ನು ತೋರಿಸುತ್ತದೆ. ಇದು ಪ್ರವೃತ್ತಿ ಮಾತ್ರ.','The number shows the pattern of the matter, the chart shows the strength of the moment. A tendency only.')}</div>`)}
     el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${L('ಪ್ರಶ್ನೆ ಕುಂಡಲಿ','Prashna chart')}</h3>
      <div class="mute" style="font-size:12px">${L('ಪ್ರಶ್ನೆ ಕೇಳಿದ ಸಮಯದ ಲಗ್ನ ಮತ್ತು ಗ್ರಹಗಳ ಆಧಾರ','Based on the lagna and planets at the time of asking')}: ${p2(n.getHours())}:${p2(n.getMinutes())}</div>
      ${J.out.map(x=>`<div style="margin-top:8px;font-size:14px"><b>${nm[x.k]}</b>: ${RASIS[K][x.r-1]} — ${lab(x.v)}</div>`).join('')}
@@ -2693,7 +2699,11 @@ function prashOut(el){
   const pos=[L('ಭೂತ (ನೂರರ ಅಂಕೆ)','Past (hundreds)'),L('ವರ್ತಮಾನ (ಹತ್ತರ ಅಂಕೆ)','Present (tens)'),L('ಭವಿಷ್ಯ (ಒಂದರ ಅಂಕೆ)','Future (units)')];
   const lean=[L('ಅಶುಭ ಸೂಚನೆ: ಎಚ್ಚರ ಮತ್ತು ಪರಿಹಾರ ಅಗತ್ಯ','Needs care: go slowly and do the remedies'),L('ಮಿಶ್ರ: ಎಚ್ಚರದಿಂದ ಮುಂದುವರಿಯಿರಿ','Mixed: proceed with care'),L('ಹೆಚ್ಚಾಗಿ ಶುಭ','Mostly favourable'),L('ಶುಭ ಸೂಚನೆ','Favourable')][o.odd];
   const topic=document.querySelector('#pTopic option:checked');
-  el.innerHTML=`<div class="card"><div class="mute" style="font-size:13px">${topic?topic.textContent:''} · ${L('ಆರೂಢ ರಾಶಿ','Arudha')}: <b>${RASIS[K][PS.rasi-1]}</b></div>
+  const ph=[L('ಹಿಂದಿನದು','The past'),L('ಈಗಿನ ಸ್ಥಿತಿ','The present'),L('ಮುಂದಿನದು','The future')];
+  const nline=o.dg.map((x,j)=>`${ph[j]}: ${x.odd?L('ಅನುಕೂಲ','supportive'):L('ಕಷ್ಟ ಅಥವಾ ಅಡೆತಡೆ','difficult or unsettled')}`).join(' · ');
+  PS.numPos=o.odd>=2;
+  el.innerHTML=`<div class="card" id="pSum" style="border-color:var(--accent,#b4531a)"><div style="font-size:13px" class="mute">${L('ಸರಳ ಸಾರಾಂಶ','Plain summary')}</div><div style="font-size:15px;margin-top:4px">${nline}.</div></div>
+  <div class="card"><div class="mute" style="font-size:13px">${topic?topic.textContent:''} · ${L('ಆರೂಢ ರಾಶಿ','Arudha')}: <b>${RASIS[K][PS.rasi-1]}</b></div>
   <h3 style="margin:6px 0">${L('ಅಷ್ಟಮಂಗಲ ಸಂಖ್ಯೆ','Ashtamangala number')}: ${String(o.n).padStart(3,'0')}</h3>
   <div style="font-size:15px"><b>${lean}</b></div></div>
   ${o.dg.map((x,j)=>`<div class="card"><div class="mute" style="font-size:12px">${pos[j]}</div>
