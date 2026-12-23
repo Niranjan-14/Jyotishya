@@ -21,15 +21,11 @@ FESTIVALS = {
     (1, 15): ("Buddha Purnima", "ಬುದ್ಧ ಪೂರ್ಣಿಮೆ"),
     (3, 15): ("Guru Purnima (Vyasa Purnima)", "ಗುರು ಪೂರ್ಣಿಮೆ"),
     (4, 15): ("Rakshabandhana / Upakarma", "ರಕ್ಷಾಬಂಧನ / ಉಪಾಕರ್ಮ"),
-    (5, 3): ("Gowri Habba (Swarna Gowri Vrata)", "ಗೌರಿ ಹಬ್ಬ"),
     (5, 30): ("Mahalaya Amavasya", "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ"),
     (6, 1): ("Navaratri begins", "ನವರಾತ್ರಿ ಆರಂಭ"),
-    (6, 9): ("Maha Navami (Ayudha Puja)", "ಮಹಾನವಮಿ / ಆಯುಧ ಪೂಜೆ"),
-    (6, 10): ("Vijayadashami", "ವಿಜಯದಶಮಿ"),
     (7, 1): ("Bali Padyami", "ಬಲಿಪಾಡ್ಯಮಿ"),
     (7, 15): ("Karthika Purnima", "ಕಾರ್ತಿಕ ಪೂರ್ಣಿಮೆ"),
     (8, 11): ("Vaikuntha Ekadashi", "ವೈಕುಂಠ ಏಕಾದಶಿ"),
-    (10, 7): ("Ratha Saptami", "ರಥ ಸಪ್ತಮಿ"),
 }
 
 
@@ -282,6 +278,68 @@ def _vrata_tags(day, lat, lon, tz_name, kn, system):
     return out
 
 
+def _nak_at(jd, system):
+    lon = SS.moon_lon(jd) if system == "ontikoppal" else A.moon_lon(jd)
+    return int(lon // (360 / 27))
+
+
+def _festival_rules(day, lat, lon, tz_name, kn, system, masa_i):
+    """Dharma Sindhu rules for Gowri Tritiya, Maha Ashtami, Maha Navami, Vijayadashami, Ratha Saptami."""
+    tz = ZoneInfo(tz_name)
+    D1 = timedelta(days=1)
+    st = lambda x: _sun_tithi(x, lat, lon, tz_name, system)
+    out = []
+
+    def add(en, kn_, rule, note=None):
+        out.append({"type": "festival", "name": kn_ if kn else en, "rule": rule, "approx": False, "note": note})
+
+    sr, ss = A.sunrise_sunset(day, lat, lon, tz)
+    if masa_i == 5:   # Bhadrapada shukla Tritiya: the later sunrise day that holds Tritiya (even a muhurta); if no sunrise holds it, the Dwadashi-style Dwitiya-joined day
+        if (st(day) == 3 and st(day + D1) != 3) or (st(day) == 2 and st(day + D1) == 4):
+            add("Gowri Habba (Swarna Gowri Vrata)", "ಗೌರಿ ಹಬ್ಬ", "tritiya")
+    if masa_i == 6:
+        if st(day) == 8 and st(day + D1) != 8:          # Maha Ashtami: Ashtami at sunrise, with Navami (the later day if both)
+            add("Durgashtami (Maha Ashtami)", "ದುರ್ಗಾಷ್ಟಮಿ (ಮಹಾಷ್ಟಮಿ)", "ashtami")
+        # Maha Navami: Ashtami-viddha Navami is taken on the day Navami holds 3 muhurtas of the evening; else the Navami sunrise day
+        ev = (ss - 2.4 / 24)
+        day_has_ev9 = st(day) == 8 and _tithi_at(ev, system) == 9
+        if day_has_ev9 or (st(day) == 9 and not (st(day - D1) == 8 and _tithi_at(A.sunrise_sunset(day - D1, lat, lon, tz)[1] - 2.4 / 24, system) == 9)
+                           and st(day - D1) != 9):
+            add("Maha Navami (Ayudha Puja)", "ಮಹಾನವಮಿ / ಆಯುಧ ಪೂಜೆ", "navami")
+        # Vijayadashami: Dashami in aparahna (4th fifth of the day); both days -> the day with Shravana, else the first; one day -> that day
+        def ap(x):
+            r, s_ = A.sunrise_sunset(x, lat, lon, tz)
+            part = (s_ - r) / 5
+            a, b = r + part * 3, r + part * 4
+            fr = _frac(a, b, {10}, system)
+            shr = _nak_at((a + b) / 2, system) == 21
+            return fr, shr
+        a, p, n = ap(day), ap(day - D1), ap(day + D1)
+        pick = False
+        if a[0] > 0:
+            if p[0] > 0:     # today is the later of two days
+                pick = (a[1] and not p[1])
+            elif n[0] > 0:   # tomorrow also: first day unless only tomorrow has Shravana
+                pick = not (n[1] and not a[1])
+            else:
+                pick = True
+        elif p[0] == 0 and n[0] == 0 and st(day) == 10 and st(day - D1) != 10:
+            pick = True
+        if pick:
+            add("Vijayadashami", "ವಿಜಯದಶಮಿ", "aparahna")
+    if masa_i == 10:   # Magha shukla Saptami: Saptami at arunodaya (sunrise - 4 ghatis); both days -> first
+        def aru(x):
+            r, _ = A.sunrise_sunset(x, lat, lon, tz)
+            return _tithi_at(r - 96 / 1440, system) == 7
+        def aru_t(x):
+            r, _ = A.sunrise_sunset(x, lat, lon, tz)
+            return _tithi_at(r - 96 / 1440, system)
+        kshaya = not (aru(day) or aru(day - D1) or aru(day + D1)) and aru_t(day) == 6 and aru_t(day + D1) == 8
+        if (aru(day) and not aru(day - D1)) or kshaya:
+            add("Ratha Saptami", "ರಥ ಸಪ್ತಮಿ", "arunodaya")
+    return out
+
+
 def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
     d = _day(day, lat, lon, tz_name, system)
     t = d["tithi"][0]
@@ -319,6 +377,8 @@ def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
     if tnum == 15:
         tags.append({"type": "purnima", "name": "ಹುಣ್ಣಿಮೆ" if kn else "Purnima"})
     tags.extend(_vrata_tags(day, lat, lon, tz_name, kn, system))
+    if not d["adhika_masa"]:
+        tags.extend(_festival_rules(day, lat, lon, tz_name, kn, system, masa_i))
     sk = sankranti_info(day, lat, lon, tz_name, system)
     if sk is not None:
         ri, when, late = sk

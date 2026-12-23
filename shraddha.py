@@ -118,22 +118,22 @@ def find(dt: datetime, lat, lon, tz_name, years=8, rule="chandra", system="ontik
                         continue
                     a, b, sr, ss = _window(d, day)
                     ov = _overlap(_spans(d), sr, ss, tn)
-                    if ov > 0 and (best is None or ov > best[0]):
+                    if ov > 0 and (best is None or day < best[1]):   # Dharma Sindhu: touches aparahna on neither day -> the first day
                         best = (ov, day)
         if best is None:
             continue
         ov, day = best
-        both = False
+        both, alt = False, None
         if flag is None:
             for off in (-1, 1):
                 nd = day + timedelta(days=off)
                 d = get(nd)
                 a, b, _, _ = _window(d, nd)
                 if _match(d, masa, sun_rasi, rule, tn) and _overlap(_spans(d), a, b, tn) > 0:
-                    both = True
+                    both, alt = True, nd.isoformat()
         d2 = P.compute(day, lat, lon, tz_name, lang, system=sysn)
         out.append({"year": day.year, "date": day.isoformat(), "weekday": d2["vara"]["name"],
-                    "tithi": _nm(d2, tn), "masa": d2["masa"], "note": "kshaya" if flag else ("both" if both else None)})
+                    "tithi": _nm(d2, tn), "masa": d2["masa"], "note": "kshaya" if flag else ("both" if both else None), "alt": alt})
     tl = P.compute(dday, lat, lon, tz_name, lang, system=system)
     return {"death": {"date": dday.isoformat(), "masa": tl["masa"], "tithi_number": tn,
                       "paksha": ("ಕೃಷ್ಣ" if lang == "kn" else "Krishna") if tn > 15 else ("ಶುಕ್ಲ" if lang == "kn" else "Shukla"),
