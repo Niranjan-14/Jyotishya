@@ -2594,7 +2594,7 @@ function prashnaCalc(c,mystar,myrasi){
 let PS={topic:'general',rasi:0,c:[0,0,0],done:false};
 function prashBody(el){
   const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
-  const topics=[['general',L('ಸಾಮಾನ್ಯ','General')],['marriage',L('ವಿವಾಹ','Marriage')],['job',L('ಉದ್ಯೋಗ','Job')],['property',L('ಆಸ್ತಿ, ಮನೆ','Property')],['travel',L('ಪ್ರಯಾಣ','Travel')],['lost',L('ಕಳೆದುಹೋದ ವಸ್ತು','Lost item')],['child',L('ಸಂತಾನ','Children')]];
+  const topics=[['general',L('ಸಾಮಾನ್ಯ','General')],['marriage',L('ವಿವಾಹ','Marriage')],['job',L('ಉದ್ಯೋಗ','Job')],['property',L('ಆಸ್ತಿ, ಮನೆ','Property')],['travel',L('ಪ್ರಯಾಣ','Travel')],['lost',L('ಕಳೆದುಹೋದ ವಸ್ತು','Lost item')],['child',L('ಸಂತಾನ','Children')],['well',L('ನೀರು, ಬಾವಿ','Water, well')]];
   const rs=RASIS[K];
   el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${L('ಅಷ್ಟಮಂಗಲ ಪ್ರಶ್ನೆ','Ashtamangala Prashna')}</h3>
   <details style="margin:8px 0"><summary style="cursor:pointer;font-size:14px"><b>${L('ಬಳಸುವ ಕ್ರಮ','How to use')}</b></summary><ol style="margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.55">
@@ -2740,6 +2740,55 @@ function santhathiReading(j,ar){
    ${!pos.length&&!neg.length?`<div style="margin-top:8px;font-size:14px">${L('ಈ ಕ್ಷಣದ ಚಾರ್ಟ್‌ನಲ್ಲಿ ಪುಸ್ತಕದ ಯಾವ ಸೂಚನೆಯೂ ಇಲ್ಲ. ಶುಭ ಮುಹೂರ್ತದಲ್ಲಿ ಮತ್ತೆ ನೋಡಿ.','No marker from the book shows in this moment\'s chart. Try again at an auspicious time.')}</div>`:''}
    <div class="mute" style="font-size:12px;margin-top:8px">${L('ಇದು ಪ್ರವೃತ್ತಿ ಮಾತ್ರ. ವೈದ್ಯಕೀಯ ಸಲಹೆ ಮತ್ತು ಇಬ್ಬರ ಜಾತಕದ ಸಂತಾನ ವಿಚಾರವನ್ನೂ ನೋಡಿ.','This is a tendency only. Also take medical advice and check the children indications in both horoscopes.')}</div></div>`;
 }
+function koopaReading(j,ar){
+  const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en',P={};j.planets.forEach(p=>P[p.key]=p);
+  const wrap=x=>((x-1+12)%12)+1,lag=j.lagna.rasi_no,hs=p=>((p.rasi_no-lag+12)%12)+1;
+  const asp={Jupiter:[5,7,9],Mars:[4,7,8],Saturn:[3,7,10]};
+  const reach=(p,r)=>{const d=((r-p.rasi_no+12)%12)+1;return d===1||(asp[p.key]||[7]).includes(d)};
+  const watery=r=>[2,4,6,7,8,11,12].includes(r)||(r===10&&j.lagna.degree_in_sign>=15&&r===lag);
+  const mv=[1,4,7,10].includes(lag),fx=[2,5,8,11].includes(lag);
+  const ex=p=>AVT.ex[p.key]===p.rasi_no,de=p=>AVT.ex[p.key]&&((AVT.ex[p.key]+5)%12)+1===p.rasi_no;
+  const mal=['Sun','Mars','Saturn','Rahu','Ketu'];
+  const {Sun,Moon,Mars,Mercury,Jupiter,Venus,Saturn,Rahu}=P;
+  const w=[],no=[],some=[],old=[];
+  if(mv&&Rahu.rasi_no===lag&&Moon.rasi_no===lag)w.push(1);
+  if(hs(Sun)===10&&hs(Jupiter)===4)w.push(1);
+  if(Moon.rasi_no===lag&&watery(lag))w.push(1);
+  if(Object.values(P).some(p=>mal.includes(p.key)&&hs(p)===4)&&Moon.rasi_no===lag)w.push(1);
+  if(Moon.rasi_no===12&&reach(Jupiter,12)&&reach(Venus,12)&&ar===6)w.push(1);
+  if((lag===10&&Venus.rasi_no===7&&Jupiter.rasi_no===12&&Moon.rasi_no===4)||(Mercury.rasi_no===Rahu.rasi_no&&Moon.rasi_no===3))w.push(1);
+  if(ar===12&&Moon.rasi_no===6&&Jupiter.rasi_no===3)w.push(1);
+  if(Moon.rasi_no===2&&Rahu.rasi_no===8)no.push(1);
+  if((fx&&Venus.rasi_no===lag&&Saturn.rasi_no===lag)||(Moon.rasi_no===5&&watery(ar)))some.push(1);
+  const a7=P[Object.keys(P).find(k=>false)||'Sun'];
+  if(ex(Venus)&&ex(Moon)&&Object.values(P).some(p=>de(p)&&(reach(p,Venus.rasi_no)||reach(p,Moon.rasi_no))))old.push(1);
+  if(lag===2&&Moon.rasi_no===2)old.push(1);
+  if(Moon.rasi_no===8&&ar===2&&Venus.rasi_no===2)old.push(1);
+  if(hs(Jupiter)===10&&hs(Moon)===4&&hs(Venus)===4)old.push(1);
+  if(Moon.rasi_no===lag&&Rahu.rasi_no===lag)old.push(1);
+  if(ar===11&&Moon.rasi_no===11&&Venus.rasi_no===11)old.push(1);
+  if(fx&&Moon.rasi_no===lag&&Venus.rasi_no===lag)old.push(1);
+  if(hs(Jupiter)===4&&hs(Venus)===4)old.push(1);
+  if(hs(Moon)===10&&Venus.rasi_no===6)old.push(1);
+  if(((Sun.rasi_no-ar+12)%12)+1===7&&hs(Moon)===7)old.push(1);
+  if(hs(Saturn)===1&&hs(Moon)===10)old.push(1);
+  if(hs(Jupiter)===4&&hs(Rahu)===7&&hs(Sun)===10)old.push(1);
+  if(Rahu.rasi_no===Sun.rasi_no&&hs(Moon)===4)old.push(1);
+  const chatraW=true;
+  const tasteOf={Sun:L('ಹುಳಿ ಅಥವಾ ಖಾರ','sharp or hot'),Moon:L('ಉಪ್ಪು','saltish'),Mars:L('ಕಹಿ','bitter'),Jupiter:L('ಸಿಹಿ','sweet'),Venus:L('ಹುಳಿ','sour'),Saturn:L('ಖಾರ','pungent'),Mercury:L('ಮಿಶ್ರ ರುಚಿ','a mixed taste')};
+  const t4=Object.values(P).filter(p=>tasteOf[p.key]&&(hs(p)===4||reach(p,((lag+2)%12)+1))).map(p=>tasteOf[p.key]);
+  const lean=w.length&&!no.length?L('ನೀರು ಸಿಗುವ ಸೂಚನೆ','Water is indicated'):no.length?L('ನೀರು ಸಿಗುವುದು ಕಷ್ಟ ಎಂಬ ಸೂಚನೆ','Water looks difficult to find'):some.length?L('ಸ್ವಲ್ಪ ನೀರು ಮಾತ್ರ ಸಿಗುವ ಸೂಚನೆ','Only a little water is indicated'):L('ಈ ಕ್ಷಣದ ಚಾರ್ಟ್ ಸ್ಪಷ್ಟ ಸೂಚನೆ ನೀಡುವುದಿಲ್ಲ','This moment\'s chart gives no clear indication');
+  const spring=mv?L('ಚರ ಲಗ್ನ: ಸಣ್ಣ ಒರತೆ','Moveable lagna: a small spring'):fx?L('ಸ್ಥಿರ ಲಗ್ನ: ಹಲವು ಒರತೆಗಳು','Fixed lagna: many springs'):L('ಉಭಯ ಲಗ್ನ: ಎರಡು ಒರತೆಗಳು','Dual lagna: two springs');
+  const row=(a,b)=>`<div style="margin-top:8px;font-size:14px"><b>${a}</b>: ${b}</div>`;
+  return `<div class="card"><h3 style="margin:0 0 4px">${L('ನೀರು ಮತ್ತು ಬಾವಿ ಪ್ರಶ್ನೆ','Water and well question')}</h3>
+   <div class="mute" style="font-size:12px">${L('ಬಾವಿ ತೋಡಲಿರುವ ಸ್ಥಳದಲ್ಲಿ ನಿಂತು ಪ್ರಶ್ನೆ ಕೇಳಿ. ಮಣ್ಣು, ಹುತ್ತ, ಮರ ಮತ್ತು ಹುಲ್ಲಿನ ಪರೀಕ್ಷೆಯನ್ನೂ ಮಾಡಿ.','Ask the question at the spot where the well is planned. Also check the soil, anthills, trees and grass there.')}</div>
+   <div style="margin-top:8px;font-size:15px"><b>${lean}</b></div>
+   ${row(L('ನೀರಿನ ಯೋಗಗಳು','Water yogas found'),w.length+' / 7')}
+   ${row(L('ಒರತೆ','Springs'),spring)}
+   ${old.length?row(L('ಹಳೆಯ ಮುಚ್ಚಿದ ಬಾವಿ','Old buried well'),L('ಹಳೆಯ ಮುಚ್ಚಿದ ಬಾವಿಯ ಸೂಚನೆ ಇದೆ ('+old.length+' ಯೋಗ)','An old covered well is indicated ('+old.length+' yoga'+(old.length>1?'s':'')+')')):''}
+   ${t4.length?row(L('ನೀರಿನ ರುಚಿ (ಸೂಚನೆ)','Taste of the water (indication)'),[...new Set(t4)].join(', ')):''}
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ಪುಸ್ತಕದ ಯೋಗಗಳು ಮಾತ್ರ. ಬಾವಿ ತೋಡುವ ಮೊದಲು ಭೂಜಲ ತಜ್ಞರ ಸಲಹೆ ಪಡೆಯಿರಿ.','Only the book\'s yogas are used. Before digging, take advice from a groundwater expert.')}</div></div>`;
+}
 const PLORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
 const AVT={
  own:{Sun:[5],Moon:[4],Mars:[1,8],Mercury:[3,6],Jupiter:[9,12],Venus:[2,7],Saturn:[10,11]},
@@ -2811,6 +2860,7 @@ async function prashChart(el){
      ${J.bad?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢಾಧಿಪತಿ ದುರ್ಬಲ, 8ನೇ ಭಾವಾಧಿಪತಿ ಬಲಿಷ್ಠ: ಅಡೆತಡೆ ಸಾಧ್ಯ, ಎಚ್ಚರ ವಹಿಸಿ.','The Arudha lord is weak while the 8th lord is strong: obstacles are possible, so take care.')}</div>`:''}
      <div class="mute" style="font-size:12px;margin-top:8px">${L('ಸಂಬಂಧಿತ ರಾಶಿಗಳಲ್ಲಿ ಶುಭ ಗ್ರಹಗಳ ಸ್ಥಿತಿ ಅಥವಾ ದೃಷ್ಟಿ ಇದ್ದರೆ ಬಲಿಷ್ಠ, ಅಶುಭ ಗ್ರಹಗಳಿದ್ದರೆ ದುರ್ಬಲ.','A rasi is strong when benefics occupy or aspect it, and weak when malefics do.')}</div></div>`;
     if(PS.topic==='lost')el.insertAdjacentHTML('beforeend',lostReading(j,PS.rasi));
+    if(PS.topic==='well')el.insertAdjacentHTML('beforeend',koopaReading(j,PS.rasi));
     if(PS.topic==='child')el.insertAdjacentHTML('beforeend',santhathiReading(j,PS.rasi));
     if(PS.topic==='marriage')el.insertAdjacentHTML('beforeend',vivahaReading(j,PS.rasi));
   }catch(e){el.innerHTML=`<div class="card">${err(e)}</div>`}
