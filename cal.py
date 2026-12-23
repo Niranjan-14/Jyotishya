@@ -25,7 +25,8 @@ FESTIVALS = {
     (6, 1): ("Navaratri begins", "ನವರಾತ್ರಿ ಆರಂಭ"),
     (7, 1): ("Bali Padyami", "ಬಲಿಪಾಡ್ಯಮಿ"),
     (7, 15): ("Karthika Purnima", "ಕಾರ್ತಿಕ ಪೂರ್ಣಿಮೆ"),
-    (8, 11): ("Vaikuntha Ekadashi", "ವೈಕುಂಠ ಏಕಾದಶಿ"),
+    (8, 11): ("Gita Jayanti (Mokshada Ekadashi)", "ಗೀತಾ ಜಯಂತಿ (ಮೋಕ್ಷದಾ ಏಕಾದಶಿ)"),
+    (9, 11): ("Vaikuntha Ekadashi", "ವೈಕುಂಠ ಏಕಾದಶಿ"),
 }
 
 
@@ -101,48 +102,66 @@ def punya_note(ri, when, late, day, kn):
             else "Entry before midnight: snana and dana in the second half of this day (after noon).")
 
 
+K15 = lambda n: n
+
+
 def _sun_tithi(day: date, lat, lon, tz_name, system):
     return _day(day, lat, lon, tz_name, system)["tithi"][0]["number"]
 
 
 def _ekadashi_tags(day: date, tnum: int, lat, lon, tz_name, kn, system):
-    """Ekadashi day, after Dharma Sindhu (Purvardha, Ekadashi nirnaya).
-    Smarta householders: the day on which Ekadashi is at sunrise; if it is at two sunrises, the first day;
-    if it is at neither (Ekadashi begins after one sunrise and ends before the next, so the Dashami-touched
-    Ekadashi is rejected), the Dwadashi day. Vaishnavas: Dashami reaching into arunodaya (4 ghatis = 96 min before sunrise)
-    spoils the day, so they take the next day, and in the two-sunrise case the second day."""
-    isek = lambda n: (n - 1) % 15 + 1 == 11
-    prev = _sun_tithi(day - timedelta(days=1), lat, lon, tz_name, system)
-    nxt = _sun_tithi(day + timedelta(days=1), lat, lon, tz_name, system)
-    k = (tnum - 1) % 15 + 1
-    out = []
+    """Ekadashi days, Smarta default (Dharma Sindhu) with the Ontikoppal practice where it differs:
+    - Ekadashi at sunrise on one day only: that day.
+    - Ekadashi at two sunrises: the first day for Smartas, but if the first day's Ekadashi is touched by Dashami at
+      arunodaya (4 ghatis before sunrise) everyone fasts on the second day.
+    - Dwadashi lost (Dashami at one sunrise, Ekadashi the next, Trayodashi after): Smartas fast the first day
+      (Ekadashi begins in its forenoon, so that Dwadashi remains for parana); Vaishnavas the second day.
+    - Ekadashi begins after one sunrise and ends before the next: the Dwadashi day."""
+    K = lambda n: (n - 1) % 15 + 1
+    D1 = timedelta(days=1)
+    st = lambda x: K(_sun_tithi(x, lat, lon, tz_name, system))
+    k, prev, nxt = K(tnum), st(day - D1), st(day + D1)
     tz = ZoneInfo(tz_name)
-    nm = ("ಏಕಾದಶಿ", "Ekadashi")[0 if kn else 1]
+    nm = "ಏಕಾದಶಿ" if kn else "Ekadashi"
+    T = lambda en, kk: kk if kn else en
 
-    def viddha_arunodaya(dd):
+    def viddha_aruno(dd):
         sr, _ = A.sunrise_sunset(dd, lat, lon, tz)
-        t = _tithi_at(sr - 96 / 1440, system)
-        return (t - 1) % 15 + 1 == 10
+        return K(_tithi_at(sr - 96 / 1440, system)) == 10
 
-    if isek(tnum):
-        if isek(prev):      # second sunrise of a long Ekadashi
-            out.append({"type": "ekadashi_vaishnava", "name": nm + (" (ವೈಷ್ಣವ)" if kn else " (Vaishnava day)"),
-                        "note": ("ಏಕಾದಶಿ ಎರಡು ಸೂರ್ಯೋದಯಗಳನ್ನು ಮುಟ್ಟಿದೆ: ಸ್ಮಾರ್ತರಿಗೆ ಹಿಂದಿನ ದಿನ, ವೈಷ್ಣವರಿಗೆ ಇಂದು ಉಪವಾಸ." if kn
-                                 else "Ekadashi touches two sunrises: Smartas fasted yesterday; Vaishnavas fast today.")})
-        else:
-            note = None
-            if isek(nxt):
-                note = ("ಏಕಾದಶಿ ಎರಡು ಸೂರ್ಯೋದಯಗಳನ್ನು ಮುಟ್ಟಿದೆ: ಸ್ಮಾರ್ತರಿಗೆ ಇಂದು, ವೈಷ್ಣವರಿಗೆ ನಾಳೆ." if kn
-                        else "Ekadashi touches two sunrises: Smartas fast today; Vaishnavas tomorrow.")
-            elif viddha_arunodaya(day):
-                note = ("ದಶಮಿ ಅರುಣೋದಯವನ್ನು ಮುಟ್ಟಿದೆ: ವೈಷ್ಣವರಿಗೆ ವಿದ್ಧೆ, ಅವರು ನಾಳೆ (ದ್ವಾದಶಿ) ಉಪವಾಸ." if kn
-                        else "Dashami reaches arunodaya: viddha for Vaishnavas, who fast tomorrow (Dwadashi).")
-            out.append({"type": "ekadashi", "name": nm, "note": note})
-    elif k == 12 and (prev - 1) % 15 + 1 == 10:   # Ekadashi began after one sunrise and ended before this one
-        out.append({"type": "ekadashi", "name": nm + (" (ದ್ವಾದಶಿ ದಿನ)" if kn else " (on Dwadashi)"),
-                    "note": ("ಏಕಾದಶಿ ಸೂರ್ಯೋದಯವನ್ನು ಮುಟ್ಟಿಲ್ಲ, ದಶಮಿಯಿಂದ ವಿದ್ಧ: ಉಪವಾಸ ದ್ವಾದಶಿ ದಿನ." if kn
-                             else "Ekadashi touches no sunrise and is spoiled by Dashami: the fast is taken on the Dwadashi day.")})
-    return out
+    def tag(kind, suffix_en, suffix_kn, note_en, note_kn):
+        return [{"type": kind, "name": nm + (suffix_kn if kn else suffix_en), "note": note_kn if kn else note_en}]
+
+    if k == 11 and prev != 11:                       # first sunrise-day of this Ekadashi
+        if nxt == 11:                                # two sunrises
+            if viddha_aruno(day):
+                return []                            # all fast tomorrow
+            return tag("ekadashi", "", "",
+                       "Ekadashi touches two sunrises: Smartas fast today; Vaishnavas tomorrow.",
+                       "ಏಕಾದಶಿ ಎರಡು ಸೂರ್ಯೋದಯಗಳನ್ನು ಮುಟ್ಟಿದೆ: ಸ್ಮಾರ್ತರಿಗೆ ಇಂದು, ವೈಷ್ಣವರಿಗೆ ನಾಳೆ.")
+        if prev == 10 and nxt == 13:                 # Dwadashi lost: Smartas took the day before
+            return tag("ekadashi_vaishnava", " (Vaishnava day)", " (ವೈಷ್ಣವ)",
+                       "Dwadashi touches no sunrise: Smartas fasted yesterday; Vaishnavas fast today.",
+                       "ದ್ವಾದಶಿ ಯಾವ ಸೂರ್ಯೋದಯವನ್ನೂ ಮುಟ್ಟಿಲ್ಲ: ಸ್ಮಾರ್ತರು ನಿನ್ನೆ ಉಪವಾಸ, ವೈಷ್ಣವರಿಗೆ ಇಂದು.")
+        return tag("ekadashi", "", "", None, None)
+    if k == 11 and prev == 11:                       # second sunrise
+        if viddha_aruno(day - D1):
+            return tag("ekadashi", "", "",
+                       "Yesterday's Ekadashi was touched by Dashami at arunodaya: everyone fasts today.",
+                       "ನಿನ್ನೆಯ ಏಕಾದಶಿಯನ್ನು ಅರುಣೋದಯದಲ್ಲಿ ದಶಮಿ ಮುಟ್ಟಿದೆ: ಎಲ್ಲರಿಗೂ ಇಂದು ಉಪವಾಸ.")
+        return tag("ekadashi_vaishnava", " (Vaishnava day)", " (ವೈಷ್ಣವ)",
+                   "Ekadashi touches two sunrises: Smartas fasted yesterday; Vaishnavas fast today.",
+                   "ಏಕಾದಶಿ ಎರಡು ಸೂರ್ಯೋದಯಗಳನ್ನು ಮುಟ್ಟಿದೆ: ಸ್ಮಾರ್ತರಿಗೆ ನಿನ್ನೆ, ವೈಷ್ಣವರಿಗೆ ಇಂದು.")
+    if k == 10 and nxt == 11 and st(day + 2 * D1) == 13:
+        # Dashami at this sunrise, Ekadashi at the next, Trayodashi after: Dwadashi lost
+        return tag("ekadashi", " (Smarta)", " (ಸ್ಮಾರ್ತ)",
+                   "Ekadashi begins today and Dwadashi touches no sunrise: Smartas fast today; Vaishnavas tomorrow.",
+                   "ಏಕಾದಶಿ ಇಂದು ಆರಂಭ, ದ್ವಾದಶಿ ಯಾವ ಸೂರ್ಯೋದಯವನ್ನೂ ಮುಟ್ಟಿಲ್ಲ: ಸ್ಮಾರ್ತರಿಗೆ ಇಂದು, ವೈಷ್ಣವರಿಗೆ ನಾಳೆ.")
+    if k == 12 and prev == 10:                       # Ekadashi between two sunrises
+        return tag("ekadashi", " (on Dwadashi)", " (ದ್ವಾದಶಿ ದಿನ)",
+                   "Ekadashi touches no sunrise and is spoiled by Dashami: the fast is taken on the Dwadashi day.",
+                   "ಏಕಾದಶಿ ಸೂರ್ಯೋದಯವನ್ನು ಮುಟ್ಟಿಲ್ಲ, ದಶಮಿಯಿಂದ ವಿದ್ಧ: ಉಪವಾಸ ದ್ವಾದಶಿ ದಿನ.")
+    return []
 
 
 def _chandrodaya_chaturdashi(day, lat, lon, tz_name, system):
@@ -240,8 +259,19 @@ def _vrata_tags(day, lat, lon, tz_name, kn, system):
     # Pradosha vrata (Trayodashi, shukla 13 / krishna 28): the day with more of Trayodashi in pradosha; equal -> later day;
     # neither -> later day.
     for want in ({13}, {28}):
-        a, p, n = (_pradosha_day(x, lat, lon, tz_name, system, want) for x in (day, day - D1, day + D1))
-        if a > 0 and not (n > 0 and n >= a) and not (p > 0 and p > a):
+        # Ontikoppal: the tithi must be present at sunset (start of pradosha); if it is at sunset on both days the later;
+        # if on neither, the day with more of it in pradosha (later when equal)
+        def ps(x):
+            _, ss_ = A.sunrise_sunset(x, lat, lon, tz)
+            return _tithi_at(ss_, system) in want
+        ov = {x: _pradosha_day(x, lat, lon, tz_name, system, want) for x in (day - D1, day, day + D1)}
+        here, prev_, next_ = ps(day), ps(day - D1), ps(day + D1)
+        if here or prev_ or next_:
+            pick = here and not next_
+        else:
+            a, p, n = ov[day], ov[day - D1], ov[day + D1]
+            pick = a > 0 and not (n > 0 and n >= a) and not (p > 0 and p > a)
+        if pick:
             out.append({"type": "pradosha", "name": "ಪ್ರದೋಷ" if kn else "Pradosha", "rule": "pradosha", "approx": False})
 
     # Sankashta Chaturthi: Krishna Chaturthi (19) at moonrise of the evening; both days -> first (Chaturthi is purva-viddha).
@@ -300,11 +330,8 @@ def _festival_rules(day, lat, lon, tz_name, kn, system, masa_i):
     if masa_i == 6:
         if st(day) == 8 and st(day + D1) != 8:          # Maha Ashtami: Ashtami at sunrise, with Navami (the later day if both)
             add("Durgashtami (Maha Ashtami)", "ದುರ್ಗಾಷ್ಟಮಿ (ಮಹಾಷ್ಟಮಿ)", "ashtami")
-        # Maha Navami: Ashtami-viddha Navami is taken on the day Navami holds 3 muhurtas of the evening; else the Navami sunrise day
-        ev = (ss - 2.4 / 24)
-        day_has_ev9 = st(day) == 8 and _tithi_at(ev, system) == 9
-        if day_has_ev9 or (st(day) == 9 and not (st(day - D1) == 8 and _tithi_at(A.sunrise_sunset(day - D1, lat, lon, tz)[1] - 2.4 / 24, system) == 9)
-                           and st(day - D1) != 9):
+        # Maha Navami: Navami at sunrise (Ontikoppal), the first such day
+        if st(day) == 9 and st(day - D1) != 9:
             add("Maha Navami (Ayudha Puja)", "ಮಹಾನವಮಿ / ಆಯುಧ ಪೂಜೆ", "navami")
         # Vijayadashami: Dashami in aparahna (4th fifth of the day); both days -> the day with Shravana, else the first; one day -> that day
         def ap(x):
@@ -354,18 +381,37 @@ def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
             tags.append({"type": "festival", "name": f[1] if kn else f[0], "approx": True})
     if not d["adhika_masa"]:
         tz = ZoneInfo(tz_name)
-        sr_jd, ss_jd = A.sunrise_sunset(day, lat, lon, tz)
-        sr2_jd, _ = A.sunrise_sunset(day + timedelta(days=1), lat, lon, tz)
+        D1 = timedelta(days=1)
+
+        def win(x, kind):
+            sr_, ss_ = A.sunrise_sunset(x, lat, lon, tz)
+            sr2_, _ = A.sunrise_sunset(x + D1, lat, lon, tz)
+            if kind == "pradosha":
+                return ss_, ss_ + 2.4 / 24
+            if kind == "madhyahna":
+                p = (ss_ - sr_) / 5
+                return sr_ + 2 * p, sr_ + 3 * p
+            mid = ss_ + (sr2_ - ss_) / 2
+            return mid - 0.6 / 24, mid + 0.6 / 24
+
+        def score(x, kind, want):
+            a_, b_ = win(x, kind)
+            mid_ = (a_ + b_) / 2
+            return (_tithi_at(mid_, system) == want), _frac(a_, b_, {want}, system)
+
         for (m_i, want), (kind, names) in EVENING.items():
             if masa_i != m_i:
                 continue
-            if kind == "pradosha":
-                t_jd = ss_jd + 1 / 24
-            elif kind == "madhyahna":
-                t_jd = (sr_jd + ss_jd) / 2
-            else:
-                t_jd = ss_jd + (sr2_jd - ss_jd) / 2
-            if _tithi_at(t_jd, system) == want:
+            q, ov = score(day, kind, want)
+            qp, ovp = score(day - D1, kind, want)
+            qn, ovn = score(day + D1, kind, want)
+            pick = False
+            if q:
+                pick = not (qp and ovp >= ov) and not (qn and ovn > ov)     # both days: the larger share, the first if equal
+            elif not (qp or qn) and K15(_sun_tithi(day, lat, lon, tz_name, system)) == K15(want) \
+                    and _sun_tithi(day - D1, lat, lon, tz_name, system) != want:
+                pick = True                                                    # the tithi touches neither night/noon: the sunrise day
+            if pick:
                 tags.append({"type": "festival", "name": names[1] if kn else names[0],
                              "rule": kind, "approx": False})
     k = (tnum - 1) % 15 + 1
