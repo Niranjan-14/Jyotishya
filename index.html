@@ -2620,6 +2620,41 @@ function prashBody(el){
   $('#pDraw').onclick=()=>{const u=new Uint32Array(3);crypto.getRandomValues(u);PS.c=[...u].map(v=>8+(v%33));[0,1,2].forEach(i=>$('#pc'+i).value=PS.c[i])};
   $('#pRead').onclick=()=>{sync();prashOut($('#pOut'))};
 }
+const LOST={
+ dir:{en:['East','South','West','North'],kn:['ಪೂರ್ವ','ದಕ್ಷಿಣ','ಪಶ್ಚಿಮ','ಉತ್ತರ']},
+ place:{en:['open grazing land or where goats and sheep stay','where cattle graze or rest','a quiet private spot such as a sleeping room or parlour','crevices or damp, watery spots','forest-like, rocky or hilly ground, or a cave-like spot','places with plants and vegetables, or damp spots','a market or open public place','caves, hollows or low pits','official premises or an open ground','wooded ground or a river bank','the kitchen or where earthen pots are kept','a temple or the home of a learned person'],
+  kn:['ಹುಲ್ಲುಗಾವಲು ಅಥವಾ ಆಡು ಕುರಿಗಳಿರುವ ಸ್ಥಳ','ದನಗಳು ಮೇಯುವ ಅಥವಾ ವಿಶ್ರಮಿಸುವ ಸ್ಥಳ','ಏಕಾಂತ ಸ್ಥಳ, ಮಲಗುವ ಕೋಣೆ ಅಥವಾ ಖಾಸಗಿ ಕೊಠಡಿ','ಬಿರುಕು ಅಥವಾ ತೇವದ ನೀರಿನ ಸ್ಥಳ','ಕಾಡಿನಂಥ, ಕಲ್ಲಿನ ಅಥವಾ ಗುಡ್ಡದ ನೆಲ, ಗುಹೆಯಂಥ ಸ್ಥಳ','ಗಿಡ ತರಕಾರಿ ಇರುವ ಸ್ಥಳ ಅಥವಾ ತೇವದ ಸ್ಥಳ','ಮಾರುಕಟ್ಟೆ ಅಥವಾ ತೆರೆದ ಸಾರ್ವಜನಿಕ ಸ್ಥಳ','ಗುಹೆ, ಟೊಳ್ಳು ಅಥವಾ ತಗ್ಗು ಗುಂಡಿ','ಅಧಿಕೃತ ಕಟ್ಟಡ ಅಥವಾ ತೆರೆದ ಬಯಲು','ಮರಗಳಿರುವ ನೆಲ ಅಥವಾ ನದಿ ದಡ','ಅಡುಗೆ ಮನೆ ಅಥವಾ ಮಣ್ಣಿನ ಪಾತ್ರೆ ಇಡುವ ಸ್ಥಳ','ದೇವಸ್ಥಾನ ಅಥವಾ ವಿದ್ವಾಂಸರ ಮನೆ']},
+ item:{en:['metal things: gold, silver, copper, iron, coins, lamps or vessels','cloth and fibre things: clothes, cotton, bedding','a living creature or something to do with animals','tools or cutting implements','roots, grains and produce: rice, fruit, betel leaf','food or perishable items','milk products, leather or blankets','fruits, roots or spices','animals, or things related to people and horses','tools or cutting implements','roots, grains and produce: rice, fruit, betel leaf','a living creature, water-related things or small animals'],
+  kn:['ಲೋಹದ ವಸ್ತು: ಚಿನ್ನ, ಬೆಳ್ಳಿ, ತಾಮ್ರ, ಕಬ್ಬಿಣ, ನಾಣ್ಯ, ದೀಪ ಅಥವಾ ಪಾತ್ರೆ','ಬಟ್ಟೆ ಮತ್ತು ನಾರಿನ ವಸ್ತು: ವಸ್ತ್ರ, ಹತ್ತಿ, ಹಾಸಿಗೆ','ಜೀವಿ ಅಥವಾ ಪ್ರಾಣಿಗೆ ಸಂಬಂಧಿಸಿದ ವಸ್ತು','ಉಪಕರಣ ಅಥವಾ ಕತ್ತರಿಸುವ ಸಾಧನ','ಬೇರು, ಧಾನ್ಯ ಮತ್ತು ಬೆಳೆ: ಅಕ್ಕಿ, ಹಣ್ಣು, ವೀಳ್ಯದೆಲೆ','ಆಹಾರ ಅಥವಾ ಬೇಗ ಹಾಳಾಗುವ ವಸ್ತು','ಹಾಲಿನ ಪದಾರ್ಥ, ಚರ್ಮ ಅಥವಾ ಕಂಬಳಿ','ಹಣ್ಣು, ಬೇರು ಅಥವಾ ಸಂಬಾರ ಪದಾರ್ಥ','ಪ್ರಾಣಿ ಅಥವಾ ಜನರಿಗೆ ಸಂಬಂಧಿಸಿದ ವಸ್ತು','ಉಪಕರಣ ಅಥವಾ ಕತ್ತರಿಸುವ ಸಾಧನ','ಬೇರು, ಧಾನ್ಯ ಮತ್ತು ಬೆಳೆ: ಅಕ್ಕಿ, ಹಣ್ಣು, ವೀಳ್ಯದೆಲೆ','ಜೀವಿ, ನೀರಿಗೆ ಸಂಬಂಧಿಸಿದ ವಸ್ತು ಅಥವಾ ಸಣ್ಣ ಪ್ರಾಣಿ']},
+ col:{en:['red','white','green','pink','pale white','multi-coloured','black or dark','golden','yellowish','variegated','deep brown','white'],kn:['ಕೆಂಪು','ಬಿಳಿ','ಹಸಿರು','ಗುಲಾಬಿ','ಮಸುಕು ಬಿಳಿ','ಬಣ್ಣ ಬಣ್ಣದ','ಕಪ್ಪು ಅಥವಾ ಕಡು','ಚಿನ್ನದ ಬಣ್ಣ','ಹಳದಿ ಛಾಯೆ','ವಿವಿಧ ಬಣ್ಣ','ಕಡು ಕಂದು','ಬಿಳಿ']},
+ kind:{en:['Dhatu (metal or mineral)','Moola (plant or root based)','Jeeva (living or animal based)'],kn:['ಧಾತು (ಲೋಹ ಅಥವಾ ಖನಿಜ)','ಮೂಲ (ಸಸ್ಯ ಅಥವಾ ಬೇರು ಆಧಾರಿತ)','ಜೀವ (ಜೀವಿ ಅಥವಾ ಪ್ರಾಣಿ ಆಧಾರಿತ)']},
+ pl:{Jupiter:{en:'a cowshed, a teacher\'s or elder\'s home, a temple or a puja place',kn:'ಗೋಶಾಲೆ, ಗುರು ಅಥವಾ ಹಿರಿಯರ ಮನೆ, ದೇವಸ್ಥಾನ ಅಥವಾ ಪೂಜಾ ಸ್ಥಳ'},Venus:{en:'a bedroom, a garden, a water tank, or where flowers and perfumes are kept',kn:'ಮಲಗುವ ಕೋಣೆ, ತೋಟ, ನೀರಿನ ತೊಟ್ಟಿ ಅಥವಾ ಹೂವು ಸುಗಂಧ ಇಡುವ ಸ್ಥಳ'},Mars:{en:'the kitchen or a carpenter\'s workshop',kn:'ಅಡುಗೆ ಮನೆ ಅಥವಾ ಬಡಗಿಯ ಕೆಲಸದ ಸ್ಥಳ'},Sun:{en:'a watery spot or a place where there is often a quarrel',kn:'ನೀರಿನ ಸ್ಥಳ ಅಥವಾ ಜಗಳ ಆಗುವ ಸ್ಥಳ'},Moon:{en:'watery places, near a lake or the sea',kn:'ನೀರಿನ ಸ್ಥಳ, ಕೆರೆ ಅಥವಾ ಸಮುದ್ರದ ಬಳಿ'},Mercury:{en:'a room of the household women or a lively part of the house',kn:'ಮನೆಯ ಮಹಿಳೆಯರ ಕೊಠಡಿ ಅಥವಾ ಮನೆಯ ಚಟುವಟಿಕೆಯ ಭಾಗ'},Saturn:{en:'where broken vessels and waste are thrown, a muddy, marshy or draughty spot',kn:'ಒಡೆದ ಪಾತ್ರೆ ಮತ್ತು ಕಸ ಹಾಕುವ ಸ್ಥಳ, ಕೆಸರು, ಜೌಗು ಅಥವಾ ಗಾಳಿ ಬೀಸುವ ಸ್ಥಳ'}}
+};
+function lostReading(j,ar){
+  const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en',P={};j.planets.forEach(p=>P[p.key]=p);
+  const asp={Jupiter:[5,7,9],Mars:[4,7,8],Saturn:[3,7,10]};
+  const reach=(p,r)=>{const d=((r-p.rasi_no+12)%12)+1;return d===1||(asp[p.key]||[7]).includes(d)};
+  const real=Object.values(P).filter(p=>p.key!=='Rahu'&&p.key!=='Ketu');
+  const i=ar-1,mv=[1,4,7,10].includes(ar),fx=[2,5,8,11].includes(ar);
+  const dist=mv?L('ದೂರದಲ್ಲಿ ಇರುವ ಸಾಧ್ಯತೆ','possibly far away'):fx?L('ಹತ್ತಿರದಲ್ಲೇ ಇರುವ ಸಾಧ್ಯತೆ','likely close by'):L('ಅತಿ ದೂರವೂ ಅಲ್ಲ, ಅತಿ ಹತ್ತಿರವೂ ಅಲ್ಲ','neither very far nor very near');
+  const moonA=real.filter(p=>p.key!=='Moon'&&reach(p,P.Moon.rasi_no)).map(p=>p.key);
+  let hid='';
+  if(moonA.some(k=>['Sun','Mars','Mercury'].includes(k)))hid=L('ಯಾವುದರ ಕೆಳಗೆ ಅಥವಾ ಮುಚ್ಚಿದ ಸ್ಥಳದಲ್ಲಿ','under something or in a covered spot');
+  else if(moonA.includes('Jupiter'))hid=L('ಎತ್ತರದ ಸ್ಥಳದಲ್ಲಿ ಅಥವಾ ನೇತಾಡುವಂತೆ','in a high spot or hanging');
+  else if(moonA.includes('Venus'))hid=L('ನೀರಿನ ಬಳಿ ಅಥವಾ ತೇವದ ಸ್ಥಳದಲ್ಲಿ','near water or in a damp spot');
+  else if(moonA.includes('Saturn'))hid=L('ತೆರೆದ ಸ್ಥಳದಲ್ಲಿ, ಗಾಳಿ ಬೀಸುವಲ್ಲಿ','in the open, where the wind blows');
+  const pls=real.filter(p=>LOST.pl[p.key]&&reach(p,ar)).map(p=>LOST.pl[p.key][K]);
+  const row=(a,b)=>`<div style="margin-top:8px;font-size:14px"><b>${a}</b>: ${b}</div>`;
+  return `<div class="card"><h3 style="margin:0 0 4px">${L('ಕಳೆದುಹೋದ ವಸ್ತು','Lost item')}</h3>
+   <div class="mute" style="font-size:12px">${L('ಆರೂಢ ರಾಶಿಯಿಂದ ವಸ್ತುವಿನ ಸ್ವರೂಪ, ದಿಕ್ಕು ಮತ್ತು ಸ್ಥಳದ ಸೂಚನೆ. ಇದು ಯಾರನ್ನೂ ಸೂಚಿಸುವುದಿಲ್ಲ.','The Arudha rasi suggests the kind of item, direction and place. It never points to any person.')}</div>
+   ${row(L('ದಿಕ್ಕು','Direction'),LOST.dir[K][i%4])}${row(L('ದೂರ','Distance'),dist)}
+   ${row(L('ಸ್ಥಳದ ಸ್ವರೂಪ','Kind of place'),LOST.place[K][i])}
+   ${pls.length?row(L('ಗ್ರಹ ಸೂಚನೆ','Planet pointers'),pls.join('; ')):''}
+   ${hid?row(L('ಇಟ್ಟಿರುವ ರೀತಿ','How it lies'),hid):''}
+   ${row(L('ವಸ್ತುವಿನ ವರ್ಗ','Kind of item'),LOST.kind[K][i%3]+' — '+LOST.item[K][i])}
+   ${row(L('ಬಣ್ಣ','Colour'),LOST.col[K][i])}
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ಮೊದಲು ಮನೆ ಮತ್ತು ಇತ್ತೀಚೆಗೆ ಹೋದ ಸ್ಥಳಗಳಲ್ಲಿ ಹುಡುಕಿ. ಇವು ಸಾಂಪ್ರದಾಯಿಕ ಸೂಚನೆಗಳು ಮಾತ್ರ.','Search your home and the places you recently went first. These are traditional indications only.')}</div></div>`;
+}
 const PLORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
 const AVT={
  own:{Sun:[5],Moon:[4],Mars:[1,8],Mercury:[3,6],Jupiter:[9,12],Venus:[2,7],Saturn:[10,11]},
@@ -2690,6 +2725,7 @@ async function prashChart(el){
      ${J.good?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢ ಮತ್ತು 9ನೇ ಭಾವದ ಅಧಿಪತಿಗಳು ಬಲಿಷ್ಠ, 6, 8, 12ನೇ ಭಾವಾಧಿಪತಿಗಳು ದುರ್ಬಲ: ಅದೃಷ್ಟ ಸೂಚನೆ.','Lords of Arudha and the 9th are strong while the 6th, 8th and 12th lords are weak: a fortunate sign.')}</div>`:''}
      ${J.bad?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢಾಧಿಪತಿ ದುರ್ಬಲ, 8ನೇ ಭಾವಾಧಿಪತಿ ಬಲಿಷ್ಠ: ಅಡೆತಡೆ ಸಾಧ್ಯ, ಎಚ್ಚರ ವಹಿಸಿ.','The Arudha lord is weak while the 8th lord is strong: obstacles are possible, so take care.')}</div>`:''}
      <div class="mute" style="font-size:12px;margin-top:8px">${L('ಸಂಬಂಧಿತ ರಾಶಿಗಳಲ್ಲಿ ಶುಭ ಗ್ರಹಗಳ ಸ್ಥಿತಿ ಅಥವಾ ದೃಷ್ಟಿ ಇದ್ದರೆ ಬಲಿಷ್ಠ, ಅಶುಭ ಗ್ರಹಗಳಿದ್ದರೆ ದುರ್ಬಲ.','A rasi is strong when benefics occupy or aspect it, and weak when malefics do.')}</div></div>`;
+    if(PS.topic==='lost')el.insertAdjacentHTML('beforeend',lostReading(j,PS.rasi));
   }catch(e){el.innerHTML=`<div class="card">${err(e)}</div>`}
 }
 function prashOut(el){
