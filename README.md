@@ -31,7 +31,7 @@ Needs Node 18+, JDK 17 and Android SDK on your own machine.
                    "sha256_cert_fingerprints":["AA:BB:..."]}}]
 2. Create a Google Play Developer account (one-time US$25), create the app, upload the .aab.
 3. Needed for the listing: 512px icon (web/icon-512.png), 1024x500 feature graphic, 2+ phone screenshots,
-   privacy policy URL (the app stores nothing server-side; city/language are kept on the device).
+   privacy policy URL: https://YOUR-DOMAIN/privacy (bilingual; matches the in-app consent. Chart and Prashna calculations run for the request and are not stored. Only with the user's consent, birth details and tab usage are stored on our private server. Family details, feedback taps and settings stay on the phone).
 4. New personal developer accounts must run a closed test with 12+ testers for 14 days before production.
 
 ## Verification status
