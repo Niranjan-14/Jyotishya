@@ -2598,6 +2598,7 @@ function prashBody(el){
   const rs=RASIS[K];
   el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${L('ಅಷ್ಟಮಂಗಲ ಪ್ರಶ್ನೆ','Ashtamangala Prashna')}</h3>
   <details style="margin:8px 0"><summary style="cursor:pointer;font-size:14px"><b>${L('ಬಳಸುವ ಕ್ರಮ','How to use')}</b></summary><ol style="margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.55">
+   <li>${L('ಮೊದಲು ಸ್ನಾನ ಮಾಡಿ, ಕುಲದೇವರು ಅಥವಾ ಇಷ್ಟದೇವತೆಯನ್ನು ಪ್ರಾರ್ಥಿಸಿ, ಶಾಂತ ಮನಸ್ಸಿನಿಂದ ಕೇಳಿ. ಬೆಳಿಗ್ಗೆ ಉತ್ತಮ. ಪರೀಕ್ಷಿಸುವ ಉದ್ದೇಶದಿಂದ ಕೇಳಬೇಡಿ.','First bathe, pray to your family deity or Ishta devata, and ask with a calm mind. Morning is best. Do not ask just to test it.')}</li>
    <li>${L('ವಿಷಯ ಆರಿಸಿ. ಒಂದು ಬಾರಿಗೆ ಒಂದೇ ಪ್ರಶ್ನೆ.','Pick the topic. Ask only one question at a time.')}</li>
    <li>${L('ಪ್ರಶ್ನೆಯನ್ನು ಮನಸ್ಸಿನಲ್ಲಿ ಇಟ್ಟುಕೊಂಡು ಯಾವುದೇ ಆಲೋಚನೆ ಇಲ್ಲದೆ ಒಂದು ರಾಶಿಯನ್ನು ಒತ್ತಿ (ಆರೂಢ ರಾಶಿ).','Hold the question in mind and tap one rasi without overthinking (the Arudha rasi).')}</li>
    <li>${L('ಕವಡೆಗಳನ್ನು ಮೂರು ರಾಶಿ ಮಾಡಿ ಎಣಿಕೆ ನಮೂದಿಸಿ, ಇಲ್ಲವೇ "ಕವಡೆ ಚೆಲ್ಲಿ" ಒತ್ತಿ.','Count the cowries in three heaps and enter them, or tap "Draw cowries".')}</li>
@@ -2912,6 +2913,28 @@ function prashJudge(j,arudha,myrasi){
   const av=best?Object.assign({pl:best},avasthaOf(P[best],P.Sun.longitude)):null;
   return {out,good,bad,lagna,nav,chatra,av};
 }
+function prashTimeCheck(j,pj,n){
+  const L=(a,b)=>lang==='kn'?a:b,w=[];
+  const cur=a=>(a||[]).find(x=>new Date(x.end_iso)>n)||(a||[])[0]||{};
+  const tn=(cur(pj.tithi)||{}).number,kn=(cur(pj.karana)||{}).name||'',yn=(cur(pj.yoga)||{}).name||'';
+  if(tn===13||tn===28)w.push(L('ತ್ರಯೋದಶಿ ತಿಥಿ','The 13th tithi (Trayodashi)'));
+  if(/vishti|bhadra/i.test(kn))w.push(L('ವಿಷ್ಟಿ (ಭದ್ರಾ) ಕರಣ','Vishti (Bhadra) karana'));
+  if(/vyat/i.test(yn))w.push(L('ವ್ಯತೀಪಾತ ಯೋಗ','Vyatipata yoga'));
+  const g=pj.gulika;if(g&&n>=new Date(g.start_iso)&&n<new Date(g.end_iso))w.push(L('ಗುಳಿಕ ಕಾಲ','Gulika kala'));
+  const hm=x=>{const a=String(x||'').split(':');return (+a[0])*60+(+a[1]||0)},m=n.getHours()*60+n.getMinutes(),ss=hm(pj.sunset);
+  if(Math.abs(m-ss)<=24)w.push(L('ಸಂಧ್ಯಾಕಾಲ','Dusk (sandhya)'));
+  if(m>=1416||m<=24)w.push(L('ಮಧ್ಯರಾತ್ರಿ','Midnight'));
+  const lag=j.lagna.rasi_no,sun=j.planets.find(p=>p.key==='Sun'),moon=j.planets.find(p=>p.key==='Moon');
+  if(sun&&((sun.rasi_no-lag+12)%12)+1===7)w.push(L('ಸೂರ್ಯನ ದೃಷ್ಟಿ ಲಗ್ನಕ್ಕೆ','The Sun aspects the Lagna'));
+  const ms=+localStorage.getItem('mystar')||0,mr=+localStorage.getItem('myrasi')||0;
+  if(mr&&moon&&((moon.rasi_no-mr+12)%12)+1===8)w.push(L('ಪ್ರಶ್ನೆ ಚಂದ್ರ ನಿಮ್ಮ ಜನ್ಮ ರಾಶಿಯಿಂದ 8ನೇ ರಾಶಿಯಲ್ಲಿ','The Moon now is in the 8th from your birth sign'));
+  if(ms&&moon){const nk=NAKS.en.indexOf(moon.nakshatra)+1;if([3,5,7].includes(((nk-ms+27)%27)+1))w.push(L('ಇಂದಿನ ನಕ್ಷತ್ರ ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ 3, 5 ಅಥವಾ 7ನೆಯದು','Today\'s star is the 3rd, 5th or 7th from your birth star'))}
+  if(!w.length)return `<div class="card"><div style="font-size:14px">${L('ಈ ಸಮಯದಲ್ಲಿ ಪ್ರಶ್ನೆಗೆ ಅಡ್ಡಿಯಾಗುವ ಅಶುಭ ಕಾಲ ಕಂಡುಬಂದಿಲ್ಲ.','No unfavourable time for asking was found at this moment.')}</div></div>`;
+  return `<div class="card"><h3 style="margin:0 0 4px">${L('ಪ್ರಶ್ನೆ ಕೇಳಿದ ಸಮಯ','The time of asking')}</h3>
+   <div style="font-size:14px">${L('ಪ್ರಶ್ನೆ ಕೇಳಲು ಅಶುಭ ಎಂದು ಹೇಳಿದ ಕಾಲ:','Times considered unfavourable for asking:')}</div>
+   <ul style="margin:4px 0 0 18px;padding:0;font-size:14px">${w.map(x=>'<li>'+x+'</li>').join('')}</ul>
+   <div class="mute" style="font-size:12px;margin-top:6px">${L('ಈ ಸಮಯದಲ್ಲಿ ಕೇಳಿದ ಪ್ರಶ್ನೆಯ ಫಲ ಕಡಿಮೆ ಭರವಸೆಯದು. ಸಾಧ್ಯವಾದರೆ ಶುಭ ಸಮಯದಲ್ಲಿ ಮತ್ತೆ ನೋಡಿ.','A reading taken now is less dependable. If you can, ask again at a better time.')}</div></div>`;
+}
 async function prashChart(el){
   const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
   let pl;try{pl=readPlace('pp')}catch(e){el.innerHTML='';return}
@@ -2919,6 +2942,7 @@ async function prashChart(el){
   el.innerHTML=`<div class="card"><div class="loading">${t('loading')}</div></div>`;
   try{
     const j=await post('/api/chart',{date:iso(n),time:p2(n.getHours())+':'+p2(n.getMinutes()),...pl,lang:'en',system:sysm});
+    let tw='';try{const q=new URLSearchParams(Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='place')));q.set('lang','en');q.set('system',sysm);const pj0=await (await fetch('/api/panchang?'+q)).json();tw=prashTimeCheck(j,pj0,n)}catch(e){}
     const J=prashJudge(j,PS.rasi,+localStorage.getItem('myrasi')||0);
     const nm={arudha:L('ಆರೂಢ','Arudha'),lagna:L('ಉದಯ ಲಗ್ನ','Udaya lagna'),navamsa:L('ನವಾಂಶ ಲಗ್ನ','Navamsa lagna'),chatra:L('ಛತ್ರ ರಾಶಿ','Chatra rasi'),janma:L('ಜನ್ಮ ರಾಶಿ','Janma rasi')};
     const lab=v=>v>0?L('ಬಲಿಷ್ಠ (ಶುಭ ಗ್ರಹ ಸಂಬಂಧ)','Strong (benefic influence)'):v<0?L('ದುರ್ಬಲ (ಅಶುಭ ಗ್ರಹ ಸಂಬಂಧ)','Weak (malefic influence)'):L('ಸಮ','Neutral');
@@ -2930,7 +2954,7 @@ async function prashChart(el){
         :(!cp&&!np)?L('ಸಂಖ್ಯೆ ಮತ್ತು ಕುಂಡಲಿ ಎರಡೂ ಎಚ್ಚರ ಹೇಳುತ್ತವೆ. ನಿಧಾನವಾಗಿ ಹೋಗಿ, ಹಿರಿಯರ ಸಲಹೆ ಪಡೆಯಿರಿ, ಪರಿಹಾರ ಮಾಡಿ.','Both the number and the chart ask for care. Go slowly, take advice from elders and do the remedies.')
         :L('ಮಿಶ್ರ ಫಲ: ಒಂದು ಅನುಕೂಲ, ಇನ್ನೊಂದು ಎಚ್ಚರ ಹೇಳುತ್ತದೆ. ಹಂತ ಹಂತವಾಗಿ ಮುಂದುವರಿಯಿರಿ, ಹಿರಿಯರ ಸಲಹೆ ಪಡೆಯಿರಿ, ವಾದ ತಪ್ಪಿಸಿ.','Mixed: one is supportive and the other asks for care. Go step by step, take advice from elders and avoid arguments.');
       sm.insertAdjacentHTML('beforeend',`<div style="font-size:15px;margin-top:6px"><b>${msg}</b></div><div class="mute" style="font-size:12px;margin-top:4px">${L('ಸಂಖ್ಯೆ ಭಾವನೆಯನ್ನು, ಕುಂಡಲಿ ಈಗಿನ ಸ್ಥಿತಿಯ ಬಲವನ್ನು ತೋರಿಸುತ್ತದೆ. ಇದು ಪ್ರವೃತ್ತಿ ಮಾತ್ರ.','The number shows the pattern of the matter, the chart shows the strength of the moment. A tendency only.')}</div>`)}
-    el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${L('ಪ್ರಶ್ನೆ ಕುಂಡಲಿ','Prashna chart')}</h3>
+    el.innerHTML=`${tw}<div class="card"><h3 style="margin:0 0 6px">${L('ಪ್ರಶ್ನೆ ಕುಂಡಲಿ','Prashna chart')}</h3>
      <div class="mute" style="font-size:12px">${L('ಪ್ರಶ್ನೆ ಕೇಳಿದ ಸಮಯದ ಲಗ್ನ ಮತ್ತು ಗ್ರಹಗಳ ಆಧಾರ','Based on the lagna and planets at the time of asking')}: ${p2(n.getHours())}:${p2(n.getMinutes())}</div>
      ${J.out.map(x=>`<div style="margin-top:8px;font-size:14px"><b>${nm[x.k]}</b>: ${RASIS[K][x.r-1]} — ${lab(x.v)}</div>`).join('')}
      ${J.av?`<div style="margin-top:10px;font-size:14px"><b>${L('ಪ್ರಶ್ನಕರ್ತನ ಸ್ಥಿತಿ','State of the querist')}</b> (${PM.pl9[K][['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'].indexOf(J.av.pl)]}): ${AVN[K][J.av.st]}${J.av.kl>=0?' · '+AVN[K][J.av.kl]:''}<br>${AVT_R[K][J.av.kl>=0?J.av.kl:J.av.st]}</div>`:''}
