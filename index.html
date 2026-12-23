@@ -30,6 +30,7 @@ main{padding:12px;max-width:760px;margin:auto}
 .kv:last-child{border:0}
 .kv>span{flex:0 0 auto;max-width:55%}
 #iwres .kv,#ip-rasi .kv{flex-direction:column;gap:3px;padding:10px 0}#iwres .kv>span,#ip-rasi .kv>span{max-width:none;color:var(--mute);font-size:14px}#iwres .kv b,#ip-rasi .kv b{text-align:left;font-size:18px;line-height:1.55;font-weight:600}.kv b{text-align:right;white-space:normal;overflow-wrap:anywhere;min-width:0}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.pgrid button{padding:9px 2px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:14px;color:inherit;min-width:0}.pgrid button.on{background:var(--accent,#b4531a);color:#fff;border-color:transparent}
 html,body{overflow-x:hidden;max-width:100%}.card{max-width:100%;overflow-wrap:anywhere}
 .mute{color:var(--mute);font-size:13px}
 .hero .mute{color:#f1d9b5}
@@ -2536,13 +2537,106 @@ async function muhBody(el){
 }
 
 
+/* ---------------- Prashna (Ashtamangala) ---------------- */
+const PM={
+ pl:{en:["Sun","Mars","Jupiter","Mercury","Venus","Saturn","Moon","Rahu"],kn:["ಸೂರ್ಯ","ಕುಜ","ಗುರು","ಬುಧ","ಶುಕ್ರ","ಶನಿ","ಚಂದ್ರ","ರಾಹು"]},
+ yo:{en:["Dhwaja","Dhuma","Simha","Shwana (dog)","Vrishabha","Khara (donkey)","Gaja","Kaka (crow)"],kn:["ಧ್ವಜ","ಧೂಮ","ಸಿಂಹ","ಶ್ವಾನ","ವೃಷಭ","ಖರ","ಗಜ","ಕಾಕ"]},
+ bh:{en:["Prithvi","Jala","Agni","Vayu","Akasha"],kn:["ಪೃಥ್ವಿ","ಜಲ","ಅಗ್ನಿ","ವಾಯು","ಆಕಾಶ"]},
+ yb:[0,2,0,4,1,3,1,4],
+ pl9:{en:["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn","Rahu","Ketu"],kn:["ಸೂರ್ಯ","ಚಂದ್ರ","ಕುಜ","ಬುಧ","ಗುರು","ಶುಕ್ರ","ಶನಿ","ರಾಹು","ಕೇತು"]},
+ wd:{en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],kn:["ಭಾನುವಾರ","ಸೋಮವಾರ","ಮಂಗಳವಾರ","ಬುಧವಾರ","ಗುರುವಾರ","ಶುಕ್ರವಾರ","ಶನಿವಾರ"]},
+ ti:{en:["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Purnima","Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi","Amavasya"],
+  kn:["ಪ್ರತಿಪದ","ದ್ವಿತೀಯ","ತೃತೀಯ","ಚತುರ್ಥಿ","ಪಂಚಮಿ","ಷಷ್ಠಿ","ಸಪ್ತಮಿ","ಅಷ್ಟಮಿ","ನವಮಿ","ದಶಮಿ","ಏಕಾದಶಿ","ದ್ವಾದಶಿ","ತ್ರಯೋದಶಿ","ಚತುರ್ದಶಿ","ಹುಣ್ಣಿಮೆ","ಪ್ರತಿಪದ","ದ್ವಿತೀಯ","ತೃತೀಯ","ಚತುರ್ಥಿ","ಪಂಚಮಿ","ಷಷ್ಠಿ","ಸಪ್ತಮಿ","ಅಷ್ಟಮಿ","ನವಮಿ","ದಶಮಿ","ಏಕಾದಶಿ","ದ್ವಾದಶಿ","ತ್ರಯೋದಶಿ","ಚತುರ್ದಶಿ","ಅಮಾವಾಸ್ಯೆ"]},
+ prR:{en:["success in undertakings, good name, honour from authorities and in gatherings",
+  "friction with rivals and authority, quarrels, haste; care with fire and sharp tools; look after the head, eyes and blood",
+  "grace of elders, teachers and the learned; help from gurus; gain of clothes, gold and conveyances",
+  "cautious dealings needed; care for skin and fevers; worship of Vishnu is advised",
+  "ornaments and fine clothes, comfort, happiness from the spouse, good food, better yield from land and cattle",
+  "delay and strain; care for joints and stomach; keep away from ill-disposed company; patience is needed",
+  "happiness in the family, peace of mind, company of relatives and friends, good food and drink",
+  "care for skin, eyes and legs; avoid quarrels with ill-disposed people and keep away from poisons"],
+  kn:["ಕಾರ್ಯಸಿದ್ಧಿ, ಕೀರ್ತಿ, ಅಧಿಕಾರಿಗಳಿಂದ ಮತ್ತು ಸಭೆಗಳಲ್ಲಿ ಗೌರವ",
+  "ಪ್ರತಿಸ್ಪರ್ಧಿ ಮತ್ತು ಅಧಿಕಾರಿಗಳೊಂದಿಗೆ ಘರ್ಷಣೆ, ಕಲಹ, ತ್ವರೆ; ಅಗ್ನಿ ಮತ್ತು ಹರಿತ ಆಯುಧಗಳಲ್ಲಿ ಎಚ್ಚರ; ತಲೆ, ಕಣ್ಣು ಮತ್ತು ರಕ್ತದ ಬಗ್ಗೆ ಕಾಳಜಿ",
+  "ಹಿರಿಯರು, ಗುರುಗಳು ಮತ್ತು ವಿದ್ವಾಂಸರ ಅನುಗ್ರಹ; ಗುರುಬಲ; ವಸ್ತ್ರ, ಚಿನ್ನ ಮತ್ತು ವಾಹನ ಲಾಭ",
+  "ವ್ಯವಹಾರದಲ್ಲಿ ಎಚ್ಚರಿಕೆ ಅಗತ್ಯ; ಚರ್ಮ ಮತ್ತು ಜ್ವರದ ಬಗ್ಗೆ ಕಾಳಜಿ; ವಿಷ್ಣು ಉಪಾಸನೆ ಉತ್ತಮ",
+  "ಆಭರಣ, ಉತ್ತಮ ವಸ್ತ್ರ, ಸುಖ, ಪತ್ನಿ ಸುಖ, ಉತ್ತಮ ಭೋಜನ, ಭೂಮಿ ಮತ್ತು ಗೋ ಸಂಪತ್ತಿನಲ್ಲಿ ವೃದ್ಧಿ",
+  "ವಿಳಂಬ ಮತ್ತು ಒತ್ತಡ; ಕೀಲು ಮತ್ತು ಹೊಟ್ಟೆಯ ಬಗ್ಗೆ ಕಾಳಜಿ; ದುಷ್ಟ ಸಹವಾಸದಿಂದ ದೂರವಿರಿ; ಸಹನೆ ಅಗತ್ಯ",
+  "ಕುಟುಂಬ ಸುಖ, ಮನಃಶಾಂತಿ, ಬಂಧುಮಿತ್ರರ ಸಹವಾಸ, ಉತ್ತಮ ಭೋಜನ ಮತ್ತು ಪಾನೀಯ",
+  "ಚರ್ಮ, ಕಣ್ಣು ಮತ್ತು ಕಾಲುಗಳ ಬಗ್ಗೆ ಕಾಳಜಿ; ದುರ್ಜನರೊಂದಿಗೆ ಕಲಹ ಬೇಡ; ವಿಷ ವಸ್ತುಗಳಿಂದ ದೂರವಿರಿ"]},
+ yoR:{en:["good health, gain of money, rivals weakened, children",
+  "mental worry, rivals active, money tight, a dip in position, disputes",
+  "good health, a son, peace of mind, gain of money, favour from rulers and learned people",
+  "leaving one's place, fear, loss of money, disputes",
+  "marriage, a son, gain of money, family happiness, long life and good health",
+  "trouble from rivals, loss of house, loss of money, plans fail, sorrow",
+  "companionship, gain of money, friends and relatives, gifts from rulers",
+  "loss of work or position, quarrels with relatives, loss of house, mental strain"],
+  kn:["ಆರೋಗ್ಯ, ಧನಲಾಭ, ಶತ್ರು ನಾಶ, ಸಂತಾನ",
+  "ಮಾನಸಿಕ ಚಿಂತೆ, ಶತ್ರು ಬಾಧೆ, ಧನ ಕೊರತೆ, ಸ್ಥಾನ ಹಾನಿ, ವಿವಾದ",
+  "ಆರೋಗ್ಯ, ಪುತ್ರ ಪ್ರಾಪ್ತಿ, ಮನಃಶಾಂತಿ, ಧನಲಾಭ, ರಾಜರು ಮತ್ತು ವಿದ್ವಾಂಸರ ಅನುಗ್ರಹ",
+  "ಸ್ಥಳ ಬಿಡುವ ಪ್ರಸಂಗ, ಭಯ, ಧನ ಹಾನಿ, ವಿವಾದ",
+  "ವಿವಾಹ, ಪುತ್ರ ಪ್ರಾಪ್ತಿ, ಧನಲಾಭ, ಕುಟುಂಬ ಸುಖ, ದೀರ್ಘಾಯುಸ್ಸು ಮತ್ತು ಆರೋಗ್ಯ",
+  "ಶತ್ರು ಬಾಧೆ, ಮನೆ ನಷ್ಟ, ಧನ ಹಾನಿ, ಕಾರ್ಯ ವಿಫಲ, ದುಃಖ",
+  "ಸಹವಾಸ ಸುಖ, ಧನಲಾಭ, ಬಂಧುಮಿತ್ರರ ಸಹವಾಸ, ರಾಜರಿಂದ ಉಡುಗೊರೆ",
+  "ಕೆಲಸ ಅಥವಾ ಸ್ಥಾನ ನಷ್ಟ, ಬಂಧುಗಳೊಂದಿಗೆ ಕಲಹ, ಮನೆ ನಷ್ಟ, ಮಾನಸಿಕ ಒತ್ತಡ"]}
+};
+function prashnaCalc(c,mystar,myrasi){
+  const r=c.map(x=>((x%8)+8)%8),n=r[0]*100+r[1]*10+r[2];
+  const md=(v,m)=>{const k=v%m;return k===0?m:k};
+  const dg=r.map(v=>{const i=v===0?7:v-1;return {r:v,i,odd:v%2===1}});
+  const o={n,dg,tithi:md(n,30),nak:md(n,27),vara:md(n,7),rasi:md(n,12),pl:md(n,9),bh:md(n,5)};
+  o.odd=dg.filter(x=>x.odd).length;
+  o.care=[];
+  if(mystar&&[3,5,7].includes(((o.nak-mystar+27)%27)+1))o.care.push('star');
+  if(myrasi&&((o.rasi-myrasi+12)%12)+1===8)o.care.push('rasi');
+  return o;
+}
+let PS={topic:'general',rasi:0,c:[0,0,0],done:false};
+function prashBody(el){
+  const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
+  const topics=[['general',L('ಸಾಮಾನ್ಯ','General')],['marriage',L('ವಿವಾಹ','Marriage')],['job',L('ಉದ್ಯೋಗ','Job')],['property',L('ಆಸ್ತಿ, ಮನೆ','Property')],['travel',L('ಪ್ರಯಾಣ','Travel')],['lost',L('ಕಳೆದುಹೋದ ವಸ್ತು','Lost item')],['child',L('ಸಂತಾನ','Children')]];
+  const rs=RASIS[K];
+  el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${L('ಅಷ್ಟಮಂಗಲ ಪ್ರಶ್ನೆ','Ashtamangala Prashna')}</h3>
+  <div class="mute" style="font-size:13px">${L('ಮನಸ್ಸಿನಲ್ಲಿ ಪ್ರಶ್ನೆಯನ್ನು ಧ್ಯಾನಿಸಿ. ಚಕ್ರದಲ್ಲಿ ಒಂದು ರಾಶಿಯಲ್ಲಿ ಸ್ವರ್ಣ ಇಡಿ (ಆರೂಢ ರಾಶಿ). ನಂತರ ಮೂರು ರಾಶಿ ಕವಡೆಗಳನ್ನು ಎಣಿಸಿ.','Hold your question in mind. Place the gold piece on a rasi of the chakra (the Arudha rasi). Then count the three heaps of cowries.')}</div>
+  <label style="display:block;margin-top:10px;font-size:13px">${L('ವಿಷಯ','Topic')}</label>
+  <select id="pTopic" style="width:100%;padding:8px;border-radius:10px">${topics.map(([k,n])=>`<option value="${k}" ${PS.topic===k?'selected':''}>${n}</option>`).join('')}</select>
+  <label style="display:block;margin-top:10px;font-size:13px">${L('ಆರೂಢ ರಾಶಿ (ಸ್ವರ್ಣ ಇಟ್ಟ ಸ್ಥಳ)','Arudha rasi (where the gold piece is placed)')}</label>
+  <div class="pgrid">${rs.map((n,i)=>`<button type="button" data-r="${i+1}" class="${PS.rasi===i+1?'on':''}">${n}</button>`).join('')}</div>
+  <label style="display:block;margin-top:10px;font-size:13px">${L('ಮೂರು ರಾಶಿ ಕವಡೆಗಳ ಎಣಿಕೆ (ಎಡ, ಮಧ್ಯ, ಬಲ)','Cowries in the three heaps (left, middle, right)')}</label>
+  <div style="display:flex;gap:8px"><input id="pc0" type="number" min="0" inputmode="numeric" value="${PS.c[0]||''}" style="flex:1;min-width:0;padding:8px;border-radius:10px"><input id="pc1" type="number" min="0" inputmode="numeric" value="${PS.c[1]||''}" style="flex:1;min-width:0;padding:8px;border-radius:10px"><input id="pc2" type="number" min="0" inputmode="numeric" value="${PS.c[2]||''}" style="flex:1;min-width:0;padding:8px;border-radius:10px"></div>
+  <div class="mute" style="font-size:12px;margin-top:4px">${L('ಪ್ರತಿ ರಾಶಿಯಲ್ಲಿ 8ರ ಗುಣಕಗಳನ್ನು ತೆಗೆದು ಉಳಿದದ್ದನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.','Multiples of 8 are removed from each heap and the remainder is used.')}</div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="pDraw" class="btn" style="flex:1">${L('ಕವಡೆ ಚೆಲ್ಲಿ','Draw cowries')}</button><button type="button" id="pRead" class="btn" style="flex:1">${L('ಫಲ ನೋಡಿ','Read')}</button></div></div><div id="pOut"></div>`;
+  const sync=()=>{PS.topic=$('#pTopic').value;PS.c=[0,1,2].map(i=>parseInt($('#pc'+i).value,10)||0)};
+  el.querySelectorAll('.pgrid button').forEach(b=>b.onclick=()=>{sync();PS.rasi=+b.dataset.r;el.querySelectorAll('.pgrid button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#pDraw').onclick=()=>{const u=new Uint32Array(3);crypto.getRandomValues(u);PS.c=[...u].map(v=>8+(v%33));[0,1,2].forEach(i=>$('#pc'+i).value=PS.c[i])};
+  $('#pRead').onclick=()=>{sync();prashOut($('#pOut'))};
+}
+function prashOut(el){
+  const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
+  if(!PS.rasi||PS.c.every(v=>v===0)){el.innerHTML=`<div class="card">${L('ಮೊದಲು ಆರೂಢ ರಾಶಿ ಆರಿಸಿ ಮತ್ತು ಕವಡೆಗಳ ಎಣಿಕೆ ನೀಡಿ.','First choose the Arudha rasi and enter the cowrie counts.')}</div>`;return}
+  const o=prashnaCalc(PS.c,+localStorage.getItem('mystar')||0,+localStorage.getItem('myrasi')||0);
+  const pos=[L('ಭೂತ (ನೂರರ ಅಂಕೆ)','Past (hundreds)'),L('ವರ್ತಮಾನ (ಹತ್ತರ ಅಂಕೆ)','Present (tens)'),L('ಭವಿಷ್ಯ (ಒಂದರ ಅಂಕೆ)','Future (units)')];
+  const lean=[L('ಅಶುಭ ಸೂಚನೆ: ಎಚ್ಚರ ಮತ್ತು ಪರಿಹಾರ ಅಗತ್ಯ','Needs care: go slowly and do the remedies'),L('ಮಿಶ್ರ: ಎಚ್ಚರದಿಂದ ಮುಂದುವರಿಯಿರಿ','Mixed: proceed with care'),L('ಹೆಚ್ಚಾಗಿ ಶುಭ','Mostly favourable'),L('ಶುಭ ಸೂಚನೆ','Favourable')][o.odd];
+  const topic=document.querySelector('#pTopic option:checked');
+  el.innerHTML=`<div class="card"><div class="mute" style="font-size:13px">${topic?topic.textContent:''} · ${L('ಆರೂಢ ರಾಶಿ','Arudha')}: <b>${RASIS[K][PS.rasi-1]}</b></div>
+  <h3 style="margin:6px 0">${L('ಅಷ್ಟಮಂಗಲ ಸಂಖ್ಯೆ','Ashtamangala number')}: ${String(o.n).padStart(3,'0')}</h3>
+  <div style="font-size:15px"><b>${lean}</b></div></div>
+  ${o.dg.map((x,j)=>`<div class="card"><div class="mute" style="font-size:12px">${pos[j]}</div>
+   <div style="font-size:16px;margin:2px 0"><b>${x.odd?L('ಬೆಸ (ಶುಭ)','Odd (favourable)'):L('ಸಮ (ಅಶುಭ)','Even (unfavourable)')}</b> · ${PM.pl[K][x.i]} · ${PM.yo[K][x.i]} · ${PM.bh[K][PM.yb[x.i]]}</div>
+   <div style="font-size:14px">${PM.prR[K][x.i]}.</div><div style="font-size:14px;margin-top:4px">${PM.yoR[K][x.i]}.</div></div>`).join('')}
+  <div class="card"><div style="font-size:15px;margin-bottom:6px"><b>${L('ಸಂಖ್ಯೆಯಿಂದ ಬಂದ ಅಂಗಗಳು','Limbs from the number')}</b></div>
+   <div style="font-size:14px;line-height:1.7">${L('ತಿಥಿ','Tithi')}: ${PM.ti[K][o.tithi-1]} (${o.tithi<=15?L('ಶುಕ್ಲ','Shukla'):L('ಕೃಷ್ಣ','Krishna')})<br>${L('ನಕ್ಷತ್ರ','Nakshatra')}: ${NAKS[K][o.nak-1]}<br>${L('ವಾರ','Weekday')}: ${PM.wd[K][o.vara-1]}<br>${L('ರಾಶಿ','Rasi')}: ${RASIS[K][o.rasi-1]}<br>${L('ಗ್ರಹ','Planet')}: ${PM.pl9[K][o.pl-1]}<br>${L('ಭೂತ','Bhuta')}: ${PM.bh[K][o.bh-1]}</div>
+   ${o.care.length?`<div style="font-size:13px;margin-top:8px"><b>${L('ಗಮನಿಸಿ','Note')}:</b> ${L('ಈ ನಕ್ಷತ್ರ ಅಥವಾ ರಾಶಿ ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ಅಥವಾ ರಾಶಿಯಿಂದ ಪ್ರತಿಕೂಲ ಸ್ಥಾನದಲ್ಲಿದೆ (ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ 3, 5, 7ನೇ ಅಥವಾ ಜನ್ಮ ರಾಶಿಯಿಂದ 8ನೇ). ಎಚ್ಚರ ವಹಿಸಿ.','This nakshatra or rasi falls in an unfavourable place from your birth star or sign (3rd, 5th or 7th star, or the 8th rasi). Take extra care.')}</div>`:''}</div>
+  <div class="card mute" style="font-size:12px">${L('ಇದು ಸಾಂಪ್ರದಾಯಿಕ ಪ್ರಶ್ನೆ ವಿಧಾನದ ಪ್ರವೃತ್ತಿ ಸೂಚನೆ ಮಾತ್ರ, ಘಟನೆಗಳ ಭವಿಷ್ಯ ಅಲ್ಲ. ಮುಖ್ಯ ನಿರ್ಧಾರಗಳಿಗೆ ಪುರೋಹಿತರು ಅಥವಾ ಜ್ಯೋತಿಷಿಗಳೊಂದಿಗೆ ಸಮಾಲೋಚಿಸಿ.','This is a traditional prashna indication of tendency, not a prediction of events. For important decisions, consult your purohit or astrologer.')}</div>`;
+}
+
 let MSUB='muh';
 function rMuhurta(){
   const el=$('#s-muhurta'),L=(a,b)=>lang==='kn'?a:b;
-  const subs=[['muh',L('ಮುಹೂರ್ತ','Muhurta')],['sank',L('ಸಂಕಲ್ಪ','Sankalpa')],['shr',L('ಶ್ರಾದ್ಧ','Shraddha')],['rem',L('ಜ್ಞಾಪಕ','Reminders')]];
+  const subs=[['muh',L('ಮುಹೂರ್ತ','Muhurta')],['sank',L('ಸಂಕಲ್ಪ','Sankalpa')],['shr',L('ಶ್ರಾದ್ಧ','Shraddha')],['rem',L('ಜ್ಞಾಪಕ','Reminders')],['pra',L('ಪ್ರಶ್ನೆ','Prashna')]];
   el.innerHTML=`<div class="tabs" id="msub">${subs.map(([k,n])=>`<button type="button" data-k="${k}" class="${MSUB===k?'on':''}">${n}</button>`).join('')}</div><div id="msbody"></div>`;
   el.querySelectorAll('#msub button').forEach(b=>b.onclick=()=>{MSUB=b.dataset.k;rMuhurta()});
-  const body=$('#msbody');({muh:muhBody,sank:sankBody,shr:shrBody,rem:remBody})[MSUB](body);
+  const body=$('#msbody');({muh:muhBody,sank:sankBody,shr:shrBody,rem:remBody,pra:prashBody})[MSUB](body);
 }
 function sankBody(el){
   const L=(a,b)=>lang==='kn'?a:b,now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
