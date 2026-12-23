@@ -21,7 +21,6 @@ FESTIVALS = {
     (1, 15): ("Buddha Purnima", "ಬುದ್ಧ ಪೂರ್ಣಿಮೆ"),
     (3, 15): ("Guru Purnima (Vyasa Purnima)", "ಗುರು ಪೂರ್ಣಿಮೆ"),
     (4, 15): ("Rakshabandhana / Upakarma", "ರಕ್ಷಾಬಂಧನ / ಉಪಾಕರ್ಮ"),
-    (6, 1): ("Navaratri begins", "ನವರಾತ್ರಿ ಆರಂಭ"),
     (7, 1): ("Bali Padyami", "ಬಲಿಪಾಡ್ಯಮಿ"),
     (7, 15): ("Karthika Purnima", "ಕಾರ್ತಿಕ ಪೂರ್ಣಿಮೆ"),
     (8, 11): ("Gita Jayanti (Mokshada Ekadashi)", "ಗೀತಾ ಜಯಂತಿ (ಮೋಕ್ಷದಾ ಏಕಾದಶಿ)"),
@@ -338,6 +337,13 @@ def _festival_rules(day, lat, lon, tz_name, kn, system, masa_i):
             hit = fp == 0 and fn == 0 and st(day) == 30 and st(day - D1) != 30
         if hit:
             add("Mahalaya Amavasya", "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ", "aparahna")
+    if masa_i in (5, 6):   # Sharannavaratri / Ghatasthapana: Ashwayuja shukla Pratipada at sunrise (first day); if no sunrise holds it, the day with Pratipada in daytime
+        sdt = st(day)
+        if masa_i == 6 and sdt == 1 and st(day - D1) != 1:
+            add("Navaratri begins (Ghatasthapana)", "ನವರಾತ್ರಿ ಆರಂಭ (ಘಟಸ್ಥಾಪನೆ)", "pratipada")
+        elif sdt != 1 and st(day - D1) != 1 and st(day + D1) != 1 and st(day + D1) == 2 and sdt in (30, 15):
+            if masa_i == 5 and sdt == 30 and _frac(sr, ss, {1}, system) > 0:
+                add("Navaratri begins (Ghatasthapana)", "ನವರಾತ್ರಿ ಆರಂಭ (ಘಟಸ್ಥಾಪನೆ)", "pratipada")
     if masa_i == 6:
         if st(day) == 8 and st(day + D1) != 8:          # Maha Ashtami: Ashtami at sunrise, with Navami (the later day if both)
             add("Durgashtami (Maha Ashtami)", "ದುರ್ಗಾಷ್ಟಮಿ (ಮಹಾಷ್ಟಮಿ)", "ashtami")
