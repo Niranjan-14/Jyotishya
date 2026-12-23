@@ -2614,6 +2614,26 @@ function prashBody(el){
   $('#pRead').onclick=()=>{sync();prashOut($('#pOut'))};
 }
 const PLORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
+const AVT={
+ own:{Sun:[5],Moon:[4],Mars:[1,8],Mercury:[3,6],Jupiter:[9,12],Venus:[2,7],Saturn:[10,11]},
+ ex:{Sun:1,Moon:2,Mars:10,Mercury:6,Jupiter:4,Venus:12,Saturn:7},
+ mt:{Sun:5,Moon:2,Mars:1,Mercury:6,Jupiter:9,Venus:7,Saturn:11},
+ fr:{Sun:['Moon','Mars','Jupiter'],Moon:['Sun','Mercury'],Mars:['Sun','Moon','Jupiter'],Mercury:['Sun','Venus'],Jupiter:['Sun','Moon','Mars'],Venus:['Mercury','Saturn'],Saturn:['Mercury','Venus']},
+ en:{Sun:['Venus','Saturn'],Moon:[],Mars:['Mercury'],Mercury:['Moon'],Jupiter:['Mercury','Venus'],Venus:['Sun','Moon'],Saturn:['Sun','Moon','Mars']},
+ cb:{Moon:12,Mars:17,Mercury:14,Jupiter:11,Venus:10,Saturn:15}
+};
+const AVN={en:['Atibalya (infant)','Balya (child)','Kaumara (adolescent)','Yauvana (youth)','Raja (royal)','Vriddha (aged)','Mrita (spent)'],kn:['ಅತಿಬಾಲ್ಯ','ಬಾಲ್ಯ','ಕೌಮಾರ','ಯೌವನ','ರಾಜ','ವೃದ್ಧ','ಮೃತ']};
+const AVT_R={en:['unable to express clearly, drowsy, self-absorbed, swings of mood','playful and inquisitive, restless, wants to know everything','eager to study, think and keep working','strong drive and desires','commanding, takes charge and leads','inattentive, inert, pessimistic','very low energy and drive, needs rest and support'],
+ kn:['ಸ್ಪಷ್ಟವಾಗಿ ಹೇಳಲು ಅಸಮರ್ಥ, ನಿದ್ರಾಲು, ಸ್ವಕೇಂದ್ರಿತ, ಮನಃಸ್ಥಿತಿ ಬದಲಾಗುತ್ತಿರುವುದು','ಆಟ ಮತ್ತು ಕುತೂಹಲ, ಚಂಚಲ, ಎಲ್ಲವನ್ನೂ ತಿಳಿಯುವ ಆಸೆ','ಅಧ್ಯಯನ, ಚಿಂತನೆ ಮತ್ತು ಕೆಲಸದಲ್ಲಿ ಉತ್ಸಾಹ','ಬಲವಾದ ಪ್ರೇರಣೆ ಮತ್ತು ಆಸೆಗಳು','ಆಜ್ಞಾಪಿಸುವ ಸ್ವಭಾವ, ಮುಂದಾಳತ್ವ','ನಿರ್ಲಕ್ಷ್ಯ, ಜಡತೆ, ನಿರಾಶಾವಾದ','ಶಕ್ತಿ ಮತ್ತು ಉತ್ಸಾಹ ತುಂಬಾ ಕಡಿಮೆ, ವಿಶ್ರಾಂತಿ ಮತ್ತು ಆಸರೆ ಬೇಕು']};
+function avasthaOf(p,sunLon){
+  const k=p.key,r=p.rasi_no;let st=0;
+  if(AVT.ex[k]===r)st=4;else if(AVT.ex[k]&&((AVT.ex[k]+5)%12)+1===r)st=6;
+  else if(AVT.mt[k]===r)st=3;else if((AVT.own[k]||[]).includes(r))st=2;
+  else{const lord=PLORD[r-1];st=(AVT.fr[k]||[]).includes(lord)?1:(AVT.en[k]||[]).includes(lord)?5:0}
+  let kl=-1;const d=Math.abs(((p.longitude-sunLon+540)%360)-180);
+  if(AVT.cb[k]&&(180-d)<AVT.cb[k])kl=6;else if(p.retrograde)kl=4;
+  return {st,kl};
+}
 function prashJudge(j,arudha,myrasi){
   const P={};j.planets.forEach(p=>P[p.key]=p);
   const rn=n=>RASIS.en.indexOf(n)+1,wrap=x=>((x-1+12)%12)+1;
@@ -2632,7 +2652,10 @@ function prashJudge(j,arudha,myrasi){
   const lo=r=>PLORD[wrap(r)-1],h=n=>PLORD[wrap(lagna+n-1)-1];
   const good=strong(lo(arudha))&&strong(h(9))&&weak(h(6))&&weak(h(8))&&weak(h(12));
   const bad=weak(lo(arudha))&&strong(h(8));
-  return {out,good,bad,lagna,nav,chatra};
+  const cand=[lo(arudha),lo(lagna),lo(chatra)].filter(x=>P[x]);
+  const best=cand.sort((a,b)=>(sh[b]||0)-(sh[a]||0))[0];
+  const av=best?Object.assign({pl:best},avasthaOf(P[best],P.Sun.longitude)):null;
+  return {out,good,bad,lagna,nav,chatra,av};
 }
 async function prashChart(el){
   const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
@@ -2649,6 +2672,7 @@ async function prashChart(el){
     el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${L('ಪ್ರಶ್ನೆ ಕುಂಡಲಿ','Prashna chart')}</h3>
      <div class="mute" style="font-size:12px">${L('ಪ್ರಶ್ನೆ ಕೇಳಿದ ಸಮಯದ ಲಗ್ನ ಮತ್ತು ಗ್ರಹಗಳ ಆಧಾರ','Based on the lagna and planets at the time of asking')}: ${p2(n.getHours())}:${p2(n.getMinutes())}</div>
      ${J.out.map(x=>`<div style="margin-top:8px;font-size:14px"><b>${nm[x.k]}</b>: ${RASIS[K][x.r-1]} — ${lab(x.v)}</div>`).join('')}
+     ${J.av?`<div style="margin-top:10px;font-size:14px"><b>${L('ಪ್ರಶ್ನಕರ್ತನ ಸ್ಥಿತಿ','State of the querist')}</b> (${PM.pl9[K][['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'].indexOf(J.av.pl)]}): ${AVN[K][J.av.st]}${J.av.kl>=0?' · '+AVN[K][J.av.kl]:''}<br>${AVT_R[K][J.av.kl>=0?J.av.kl:J.av.st]}</div>`:''}
      <div style="margin-top:10px;font-size:15px"><b>${lean}</b></div>
      ${J.good?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢ ಮತ್ತು 9ನೇ ಭಾವದ ಅಧಿಪತಿಗಳು ಬಲಿಷ್ಠ, 6, 8, 12ನೇ ಭಾವಾಧಿಪತಿಗಳು ದುರ್ಬಲ: ಅದೃಷ್ಟ ಸೂಚನೆ.','Lords of Arudha and the 9th are strong while the 6th, 8th and 12th lords are weak: a fortunate sign.')}</div>`:''}
      ${J.bad?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢಾಧಿಪತಿ ದುರ್ಬಲ, 8ನೇ ಭಾವಾಧಿಪತಿ ಬಲಿಷ್ಠ: ಅಡೆತಡೆ ಸಾಧ್ಯ, ಎಚ್ಚರ ವಹಿಸಿ.','The Arudha lord is weak while the 8th lord is strong: obstacles are possible, so take care.')}</div>`:''}
