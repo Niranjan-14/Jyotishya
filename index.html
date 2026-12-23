@@ -2847,6 +2847,27 @@ function rainReading(j,ar){
    ${storm?`<div style="margin-top:8px;font-size:14px">${L('ಕುಜ ಮತ್ತು ಶನಿ ಶುಭ ದೃಷ್ಟಿ ಇಲ್ಲದೆ ಕೂಡಿದ್ದಾರೆ: ಗುಡುಗು ಮಿಂಚು ಗಾಳಿಯ ಬಗ್ಗೆ ಎಚ್ಚರ','Mars and Saturn together without a benefic influence: take care about lightning and storms')}</div>`:''}
    <div class="mute" style="font-size:12px;margin-top:8px">${L('ಇದು ಈ ಕ್ಷಣದ ಸೂಚನೆ ಮಾತ್ರ. ಮಳೆಯ ನಿಖರ ಮುನ್ಸೂಚನೆಗೆ ಹವಾಮಾನ ಇಲಾಖೆಯನ್ನು ನೋಡಿ.','This is only an indication for this moment. For an actual forecast, check the weather service.')}</div></div>`;
 }
+function santhathiRemedy(j){
+  const L=(a,b)=>lang==='kn'?a:b,P={};j.planets.forEach(p=>P[p.key]=p);
+  const lag=j.lagna.rasi_no,hs=p=>((p.rasi_no-lag+12)%12)+1;
+  const odd=p=>p.rasi_no%2===1,dual=p=>[3,6,9,12].includes(p.rasi_no);
+  const bad=p=>[6,8,12].includes(hs(p));
+  const out=[];
+  const add=(a,b)=>out.push(L(a,b));
+  const {Sun,Moon,Mars,Mercury,Jupiter,Venus,Saturn}=P;
+  if(bad(Sun)){add(odd(Sun)?'ಸೂರ್ಯ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ಪಿತೃ ತರ್ಪಣ ಮತ್ತು ಸೂರ್ಯ ಜಪ.':'ಸೂರ್ಯ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ಪುಣ್ಯ ಕ್ಷೇತ್ರ ದರ್ಶನ ಮತ್ತು ಸೂರ್ಯ ಜಪ.',odd(Sun)?'Sun in a difficult house: ancestor offerings (pitru tarpana) and Sun japa.':'Sun in a difficult house: visit holy shrines and do Sun japa.')}
+  if(bad(Moon))add('ಚಂದ್ರ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ಪಿತೃ ಶ್ರಾದ್ಧ ಮತ್ತು ದೇವರ ಮುಂದೆ ಭಕ್ತಿ ಸಂಗೀತ.','Moon in a difficult house: ancestor rites (shraddha) and devotional music before the deity.');
+  if(bad(Mars))add(odd(Mars)?'ಕುಜ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ಸುಬ್ರಹ್ಮಣ್ಯ ಪೂಜೆ ಮತ್ತು ಅನ್ನದಾನ.':'ಕುಜ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ದುರ್ಗಾ ಪೂಜೆ.',odd(Mars)?'Mars in a difficult house: worship of Lord Subrahmanya and feeding the needy.':'Mars in a difficult house: worship of Goddess Durga.');
+  if(bad(Mercury))add('ಬುಧ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ವಿಷ್ಣು ಪೂಜೆ, ಪಾಯಸ ನೈವೇದ್ಯ ಮತ್ತು ಸೌಭಾಗ್ಯ ಸೂಕ್ತ ಪಾರಾಯಣ.','Mercury in a difficult house: worship of Lord Vishnu with payasa offering and the Saubhagya Sukta.');
+  if(bad(Jupiter)&&!odd(Jupiter))add('ಗುರು ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ಶಂಕರನಾರಾಯಣ ಪೂಜೆ ಮತ್ತು ಅನ್ನದಾನ.','Jupiter in a difficult house: worship of Sankaranarayana and feeding the needy.');
+  if(bad(Venus))add('ಶುಕ್ರ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ದೇವರ ಪೂಜೆ, ಸಂಗೀತ ಮತ್ತು ಅನ್ನದಾನ.','Venus in a difficult house: worship of the deities with music, and feeding the needy.');
+  if(bad(Saturn))add(odd(Saturn)?'ಶನಿ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ನಾಗ ಪೂಜೆ (ಸರ್ಪ ಸಂಸ್ಕಾರ ಪದ್ಧತಿಯಂತೆ).':dual(Saturn)?'ಶನಿ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ನಾಗ ಪ್ರತಿಮೆ ದಾನ.':'ಶನಿ ಅಶುಭ ಸ್ಥಾನದಲ್ಲಿ: ಅನ್ನದಾನ ಮತ್ತು ನಾಗ ಆರಾಧನೆ.',odd(Saturn)?'Saturn in a difficult house: serpent worship (naga puja as per your family custom).':dual(Saturn)?'Saturn in a difficult house: gift a serpent image at a shrine.':'Saturn in a difficult house: feeding the needy and naga worship.');
+  if(!out.length)return '';
+  return `<div class="card"><h3 style="margin:0 0 4px">${L('ಸಂಪ್ರದಾಯದ ಪರಿಹಾರ ಆಚರಣೆಗಳು','Traditional practices')}</h3>
+   <div class="mute" style="font-size:12px">${L('6, 8, 12ನೇ ಮನೆಯಲ್ಲಿರುವ ಗ್ರಹಗಳಿಗೆ ಅನುಗುಣವಾಗಿ.','For planets standing in the 6th, 8th or 12th house.')}</div>
+   <ul style="margin:6px 0 0 18px;padding:0;font-size:14px">${out.map(x=>'<li style="margin-top:4px">'+x+'</li>').join('')}</ul>
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ಇವು ನಂಬಿಕೆ ಮತ್ತು ಸಂಪ್ರದಾಯದ ಆಚರಣೆಗಳು. ಆರೋಗ್ಯ ಸಮಸ್ಯೆಗೆ ವೈದ್ಯರ ಸಲಹೆ ಅಗತ್ಯ. ವಿವರಕ್ಕೆ ನಿಮ್ಮ ಪುರೋಹಿತರನ್ನು ಕೇಳಿ.','These are faith and tradition practices. For any medical concern see a doctor. Ask your purohit for the procedure.')}</div></div>`;
+}
 const PLORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
 const AVT={
  own:{Sun:[5],Moon:[4],Mars:[1,8],Mercury:[3,6],Jupiter:[9,12],Venus:[2,7],Saturn:[10,11]},
@@ -2922,7 +2943,7 @@ async function prashChart(el){
     if(PS.topic==='well'){el.insertAdjacentHTML('beforeend',koopaReading(j,PS.rasi));
       try{const q=new URLSearchParams(Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='place')));q.set('lang','en');q.set('system',sysm);
         const pj=await (await fetch('/api/panchang?'+q)).json();el.insertAdjacentHTML('beforeend',koopaChakra(j,pj,n))}catch(e){}}
-    if(PS.topic==='child')el.insertAdjacentHTML('beforeend',santhathiReading(j,PS.rasi));
+    if(PS.topic==='child')el.insertAdjacentHTML('beforeend',santhathiReading(j,PS.rasi)+santhathiRemedy(j));
     if(PS.topic==='marriage')el.insertAdjacentHTML('beforeend',vivahaReading(j,PS.rasi));
   }catch(e){el.innerHTML=`<div class="card">${err(e)}</div>`}
 }
