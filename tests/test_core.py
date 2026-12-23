@@ -48,3 +48,18 @@ def test_guna_totals_match_ratnakara_book():
         bm, gm = match.moon_from_nakshatra(*b), match.moon_from_nakshatra(*g)
         assert gunagrid.lookup(bm, gm)["score"] == tot
         assert lalita.book(bm, gm)["total"] == tot
+
+
+def test_ratnakara_rows_match_book():
+    """Koota rows read from the scanned book: every stored row set adds up to the book total,
+    and a page-4 pair (Ashwini bride, Punarvasu 4 groom) shows what the book prints."""
+    import gunagrid, lalita, match
+    from ratnakara_rows import ROWS
+    assert len(ROWS) > 1100
+    for k, v in ROWS.items():
+        i, j = divmod(k, 36)
+        assert sum(int(c) for c in v[1:9]) == gunagrid.GRID[i][j]
+    r = lalita.book(match.moon_from_nakshatra(1, 1), match.moon_from_nakshatra(7, 4))
+    pts = {x["key"]: x["points"] for x in r["kootas"] if x["points"] is not None}
+    assert pts == {"dina": 0, "gana": 6, "yoni": 3, "rashi": 7, "graha": 4, "vashya": 0, "varna": 1, "nadi": 0}
+    assert r["total"] == r["sum"] == 21 and r["satisfied"] == 8

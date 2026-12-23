@@ -1,6 +1,7 @@
 """Koota-wise guna as printed in the Vadhu-Vara Vivaha Ghatitartha Chandrika (Lalita Jyotishyalaya).
 Eight kootas carry points (36 in all, 18 needed); mahendra, stri-deergha, rajju and vedha carry none and are marked '+' when satisfied."""
 import gunagrid, lalita_data as D, names as N
+from ratnakara_rows import ROWS
 
 RJ = [0] * 27
 for _r, _l in enumerate([[0, 8, 9, 17, 18, 26], [1, 7, 10, 16, 19, 25], [2, 6, 11, 15, 20, 24], [3, 5, 12, 14, 21, 23], [4, 13, 22]]):
@@ -33,7 +34,7 @@ def parts(i, j):
         "graha": D.GRT[D.LORD[br]][D.LORD[gr]],
         "vashya": D.VAT[br][gr],
         "rajju": RJ[bn] != RJ[gn],
-        "vedha": frozenset((bn, gn)) not in VEDHA and not (bn == 0 and gn == 0),
+        "vedha": frozenset((bn, gn)) not in VEDHA,
         "varna": 1 if D.VR[gr] >= D.VR[br] else 0,
         "nadi": 8 if NADI(bn) != NADI(gn) else 0}
 
@@ -43,6 +44,18 @@ def book(bride_moon: float, groom_moon: float, lang="en"):
     kn = lang == "kn"
     p = parts(i, j)
     printed = gunagrid.GRID[i][j]   # total from the Ratnakara / Ontikoppal table (verified against the scanned book)
+    r = ROWS.get(i * 36 + j)
+    if r:
+        for key, ch in zip(("dina", "gana", "yoni", "rashi", "graha", "vashya", "varna", "nadi"), r[1:]):
+            p[key] = int(ch)
+        # koota flags: read from the book where available, else the book's own exception rules
+        fl = r[9:13]
+        rule_mah = bool(p["mahendra"]) or (p["rashi"] > 0 and p["graha"] > 0 and bool(p["rajju"]))
+        rule_stri = bool(p["stri"]) or (p["rashi"] > 0 and p["graha"] > 0 and p["gana"] > 0)
+        p["mahendra"] = rule_mah if fl[0] == "-" else fl[0] == "1"
+        p["stri"] = rule_stri if fl[1] == "-" else fl[1] == "1"
+        p["rajju"] = bool(p["rajju"]) if fl[2] == "-" else fl[2] == "1"
+        p["vedha"] = bool(p["vedha"]) if fl[3] == "-" else fl[3] == "1"
     rows, pts = [], 0
     for k in ORDER:
         nm = NAMES[k]
@@ -53,10 +66,10 @@ def book(bride_moon: float, groom_moon: float, lang="en"):
             rows.append({"key": k, "name": nm[0] if kn else nm[1], "points": None, "max": 0, "mark": bool(p[k])})
     total = printed
     note = None
-    if pts != printed:
-        note = ("ಒಟ್ಟು ಗುಣ ಪಂಚಾಂಗ (ರತ್ನಾಕರ) ಕೋಷ್ಟಕದಿಂದ; ಕೆಳಗಿನ ಕೂಟಗಳ ಸಾಲುಗಳು ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆಯಿಂದ ಬಂದಿದ್ದು ಈ ಜೋಡಿಗೆ ಒಟ್ಟಿಗೆ ಹೊಂದದಿರಬಹುದು."
+    if not r:
+        note = ("ಒಟ್ಟು ಗುಣ ರತ್ನಾಕರ ಕೋಷ್ಟಕದಿಂದ; ಈ ಜೋಡಿಯ ಕೂಟವಾರು ವಿವರವನ್ನು ಪುಸ್ತಕದಿಂದ ಓದಲಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೆಳಗಿನ ಸಾಲುಗಳು ಒಟ್ಟಿಗೆ ಹೊಂದದಿರಬಹುದು."
                 if kn else
-                "The total is from the panchanga (Ratnakara) table; the koota rows below follow the Chandrika and may not add up to it for this pair.")
+                "The total is from the Ratnakara table; the koota-wise break-up for this pair could not be read from the book, so the rows below may not add up to it.")
     sat = sum(1 for r in rows if (r["points"] or 0) > 0 or r["mark"])
     ok = total >= 18
     if total > 24:
