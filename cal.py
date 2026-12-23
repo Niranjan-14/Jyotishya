@@ -16,8 +16,6 @@ import ssmodel as SS
 # (masa index 0=Chaitra, tithi 1..30) -> (English, Kannada)
 FESTIVALS = {
     (0, 1): ("Ugadi (Yugadi)", "ಯುಗಾದಿ"),
-    (1, 3): ("Akshaya Tritiya", "ಅಕ್ಷಯ ತೃತೀಯ"),
-    (1, 14): ("Narasimha Jayanti", "ನರಸಿಂಹ ಜಯಂತಿ"),
     (1, 15): ("Buddha Purnima", "ಬುದ್ಧ ಪೂರ್ಣಿಮೆ"),
     (3, 15): ("Guru Purnima (Vyasa Purnima)", "ಗುರು ಪೂರ್ಣಿಮೆ"),
     (4, 15): ("Rakshabandhana / Upakarma", "ರಕ್ಷಾಬಂಧನ / ಉಪಾಕರ್ಮ"),
@@ -371,6 +369,32 @@ def _festival_rules(day, lat, lon, tz_name, kn, system, masa_i):
             pick = True
         if pick:
             add("Vijayadashami", "ವಿಜಯದಶಮಿ", "aparahna")
+    if masa_i == 1:   # Narasimha Jayanti: Chaturdashi at sunset; both days or neither -> the later day
+        def at_ss(x):
+            r, s_ = A.sunrise_sunset(x, lat, lon, tz)
+            return _tithi_at(s_ - 1 / 1440, system) == 14
+        if at_ss(day) and not at_ss(day + D1):
+            add("Narasimha Jayanti", "ನರಸಿಂಹ ಜಯಂತಿ", "sunset")
+        elif (not at_ss(day) and not at_ss(day - D1) and st(day) == 14) or (not at_ss(day) and not at_ss(day + D1) and st(day) == 13 and st(day + D1) == 15):
+            add("Narasimha Jayanti", "ನರಸಿಂಹ ಜಯಂತಿ", "sunset")
+        # Akshaya Tritiya (yugadi): Tritiya in the forenoon; on two days -> the first if it holds 3+ muhurtas of the forenoon, else the second
+        def fore(x):
+            r, s_ = A.sunrise_sunset(x, lat, lon, tz)
+            mid = (r + s_) / 2
+            return _frac(r, mid, {3}, system) * (mid - r) / ((s_ - r) / 15)   # muhurtas of Tritiya in the forenoon
+        f0, fp, fn = fore(day), fore(day - D1), fore(day + D1)
+        pick = False
+        if f0 > 0:
+            if fp > 0:        # today is the second of two days
+                pick = fp < 3
+            elif fn > 0:      # tomorrow also holds Tritiya in the forenoon
+                pick = f0 >= 3
+            else:
+                pick = True
+        elif fp == 0 and fn == 0 and st(day) == 3:
+            pick = True
+        if pick:
+            add("Akshaya Tritiya", "ಅಕ್ಷಯ ತೃತೀಯ", "purvahna")
     if masa_i == 10:   # Magha shukla Saptami: Saptami at arunodaya (sunrise - 4 ghatis); both days -> first
         def aru(x):
             r, _ = A.sunrise_sunset(x, lat, lon, tz)
