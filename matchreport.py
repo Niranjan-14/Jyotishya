@@ -3,6 +3,7 @@ Every text exists in Kannada and English. Scores come from match.py; this module
 import astro as A
 import names as N
 import match as M
+import gunagrid
 import chart as C
 
 K = {  # simple Kannada labels
@@ -91,6 +92,7 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=No
     b, g = M._info(bride_moon), M._info(groom_moon)
     a = M.ashtakoota(bride_moon, groom_moon)
     d = M.dashakoota(bride_moon, groom_moon)
+    tv = gunagrid.lookup(bride_moon, groom_moon, lang)   # the Ratnakara / Ontikoppal table verdict for this pair
     tbl = lambda kn_l, en_l, i: (kn_l if kn else en_l)[i]  # noqa: E731
 
     def person(i, moon):
@@ -180,12 +182,19 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=No
         dosha("ಗಣ ದೋಷ", "Gana dosha", False, False, "ಗಣ ದೋಷವಿಲ್ಲ.", "No gana dosha.")
     pm = {r["key"]: r for r in d["poruthams"]}
     rb, rg = M.NAK_RAJJU[b["nak"]], M.NAK_RAJJU[g["nak"]]
-    if rb == rg:
+    if rb == rg and tv["ok"]:
+        dosha("ರಜ್ಜು ದೋಷ", "Rajju dosha", True, True,
+              "ಏಕ ರಜ್ಜು; ಆದರೆ ರತ್ನಾಕರ/ಒಂಟಿಕೊಪ್ಪಲ್ ಕೋಷ್ಟಕ ಈ ಜೋಡಿಗೆ ವಿವಾಹ ಶುಭ ಎಂದು ಹೇಳಿದೆ.",
+              "Same rajju, but the Ratnakara / Ontikoppal table marks this pair shubha.")
+    elif rb == rg:
         dosha("ರಜ್ಜು ದೋಷ", "Rajju dosha", True, False, RAJJU_EFFECT[rb][L] + ". ಇದು ಗಂಭೀರ ದೋಷ." if kn else RAJJU_EFFECT[rb][L] + ". This is a serious dosha.",
               RAJJU_EFFECT[rb][1] + ". This is a serious dosha.")
     else:
         dosha("ರಜ್ಜು ದೋಷ", "Rajju dosha", False, False, "ಭಿನ್ನ ರಜ್ಜು: ದೋಷವಿಲ್ಲ.", "Different rajju: no dosha.")
-    if not pm["vedha"]["ok"]:
+    if not pm["vedha"]["ok"] and tv["ok"]:
+        dosha("ವೇಧ ದೋಷ", "Vedha dosha", True, True, "ವೇಧೆ ಜೋಡಿ; ಆದರೆ ರತ್ನಾಕರ/ಒಂಟಿಕೊಪ್ಪಲ್ ಕೋಷ್ಟಕ ಈ ಜೋಡಿಗೆ ವಿವಾಹ ಶುಭ ಎಂದು ಹೇಳಿದೆ.",
+              "Vedha pair, but the Ratnakara / Ontikoppal table marks this pair shubha.")
+    elif not pm["vedha"]["ok"]:
         dosha("ವೇಧ ದೋಷ", "Vedha dosha", True, False, "ನಕ್ಷತ್ರಗಳು ವೇಧೆ ಜೋಡಿ: ನಿಷಿದ್ಧ.", "The stars form a vedha pair: prohibited.")
     else:
         dosha("ವೇಧ ದೋಷ", "Vedha dosha", False, False, "ವೇಧೆ ಇಲ್ಲ.", "No vedha.")
@@ -230,6 +239,8 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=No
         dash.append({"key": k, "name": p["name_kn"] if kn else p["name_en"], "meaning": MEAN_D[k][L], "ok": ok, "critical": p["weight"] == "critical", "text": txt})
     good = sum(1 for x in dash if x["ok"])
     crit = [x["name"] for x in dash if x["critical"] and not x["ok"]]
+    if tv["ok"]:
+        crit = []          # the book's own table is the authority: this pair is marked shubha
 
     # ---- overall summary
     total = book["total"] if book else a["total"]
@@ -259,7 +270,10 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=No
         lines.append(("ರಜ್ಜು/ವೇಧ ವಿಫಲ: ಶಾಸ್ತ್ರದಲ್ಲಿ ಇವು ಅತ್ಯಂತ ಮುಖ್ಯ." if kn else "Rajju/Vedha failed: these matter most in the texts."))
     if manglik is not None:
         lines.append(manglik)
-    if crit or (unresolved and total < 18):
+    if tv["flag"] == "b":
+        grade, gtxt = "bad", ("ರತ್ನಾಕರ/ಒಂಟಿಕೊಪ್ಪಲ್ ಕೋಷ್ಟಕದಲ್ಲಿ ಈ ಜೋಡಿ ಅಶುಭ (ಚೌಕದ ಗುರುತು); ಪುರೋಹಿತರ ಸಲಹೆ ಅಗತ್ಯ." if kn else
+                              "Marked inauspicious in the Ratnakara / Ontikoppal table (boxed); consult a purohit.")
+    elif crit or (unresolved and total < 18):
         grade, gtxt = "bad", ("ಈ ಜೋಡಿಗೆ ಶಿಫಾರಸು ಇಲ್ಲ; ಪುರೋಹಿತರ ಸಲಹೆ ಅಗತ್ಯ." if kn else "Not recommended as it stands; consult a purohit.")
     elif total >= 25 and not unresolved:
         grade, gtxt = "good", ("ಹೊಂದಾಣಿಕೆ ಶುಭ." if kn else "A favourable match.")
