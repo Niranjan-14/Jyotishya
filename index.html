@@ -2703,6 +2703,43 @@ function vivahaReading(j,ar){
    ${!pos.length&&!neg.length?`<div style="margin-top:8px;font-size:14px">${L('ಈ ಕ್ಷಣದ ಚಾರ್ಟ್‌ನಲ್ಲಿ ಪುಸ್ತಕದ ಯಾವ ಸೂಚನೆಯೂ ಇಲ್ಲ. ಶುಭ ಮುಹೂರ್ತದಲ್ಲಿ ಮತ್ತೆ ನೋಡಿ.','No marker from the book shows in this moment\'s chart. Try again at an auspicious time.')}</div>`:''}
    <div class="mute" style="font-size:12px;margin-top:8px">${L('ವಿವಾಹ ನಿರ್ಧಾರಕ್ಕೆ ವಧು ವರರ ಜಾತಕ ಮತ್ತು ಗುಣಮೇಲನವನ್ನೂ ನೋಡಿ. ಇದು ಪ್ರವೃತ್ತಿ ಮಾತ್ರ.','For a marriage decision also check both horoscopes and the Match tab. This is a tendency only.')}</div></div>`;
 }
+function santhathiReading(j,ar){
+  const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en',P={};j.planets.forEach(p=>P[p.key]=p);
+  const wrap=x=>((x-1+12)%12)+1,lag=j.lagna.rasi_no,hs=p=>((p.rasi_no-lag+12)%12)+1;
+  const lordH=h=>PLORD[wrap(lag+h-1)-1],rasiH=h=>wrap(lag+h-1);
+  const asp={Jupiter:[5,7,9],Mars:[4,7,8],Saturn:[3,7,10]};
+  const reach=(p,r)=>{const d=((r-p.rasi_no+12)%12)+1;return d===1||(asp[p.key]||[7]).includes(d)};
+  const waxing=((P.Moon.longitude-P.Sun.longitude+360)%360)<180;
+  const ben=['Jupiter','Venus','Mercury'].concat(waxing?['Moon']:[]),mal=['Sun','Mars','Saturn','Rahu','Ketu'];
+  const real=Object.values(P).filter(p=>p.key!=='Rahu'&&p.key!=='Ketu');
+  const touch=(r,list)=>Object.values(P).filter(p=>list.includes(p.key)&&(p.rasi_no===r||(!['Rahu','Ketu'].includes(p.key)&&reach(p,r))));
+  const sh={};(j.shadbala.rows||[]).forEach(x=>sh[x.planet]=x.ratio);
+  const strong=k=>(sh[k]||0)>=1,weak=k=>(sh[k]===undefined?false:sh[k]<0.85);
+  const debil=p=>AVT.ex[p.key]&&((AVT.ex[p.key]+5)%12)+1===p.rasi_no,inim=p=>(AVT.en[p.key]||[]).includes(PLORD[p.rasi_no-1]);
+  const combust=p=>AVT.cb[p.key]&&(180-Math.abs(((p.longitude-P.Sun.longitude+540)%360)-180))<AVT.cb[p.key];
+  const pn=k=>PM.pl9[K][PM.pl9.en.indexOf(k)];
+  const l1=lordH(1),l5=lordH(5),l7=lordH(7),L5=P[l5],L1=P[l1],r5=rasiH(5);
+  const pos=[],neg=[];
+  const b5=touch(r5,ben).length,m5=touch(r5,mal).length;
+  if(L5&&strong(l5)&&b5&&!m5)pos.push(L('5ನೇ ಭಾವಾಧಿಪತಿ ಬಲಿಷ್ಠ, 5ನೇ ಭಾವಕ್ಕೆ ಶುಭ ಗ್ರಹ ಸಂಬಂಧ ಮತ್ತು ಪಾಪ ಪೀಡೆ ಇಲ್ಲ: ಸಂತಾನ ಯೋಗ','The 5th lord is strong and the 5th house has benefic influence with no malefic affliction: a favourable sign for children'));
+  else if(b5&&!m5)pos.push(L('5ನೇ ಭಾವಕ್ಕೆ ಶುಭ ಗ್ರಹ ಸಂಬಂಧ, ಪಾಪ ಪೀಡೆ ಇಲ್ಲ: ಅನುಕೂಲ','The 5th house has benefic influence and no malefic affliction: supportive'));
+  if(L5&&[1,5,7].includes(hs(L5))&&!touch(L5.rasi_no,mal).filter(p=>p.key!==l5).length)pos.push(L('5ನೇ ಭಾವಾಧಿಪತಿ ಲಗ್ನ, 5 ಅಥವಾ 7ನೇ ಭಾವದಲ್ಲಿ, ಪಾಪ ಸಂಬಂಧ ಇಲ್ಲ: ಸಂತಾನ ಸೂಚನೆ','The 5th lord is in the Lagna, 5th or 7th with no malefic influence: a sign of children'));
+  if(L5&&L1&&l5!==l1&&(reach(L5,L1.rasi_no)&&reach(L1,L5.rasi_no)||(PLORD[L5.rasi_no-1]===l1&&PLORD[L1.rasi_no-1]===l5)))pos.push(L('ಲಗ್ನಾಧಿಪತಿ ಮತ್ತು 5ನೇ ಭಾವಾಧಿಪತಿ ಸಂಬಂಧದಲ್ಲಿ: ಸಂತಾನ ಯೋಗ','The Lagna lord and the 5th lord are linked by conjunction, aspect or exchange: a sign of children'));
+  const jp=P.Jupiter;if(strong('Jupiter')&&[1,5,7].includes(hs(jp))&&!touch(jp.rasi_no,mal).filter(p=>p.key!=='Jupiter').length)pos.push(L('ಬಲಿಷ್ಠ ಗುರು ಲಗ್ನ, 5 ಅಥವಾ 7ನೇ ಭಾವದಲ್ಲಿ, ಪಾಪ ದೃಷ್ಟಿ ಇಲ್ಲ: ಸಂತಾನ ಸೂಚನೆ','A strong Jupiter in the Lagna, 5th or 7th with no malefic aspect: a sign of children'));
+  const ms=P.Mars;if(hs(ms)===5&&[1,5,8,12].includes(ms.rasi_no)&&reach(jp,ms.rasi_no))pos.push(L('ಕುಜ 5ನೇ ಭಾವದಲ್ಲಿ (ಮೇಷ, ಸಿಂಹ, ವೃಶ್ಚಿಕ ಅಥವಾ ಮೀನ) ಗುರುವಿನ ದೃಷ್ಟಿಯೊಂದಿಗೆ: ಸಂತಾನ ಸೂಚನೆ','Mars in the 5th (Aries, Leo, Scorpio or Pisces) with Jupiter\'s aspect: a sign of children'));
+  if(['Jupiter',l1,l5,l7].every(k=>weak(k)))neg.push(L('ಗುರು, ಲಗ್ನಾಧಿಪತಿ, 5 ಮತ್ತು 7ನೇ ಭಾವಾಧಿಪತಿಗಳೆಲ್ಲ ದುರ್ಬಲ: ಸಂತಾನಕ್ಕೆ ವಿಳಂಬ ಅಥವಾ ಕಷ್ಟ','Jupiter, the Lagna lord and the 5th and 7th lords are all weak: delay or difficulty in having children'));
+  if(m5&&!b5)neg.push(L('5ನೇ ಭಾವಕ್ಕೆ ಪಾಪ ಗ್ರಹ ಸಂಬಂಧ, ಶುಭ ದೃಷ್ಟಿ ಇಲ್ಲ: ಸಂತಾನಕ್ಕೆ ಅಡೆತಡೆ','The 5th house is touched by malefics with no benefic aspect: obstacles to children'));
+  if(L5&&(debil(L5)||inim(L5)||combust(L5)||[6,8,12].includes(hs(L5))))neg.push(L('5ನೇ ಭಾವಾಧಿಪತಿ ನೀಚ, ಶತ್ರು ಕ್ಷೇತ್ರ, ಅಸ್ತ ಅಥವಾ 6, 8, 12ನೇ ಭಾವದಲ್ಲಿ: ಸಂತಾನ ವಿಷಯದಲ್ಲಿ ಎಚ್ಚರ ಮತ್ತು ಪರಿಹಾರ ಅಗತ್ಯ','The 5th lord is debilitated, in an enemy sign, combust or in the 6th, 8th or 12th: care and remedies are needed in matters of children'));
+  const li=h=>h.map(x=>`<li>${x}</li>`).join('');
+  const lean=pos.length>neg.length?L('ಒಟ್ಟಾರೆ ಅನುಕೂಲ','Overall supportive'):pos.length<neg.length?L('ಒಟ್ಟಾರೆ ಎಚ್ಚರ ಅಗತ್ಯ','Overall needs care'):L('ಮಿಶ್ರ','Mixed');
+  return `<div class="card"><h3 style="margin:0 0 4px">${L('ಸಂತಾನ ಪ್ರಶ್ನೆ','Question about children')}</h3>
+   <div class="mute" style="font-size:12px">${L('ಲಗ್ನ ಪತಿಯನ್ನು, ಆರೂಢ ಪತ್ನಿಯನ್ನು ಸೂಚಿಸುತ್ತದೆ. ಇಬ್ಬರ ಹೆಸರು ಮತ್ತು ನಕ್ಷತ್ರ ಹೇಳಿ ಕೇಳಿ. ಪುಸ್ತಕದಂತೆ 5ನೇ ಭಾವ ಮತ್ತು ಗುರುವನ್ನು ನೋಡಲಾಗಿದೆ.','The Lagna stands for the husband and the Arudha for the wife. Name both and their nakshatras when asking. The 5th house and Jupiter are read, as in the book.')}</div>
+   <div style="margin-top:8px;font-size:15px"><b>${lean}</b></div>
+   ${pos.length?`<div style="margin-top:8px;font-size:14px"><b>${L('ಅನುಕೂಲ','Supportive')}</b><ul style="margin:4px 0 0;padding-left:18px">${li(pos)}</ul></div>`:''}
+   ${neg.length?`<div style="margin-top:8px;font-size:14px"><b>${L('ಎಚ್ಚರ','Needs care')}</b><ul style="margin:4px 0 0;padding-left:18px">${li(neg)}</ul></div>`:''}
+   ${!pos.length&&!neg.length?`<div style="margin-top:8px;font-size:14px">${L('ಈ ಕ್ಷಣದ ಚಾರ್ಟ್‌ನಲ್ಲಿ ಪುಸ್ತಕದ ಯಾವ ಸೂಚನೆಯೂ ಇಲ್ಲ. ಶುಭ ಮುಹೂರ್ತದಲ್ಲಿ ಮತ್ತೆ ನೋಡಿ.','No marker from the book shows in this moment\'s chart. Try again at an auspicious time.')}</div>`:''}
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ಇದು ಪ್ರವೃತ್ತಿ ಮಾತ್ರ. ವೈದ್ಯಕೀಯ ಸಲಹೆ ಮತ್ತು ಇಬ್ಬರ ಜಾತಕದ ಸಂತಾನ ವಿಚಾರವನ್ನೂ ನೋಡಿ.','This is a tendency only. Also take medical advice and check the children indications in both horoscopes.')}</div></div>`;
+}
 const PLORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
 const AVT={
  own:{Sun:[5],Moon:[4],Mars:[1,8],Mercury:[3,6],Jupiter:[9,12],Venus:[2,7],Saturn:[10,11]},
@@ -2774,6 +2811,7 @@ async function prashChart(el){
      ${J.bad?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢಾಧಿಪತಿ ದುರ್ಬಲ, 8ನೇ ಭಾವಾಧಿಪತಿ ಬಲಿಷ್ಠ: ಅಡೆತಡೆ ಸಾಧ್ಯ, ಎಚ್ಚರ ವಹಿಸಿ.','The Arudha lord is weak while the 8th lord is strong: obstacles are possible, so take care.')}</div>`:''}
      <div class="mute" style="font-size:12px;margin-top:8px">${L('ಸಂಬಂಧಿತ ರಾಶಿಗಳಲ್ಲಿ ಶುಭ ಗ್ರಹಗಳ ಸ್ಥಿತಿ ಅಥವಾ ದೃಷ್ಟಿ ಇದ್ದರೆ ಬಲಿಷ್ಠ, ಅಶುಭ ಗ್ರಹಗಳಿದ್ದರೆ ದುರ್ಬಲ.','A rasi is strong when benefics occupy or aspect it, and weak when malefics do.')}</div></div>`;
     if(PS.topic==='lost')el.insertAdjacentHTML('beforeend',lostReading(j,PS.rasi));
+    if(PS.topic==='child')el.insertAdjacentHTML('beforeend',santhathiReading(j,PS.rasi));
     if(PS.topic==='marriage')el.insertAdjacentHTML('beforeend',vivahaReading(j,PS.rasi));
   }catch(e){el.innerHTML=`<div class="card">${err(e)}</div>`}
 }
