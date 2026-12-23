@@ -20,7 +20,6 @@ FESTIVALS = {
     (1, 14): ("Narasimha Jayanti", "ನರಸಿಂಹ ಜಯಂತಿ"),
     (1, 15): ("Buddha Purnima", "ಬುದ್ಧ ಪೂರ್ಣಿಮೆ"),
     (3, 15): ("Guru Purnima (Vyasa Purnima)", "ಗುರು ಪೂರ್ಣಿಮೆ"),
-    (4, 5): ("Nagara Panchami", "ನಾಗರ ಪಂಚಮಿ"),
     (4, 15): ("Rakshabandhana / Upakarma", "ರಕ್ಷಾಬಂಧನ / ಉಪಾಕರ್ಮ"),
     (5, 3): ("Gowri Habba (Swarna Gowri Vrata)", "ಗೌರಿ ಹಬ್ಬ"),
     (5, 30): ("Mahalaya Amavasya", "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ"),
@@ -220,6 +219,69 @@ def _holi_tag(day, lat, lon, tz_name, kn, system):
              "approx": False, "note": note}]
 
 
+def _frac(jd0, jd1, want, system, step=10 / 1440):
+    """Share of [jd0, jd1] during which the tithi number is in `want` (sampled)."""
+    n = max(1, int((jd1 - jd0) / step))
+    return sum(1 for i in range(n) if _tithi_at(jd0 + (i + 0.5) * (jd1 - jd0) / n, system) in want) / n
+
+
+def _pradosha_day(day, lat, lon, tz_name, system, want, mul=1.0):
+    """Days (D) whose pradosha window (sunset + 3 muhurtas = 2h24m) holds the tithis in `want`; returns overlap in hours."""
+    tz = ZoneInfo(tz_name)
+    _, ss = A.sunrise_sunset(day, lat, lon, tz)
+    return _frac(ss, ss + 2.4 / 24, want, system) * 2.4
+
+
+def _vrata_tags(day, lat, lon, tz_name, kn, system):
+    out = []
+    d = _day(day, lat, lon, tz_name, system)
+    if d["adhika_masa"]:
+        return out
+    tz = ZoneInfo(tz_name)
+    mi = _masa_index(d["masa"])
+    D1 = timedelta(days=1)
+
+    # Pradosha vrata (Trayodashi, shukla 13 / krishna 28): the day with more of Trayodashi in pradosha; equal -> later day;
+    # neither -> later day.
+    for want in ({13}, {28}):
+        a, p, n = (_pradosha_day(x, lat, lon, tz_name, system, want) for x in (day, day - D1, day + D1))
+        if a > 0 and not (n > 0 and n >= a) and not (p > 0 and p > a):
+            out.append({"type": "pradosha", "name": "ಪ್ರದೋಷ" if kn else "Pradosha", "rule": "pradosha", "approx": False})
+
+    # Sankashta Chaturthi: Krishna Chaturthi (19) at moonrise of the evening; both days -> first (Chaturthi is purva-viddha).
+    def mr_t(x):
+        m = A.moonrise_moonset(x, lat, lon, tz)["rise"]
+        _, ss = A.sunrise_sunset(x, lat, lon, tz)
+        return None if m is None or m < ss else _tithi_at(m, system)
+    f = lambda x: mr_t(x) == 19
+    if (f(day) and not f(day - D1)) or (not (f(day) or f(day - D1) or f(day + D1)) and
+                                         _sun_tithi(day, lat, lon, tz_name, system) == 19):
+        out.append({"type": "sankashti", "name": "ಸಂಕಷ್ಟ ಚತುರ್ಥಿ" if kn else "Sankashta Chaturthi", "rule": "chandrodaya",
+                    "approx": False})
+
+    # Nagara Panchami (Shravana shukla Panchami): the day whose daytime holds Panchami for 3+ muhurtas; both -> later.
+    if mi == 4:
+        def pd(x):
+            sr, ss = A.sunrise_sunset(x, lat, lon, tz)
+            return _frac(sr, ss, {5}, system) * (ss - sr) * 24 / ((ss - sr) * 24 / 15)   # in muhurtas
+        a, p, n = pd(day), pd(day - D1), pd(day + D1)
+        if a > 0:
+            ok = a >= 3
+            okp, okn = p >= 3, n >= 3
+            if ok and not okn:
+                pick = True
+            elif ok and okn:
+                pick = False            # later day wins
+            else:
+                pick = a >= p and a > n  # neither has 3 muhurtas: the larger share
+            if ok and okp:
+                pick = True            # this is the later of two
+            if pick:
+                out.append({"type": "festival", "name": "ನಾಗರ ಪಂಚಮಿ" if kn else "Nagara Panchami", "rule": "panchami",
+                            "approx": False})
+    return out
+
+
 def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
     d = _day(day, lat, lon, tz_name, system)
     t = d["tithi"][0]
@@ -256,11 +318,7 @@ def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
         tags.append({"type": "amavasya", "name": "ಅಮಾವಾಸ್ಯೆ" if kn else "Amavasya"})
     if tnum == 15:
         tags.append({"type": "purnima", "name": "ಹುಣ್ಣಿಮೆ" if kn else "Purnima"})
-    if k == 13:
-        tags.append({"type": "pradosha", "name": "ಪ್ರದೋಷ" if kn else "Pradosha (approx.)", "approx": True})
-    if tnum == 19:  # Krishna chaturthi
-        tags.append({"type": "sankashti", "name": "ಸಂಕಷ್ಟ ಚತುರ್ಥಿ" if kn else "Sankashta Chaturthi (approx.)",
-                     "approx": True})
+    tags.extend(_vrata_tags(day, lat, lon, tz_name, kn, system))
     sk = sankranti_info(day, lat, lon, tz_name, system)
     if sk is not None:
         ri, when, late = sk
