@@ -21,7 +21,6 @@ FESTIVALS = {
     (1, 15): ("Buddha Purnima", "ಬುದ್ಧ ಪೂರ್ಣಿಮೆ"),
     (3, 15): ("Guru Purnima (Vyasa Purnima)", "ಗುರು ಪೂರ್ಣಿಮೆ"),
     (4, 15): ("Rakshabandhana / Upakarma", "ರಕ್ಷಾಬಂಧನ / ಉಪಾಕರ್ಮ"),
-    (5, 30): ("Mahalaya Amavasya", "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ"),
     (6, 1): ("Navaratri begins", "ನವರಾತ್ರಿ ಆರಂಭ"),
     (7, 1): ("Bali Padyami", "ಬಲಿಪಾಡ್ಯಮಿ"),
     (7, 15): ("Karthika Purnima", "ಕಾರ್ತಿಕ ಪೂರ್ಣಿಮೆ"),
@@ -327,6 +326,18 @@ def _festival_rules(day, lat, lon, tz_name, kn, system, masa_i):
     if masa_i == 5:   # Bhadrapada shukla Tritiya: the later sunrise day that holds Tritiya (even a muhurta); if no sunrise holds it, the Dwadashi-style Dwitiya-joined day
         if (st(day) == 3 and st(day + D1) != 3) or (st(day) == 2 and st(day + D1) == 4):
             add("Gowri Habba (Swarna Gowri Vrata)", "ಗೌರಿ ಹಬ್ಬ", "tritiya")
+    if masa_i == 5:   # Mahalaya Amavasya: shraddha rule - Amavasya in aparahna (4th fifth); larger share, first day if equal
+        def apf(x):
+            r, s_ = A.sunrise_sunset(x, lat, lon, tz)
+            part = (s_ - r) / 5
+            return _frac(r + part * 3, r + part * 4, {30}, system)
+        f0, fp, fn = apf(day), apf(day - D1), apf(day + D1)
+        if f0 > 0:
+            hit = f0 > fp and f0 >= fn
+        else:
+            hit = fp == 0 and fn == 0 and st(day) == 30 and st(day - D1) != 30
+        if hit:
+            add("Mahalaya Amavasya", "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ", "aparahna")
     if masa_i == 6:
         if st(day) == 8 and st(day + D1) != 8:          # Maha Ashtami: Ashtami at sunrise, with Navami (the later day if both)
             add("Durgashtami (Maha Ashtami)", "ದುರ್ಗಾಷ್ಟಮಿ (ಮಹಾಷ್ಟಮಿ)", "ashtami")
