@@ -335,6 +335,9 @@ def _festival_rules(day, lat, lon, tz_name, kn, system, masa_i):
             hit = fp == 0 and fn == 0 and st(day) == 30 and st(day - D1) != 30
         if hit:
             add("Mahalaya Amavasya", "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ", "aparahna")
+    if masa_i == 11:   # Ugadi when no sunrise holds Pratipada: the day with Pratipada in daytime (Dharma Sindhu, as for Navaratri)
+        if st(day) == 30 and st(day + D1) == 2 and _frac(sr, ss, {1}, system) > 0:
+            add("Ugadi (Yugadi)", "ಯುಗಾದಿ", "pratipada")
     if masa_i in (5, 6):   # Sharannavaratri / Ghatasthapana: Ashwayuja shukla Pratipada at sunrise (first day); if no sunrise holds it, the day with Pratipada in daytime
         sdt = st(day)
         if masa_i == 6 and sdt == 1 and st(day - D1) != 1:

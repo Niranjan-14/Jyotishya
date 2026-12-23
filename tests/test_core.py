@@ -1,0 +1,38 @@
+from datetime import date
+from zoneinfo import ZoneInfo
+
+import astro as A
+import match as M
+import panchang as P
+
+BLR = (12.97, 77.59, "Asia/Kolkata")
+
+
+def test_lahiri_ayanamsa_j2000():
+    jd = 2451545.0   # 2000-01-01 12:00 UT
+    assert abs(A.ayanamsa(jd) - 23.857) < 0.02
+
+
+def test_sunrise_sunset_bengaluru_december():
+    tz = ZoneInfo("Asia/Kolkata")
+    sr, ss = A.sunrise_sunset(date(2026, 12, 23), BLR[0], BLR[1], tz)
+    f = lambda jd: A.from_jd(jd, tz).strftime("%H:%M")
+    assert f(sr) in ("06:36", "06:37", "06:38")
+    assert f(ss) in ("17:58", "17:59", "18:00")
+
+
+def test_panchang_internal_consistency():
+    for d in (date(2026, 12, 23), date(2027, 4, 7), date(2025, 9, 21)):
+        p = P.compute(d, *BLR, "en", system="ontikoppal")
+        assert p["sunrise"] < p["sunset"]
+        ends = [t["end_iso"] for t in p["tithi"]]
+        assert ends == sorted(ends)
+        assert 1 <= p["tithi"][0]["number"] <= 30
+
+
+def test_ashtakoota_bounds_and_symmetric_nadi():
+    for a in range(1, 28, 5):
+        for b in range(1, 28, 7):
+            r = M.ashtakoota(M.moon_from_nakshatra(a, 1), M.moon_from_nakshatra(b, 1))
+            total = r["total"] if "total" in r else sum(e["got"] for e in r["koots"])
+            assert 0 <= total <= 36

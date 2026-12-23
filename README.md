@@ -34,6 +34,11 @@ Needs Node 18+, JDK 17 and Android SDK on your own machine.
    privacy policy URL: https://YOUR-DOMAIN/privacy (bilingual; matches the in-app consent. Chart and Prashna calculations run for the request and are not stored. Only with the user's consent, birth details and tab usage are stored on our private server. Family details, feedback taps and settings stay on the phone).
 4. New personal developer accounts must run a closed test with 12+ testers for 14 days before production.
 
+## Tests
+    pip install -r requirements.txt pytest
+    python -m pytest -q tests
+See ACCURACY.md for what is checked.
+
 ## Verification status
 - Tithi/nakshatra/yoga/karana end times, sunrise, Rahu Kala checked against Drik-based sources for 18 Dec 2026.
 - Graha Maitri, Nadi, Gana tables cross-checked against PyJHora on all 11,664 nakshatra-pada pairs.
