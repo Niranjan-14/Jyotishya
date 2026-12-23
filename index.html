@@ -2655,6 +2655,54 @@ function lostReading(j,ar){
    ${row(L('ಬಣ್ಣ','Colour'),LOST.col[K][i])}
    <div class="mute" style="font-size:12px;margin-top:8px">${L('ಮೊದಲು ಮನೆ ಮತ್ತು ಇತ್ತೀಚೆಗೆ ಹೋದ ಸ್ಥಳಗಳಲ್ಲಿ ಹುಡುಕಿ. ಇವು ಸಾಂಪ್ರದಾಯಿಕ ಸೂಚನೆಗಳು ಮಾತ್ರ.','Search your home and the places you recently went first. These are traditional indications only.')}</div></div>`;
 }
+function vivahaReading(j,ar){
+  const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en',P={};j.planets.forEach(p=>P[p.key]=p);
+  const wrap=x=>((x-1+12)%12)+1,lag=j.lagna.rasi_no;
+  const hs=p=>((p.rasi_no-lag+12)%12)+1,hsA=p=>((p.rasi_no-ar+12)%12)+1;
+  const lordH=h=>PLORD[wrap(lag+h-1)-1];
+  const asp={Jupiter:[5,7,9],Mars:[4,7,8],Saturn:[3,7,10]};
+  const reach=(p,r)=>{const d=((r-p.rasi_no+12)%12)+1;return d===1||(asp[p.key]||[7]).includes(d)};
+  const waxing=((P.Moon.longitude-P.Sun.longitude+360)%360)<180;
+  const ben=['Jupiter','Venus','Mercury'].concat(waxing?['Moon']:[]),mal=['Sun','Mars','Saturn','Rahu','Ketu'];
+  const real=Object.values(P).filter(p=>p.key!=='Rahu'&&p.key!=='Ketu');
+  const pn=k=>PM.pl9[K][PM.pl9.en.indexOf(k)];
+  const debil=p=>AVT.ex[p.key]&&((AVT.ex[p.key]+5)%12)+1===p.rasi_no;
+  const inim=p=>(AVT.en[p.key]||[]).includes(PLORD[p.rasi_no-1]);
+  const fri=p=>(AVT.fr[p.key]||[]).includes(PLORD[p.rasi_no-1]);
+  const pos=[],neg=[],U=[3,6,10,11];
+  const in7=Object.values(P).filter(p=>ben.includes(p.key)&&hs(p)===7);
+  if(in7.length)pos.push(L('7ನೇ ಭಾವದಲ್ಲಿ ಶುಭ ಗ್ರಹ ('+in7.map(p=>pn(p.key)).join(', ')+'): ಶುಭ ಸೂಚನೆ','A benefic sits in the 7th house ('+in7.map(p=>pn(p.key)).join(', ')+'): a good sign'));
+  const l1=P[lordH(1)],l7=P[lordH(7)],ve=P.Venus;
+  const pair=(a,b,name)=>{if(!a||!b||a.key===b.key)return;
+    const inter=a.rasi_no===b.rasi_no?false:(PLORD[a.rasi_no-1]===b.key&&PLORD[b.rasi_no-1]===a.key);
+    const friends=fri(a)&&fri(b),exalt=AVT.ex[a.key]===a.rasi_no&&AVT.ex[b.key]===b.rasi_no,mut=reach(a,b.rasi_no)&&reach(b,a.rasi_no);
+    if(inter||friends||exalt||mut)pos.push(L(name+': ಪರಸ್ಪರ ಸಂಬಂಧ, ಸ್ನೇಹ ಅಥವಾ ದೃಷ್ಟಿ ಇದೆ. ವಿವಾಹ ನಡೆಯುವ ಸೂಚನೆ.',name+': they exchange signs, sit in friendly signs or aspect each other. A sign that the marriage can go ahead.'))};
+  pair(l1,l7,L('ಲಗ್ನಾಧಿಪತಿ ಮತ್ತು 7ನೇ ಭಾವಾಧಿಪತಿ','Lagna lord and 7th lord'));
+  pair(l1,ve,L('ಲಗ್ನಾಧಿಪತಿ ಮತ್ತು ಶುಕ್ರ','Lagna lord and Venus'));
+  if(l7&&U.includes(hs(ve))&&U.includes(hs(l7)))pos.push(L('ಶುಕ್ರ ಮತ್ತು 7ನೇ ಭಾವಾಧಿಪತಿ ಉಪಚಯ ಸ್ಥಾನದಲ್ಲಿ: ವಿವಾಹದ ನಂತರ ಸುಖ ಮತ್ತು ಸಂತಾನ','Venus and the 7th lord are in upachaya houses: happiness and children after marriage'));
+  const kend=[1,4,7,10];
+  if(['Mercury','Venus','Jupiter'].every(k=>kend.includes(hs(P[k]))||hs(P[k])===7))pos.push(L('ಬುಧ, ಶುಕ್ರ, ಗುರು ಕೇಂದ್ರಗಳಲ್ಲಿ: ಬೇಗ ವಿವಾಹ','Mercury, Venus and Jupiter all in angles: an early marriage'));
+  const moonBen=real.some(p=>ben.includes(p.key)&&p.key!=='Moon'&&reach(p,P.Moon.rasi_no));
+  if(moonBen&&[3,6,7,10,11].includes(hs(P.Moon)))pos.push(L('ಶುಭ ಗ್ರಹ ದೃಷ್ಟಿಯುಳ್ಳ ಚಂದ್ರ 3, 6, 7, 10 ಅಥವಾ 11ನೇ ಭಾವದಲ್ಲಿ: ಬೇಗ ವಿವಾಹ','The Moon, aspected by benefics, is in the 3rd, 6th, 7th, 10th or 11th: an early marriage'));
+  const moonAff=real.some(p=>mal.includes(p.key)&&reach(p,P.Moon.rasi_no))||['Rahu','Ketu'].some(k=>P[k].rasi_no===P.Moon.rasi_no);
+  if(hs(P.Moon)===8||hsA(P.Moon)===8)neg.push(L('ಚಂದ್ರ 8ನೇ ಭಾವದಲ್ಲಿ: ಅಡೆತಡೆಯ ಸೂಚನೆ','The Moon is in the 8th house: a sign of obstacles'));
+  if(!waxing&&moonAff&&(hs(P.Moon)%2===0||hsA(P.Moon)%2===0))neg.push(L('ಕ್ಷೀಣ ಚಂದ್ರ ಪೀಡಿತನಾಗಿ ಸಮ ರಾಶಿಯಲ್ಲಿ: ವಿವಾಹ ಕೂಡಿಬರುವುದು ಕಷ್ಟ','A waning, afflicted Moon in an even sign: the match is hard to settle'));
+  const m8=real.filter(p=>mal.includes(p.key)&&hs(p)===8&&(debil(p)||inim(p))),m6=real.filter(p=>mal.includes(p.key)&&hs(p)===6&&(debil(p)||inim(p)));
+  if(m8.length)neg.push(L('8ನೇ ಭಾವದಲ್ಲಿ ದುರ್ಬಲ ಪಾಪ ಗ್ರಹ ('+m8.map(p=>pn(p.key)).join(', ')+'): ವಿವಾಹಕ್ಕೆ ಅಡೆತಡೆ','A weak malefic is in the 8th house ('+m8.map(p=>pn(p.key)).join(', ')+'): obstacles to the marriage'));
+  if(m6.length)neg.push(L('6ನೇ ಭಾವದಲ್ಲಿ ದುರ್ಬಲ ಪಾಪ ಗ್ರಹ ('+m6.map(p=>pn(p.key)).join(', ')+'): ಬಂಧುಗಳ ಜಗಳ ಅಥವಾ ಆರೋಗ್ಯ ಕಾರಣದಿಂದ ವಿಳಂಬ','A weak malefic is in the 6th house ('+m6.map(p=>pn(p.key)).join(', ')+'): delay through disputes among relatives or health'));
+  const key=[1,5,7,8,9].filter(h=>{const r=wrap(lag+h-1);return Object.values(P).some(p=>mal.includes(p.key)&&(p.rasi_no===r||(p.key!=='Rahu'&&p.key!=='Ketu'&&reach(p,r))))});
+  if(key.length<=2)pos.push(L('ಲಗ್ನ, 5, 7, 8, 9ನೇ ಭಾವಗಳಲ್ಲಿ ಹೆಚ್ಚಿನವು ಪಾಪ ಗ್ರಹ ಸಂಬಂಧದಿಂದ ಮುಕ್ತ: ಶುಭ','Most of the Lagna, 5th, 7th, 8th and 9th houses are free of malefic influence: good'));
+  else if(key.length===5)neg.push(L('ಲಗ್ನ, 5, 7, 8, 9ನೇ ಭಾವಗಳೆಲ್ಲವಕ್ಕೂ ಪಾಪ ಗ್ರಹ ಸಂಬಂಧ: ಎಚ್ಚರ ಮತ್ತು ಶಾಂತಿ ಅಗತ್ಯ','All of the Lagna, 5th, 7th, 8th and 9th houses are touched by malefics: take care and perform a shanti'));
+  const li=h=>h.map(x=>`<li>${x}</li>`).join('');
+  const lean=pos.length>neg.length?L('ಒಟ್ಟಾರೆ ಅನುಕೂಲ','Overall supportive'):pos.length<neg.length?L('ಒಟ್ಟಾರೆ ಎಚ್ಚರ ಅಗತ್ಯ','Overall needs care'):L('ಮಿಶ್ರ','Mixed');
+  return `<div class="card"><h3 style="margin:0 0 4px">${L('ವಿವಾಹ ಪ್ರಶ್ನೆ','Marriage question')}</h3>
+   <div class="mute" style="font-size:12px">${L('ಲಗ್ನ ವಧುವನ್ನು, 7ನೇ ಭಾವ ವರನನ್ನು ಸೂಚಿಸುತ್ತದೆ. ಪ್ರಶ್ನೆ ಕೇಳುವಾಗ ವಧು ವರರ ಹೆಸರು ಮತ್ತು ನಕ್ಷತ್ರ ಹೇಳಿ.','The Lagna stands for the bride and the 7th house for the groom. Name both and their nakshatras when asking.')}</div>
+   <div style="margin-top:8px;font-size:15px"><b>${lean}</b></div>
+   ${pos.length?`<div style="margin-top:8px;font-size:14px"><b>${L('ಅನುಕೂಲ','Supportive')}</b><ul style="margin:4px 0 0;padding-left:18px">${li(pos)}</ul></div>`:''}
+   ${neg.length?`<div style="margin-top:8px;font-size:14px"><b>${L('ಎಚ್ಚರ','Needs care')}</b><ul style="margin:4px 0 0;padding-left:18px">${li(neg)}</ul></div>`:''}
+   ${!pos.length&&!neg.length?`<div style="margin-top:8px;font-size:14px">${L('ಈ ಕ್ಷಣದ ಚಾರ್ಟ್‌ನಲ್ಲಿ ಪುಸ್ತಕದ ಯಾವ ಸೂಚನೆಯೂ ಇಲ್ಲ. ಶುಭ ಮುಹೂರ್ತದಲ್ಲಿ ಮತ್ತೆ ನೋಡಿ.','No marker from the book shows in this moment\'s chart. Try again at an auspicious time.')}</div>`:''}
+   <div class="mute" style="font-size:12px;margin-top:8px">${L('ವಿವಾಹ ನಿರ್ಧಾರಕ್ಕೆ ವಧು ವರರ ಜಾತಕ ಮತ್ತು ಗುಣಮೇಲನವನ್ನೂ ನೋಡಿ. ಇದು ಪ್ರವೃತ್ತಿ ಮಾತ್ರ.','For a marriage decision also check both horoscopes and the Match tab. This is a tendency only.')}</div></div>`;
+}
 const PLORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
 const AVT={
  own:{Sun:[5],Moon:[4],Mars:[1,8],Mercury:[3,6],Jupiter:[9,12],Venus:[2,7],Saturn:[10,11]},
@@ -2726,6 +2774,7 @@ async function prashChart(el){
      ${J.bad?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢಾಧಿಪತಿ ದುರ್ಬಲ, 8ನೇ ಭಾವಾಧಿಪತಿ ಬಲಿಷ್ಠ: ಅಡೆತಡೆ ಸಾಧ್ಯ, ಎಚ್ಚರ ವಹಿಸಿ.','The Arudha lord is weak while the 8th lord is strong: obstacles are possible, so take care.')}</div>`:''}
      <div class="mute" style="font-size:12px;margin-top:8px">${L('ಸಂಬಂಧಿತ ರಾಶಿಗಳಲ್ಲಿ ಶುಭ ಗ್ರಹಗಳ ಸ್ಥಿತಿ ಅಥವಾ ದೃಷ್ಟಿ ಇದ್ದರೆ ಬಲಿಷ್ಠ, ಅಶುಭ ಗ್ರಹಗಳಿದ್ದರೆ ದುರ್ಬಲ.','A rasi is strong when benefics occupy or aspect it, and weak when malefics do.')}</div></div>`;
     if(PS.topic==='lost')el.insertAdjacentHTML('beforeend',lostReading(j,PS.rasi));
+    if(PS.topic==='marriage')el.insertAdjacentHTML('beforeend',vivahaReading(j,PS.rasi));
   }catch(e){el.innerHTML=`<div class="card">${err(e)}</div>`}
 }
 function prashOut(el){
