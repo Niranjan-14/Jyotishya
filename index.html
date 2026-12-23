@@ -2605,11 +2605,55 @@ function prashBody(el){
   <label style="display:block;margin-top:10px;font-size:13px">${L('ಮೂರು ರಾಶಿ ಕವಡೆಗಳ ಎಣಿಕೆ (ಎಡ, ಮಧ್ಯ, ಬಲ)','Cowries in the three heaps (left, middle, right)')}</label>
   <div style="display:flex;gap:8px"><input id="pc0" type="number" min="0" inputmode="numeric" value="${PS.c[0]||''}" style="flex:1;min-width:0;padding:8px;border-radius:10px"><input id="pc1" type="number" min="0" inputmode="numeric" value="${PS.c[1]||''}" style="flex:1;min-width:0;padding:8px;border-radius:10px"><input id="pc2" type="number" min="0" inputmode="numeric" value="${PS.c[2]||''}" style="flex:1;min-width:0;padding:8px;border-radius:10px"></div>
   <div class="mute" style="font-size:12px;margin-top:4px">${L('ಪ್ರತಿ ರಾಶಿಯಲ್ಲಿ 8ರ ಗುಣಕಗಳನ್ನು ತೆಗೆದು ಉಳಿದದ್ದನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.','Multiples of 8 are removed from each heap and the remainder is used.')}</div>
+  <div style="margin-top:10px">${placeField('pp')}</div>
   <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="pDraw" class="btn" style="flex:1">${L('ಕವಡೆ ಚೆಲ್ಲಿ','Draw cowries')}</button><button type="button" id="pRead" class="btn" style="flex:1">${L('ಫಲ ನೋಡಿ','Read')}</button></div></div><div id="pOut"></div>`;
+  wirePlace('pp');
   const sync=()=>{PS.topic=$('#pTopic').value;PS.c=[0,1,2].map(i=>parseInt($('#pc'+i).value,10)||0)};
   el.querySelectorAll('.pgrid button').forEach(b=>b.onclick=()=>{sync();PS.rasi=+b.dataset.r;el.querySelectorAll('.pgrid button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#pDraw').onclick=()=>{const u=new Uint32Array(3);crypto.getRandomValues(u);PS.c=[...u].map(v=>8+(v%33));[0,1,2].forEach(i=>$('#pc'+i).value=PS.c[i])};
   $('#pRead').onclick=()=>{sync();prashOut($('#pOut'))};
+}
+const PLORD=['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
+function prashJudge(j,arudha,myrasi){
+  const P={};j.planets.forEach(p=>P[p.key]=p);
+  const rn=n=>RASIS.en.indexOf(n)+1,wrap=x=>((x-1+12)%12)+1;
+  const lagna=j.lagna.rasi_no,nav=rn(j.report.navamsa_lagna),sun=P.Sun.rasi_no;
+  const veethi=[2,3,4,5].includes(sun)?1:[8,9,10,11].includes(sun)?3:2;
+  const chatra=wrap(veethi+((lagna-arudha+12)%12));
+  const waxing=((P.Moon.longitude-P.Sun.longitude+360)%360)<180;
+  const ben=['Jupiter','Venus','Mercury'].concat(waxing?['Moon']:[]),mal=['Sun','Mars','Saturn','Rahu','Ketu'].concat(waxing?[]:['Moon']);
+  const asp={Jupiter:[5,7,9],Mars:[4,7,8],Saturn:[3,7,10]};
+  const sc=r=>{let v=0;Object.values(P).forEach(p=>{const d=((r-p.rasi_no+12)%12)+1,sg=ben.includes(p.key)?1:mal.includes(p.key)?-1:0;
+    if(d===1)v+=sg;else if(['Rahu','Ketu'].includes(p.key)?false:(asp[p.key]||[7]).includes(d))v+=sg});return v};
+  const rows=[['arudha',arudha],['lagna',lagna],['navamsa',nav],['chatra',chatra]];if(myrasi)rows.push(['janma',myrasi]);
+  const out=rows.map(([k,r])=>({k,r,v:sc(r)}));
+  const sh={};(j.shadbala.rows||[]).forEach(x=>sh[x.planet]=x.ratio);
+  const strong=pl=>(sh[pl]===undefined?false:sh[pl]>=1),weak=pl=>(sh[pl]===undefined?true:sh[pl]<0.85);
+  const lo=r=>PLORD[wrap(r)-1],h=n=>PLORD[wrap(lagna+n-1)-1];
+  const good=strong(lo(arudha))&&strong(h(9))&&weak(h(6))&&weak(h(8))&&weak(h(12));
+  const bad=weak(lo(arudha))&&strong(h(8));
+  return {out,good,bad,lagna,nav,chatra};
+}
+async function prashChart(el){
+  const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
+  let pl;try{pl=readPlace('pp')}catch(e){el.innerHTML='';return}
+  const n=new Date(),p2=x=>String(x).padStart(2,'0');
+  el.innerHTML=`<div class="card"><div class="loading">${t('loading')}</div></div>`;
+  try{
+    const j=await post('/api/chart',{date:iso(n),time:p2(n.getHours())+':'+p2(n.getMinutes()),...pl,lang:'en',system:sysm});
+    const J=prashJudge(j,PS.rasi,+localStorage.getItem('myrasi')||0);
+    const nm={arudha:L('ಆರೂಢ','Arudha'),lagna:L('ಉದಯ ಲಗ್ನ','Udaya lagna'),navamsa:L('ನವಾಂಶ ಲಗ್ನ','Navamsa lagna'),chatra:L('ಛತ್ರ ರಾಶಿ','Chatra rasi'),janma:L('ಜನ್ಮ ರಾಶಿ','Janma rasi')};
+    const lab=v=>v>0?L('ಬಲಿಷ್ಠ (ಶುಭ ಗ್ರಹ ಸಂಬಂಧ)','Strong (benefic influence)'):v<0?L('ದುರ್ಬಲ (ಅಶುಭ ಗ್ರಹ ಸಂಬಂಧ)','Weak (malefic influence)'):L('ಸಮ','Neutral');
+    const tot=J.out.reduce((a,x)=>a+Math.sign(x.v),0);
+    const lean=tot>0?L('ಒಟ್ಟಾರೆ ಅನುಕೂಲ','Overall supportive'):tot<0?L('ಒಟ್ಟಾರೆ ಎಚ್ಚರ ಅಗತ್ಯ','Overall needs care'):L('ಮಿಶ್ರ','Mixed');
+    el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${L('ಪ್ರಶ್ನೆ ಕುಂಡಲಿ','Prashna chart')}</h3>
+     <div class="mute" style="font-size:12px">${L('ಪ್ರಶ್ನೆ ಕೇಳಿದ ಸಮಯದ ಲಗ್ನ ಮತ್ತು ಗ್ರಹಗಳ ಆಧಾರ','Based on the lagna and planets at the time of asking')}: ${p2(n.getHours())}:${p2(n.getMinutes())}</div>
+     ${J.out.map(x=>`<div style="margin-top:8px;font-size:14px"><b>${nm[x.k]}</b>: ${RASIS[K][x.r-1]} — ${lab(x.v)}</div>`).join('')}
+     <div style="margin-top:10px;font-size:15px"><b>${lean}</b></div>
+     ${J.good?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢ ಮತ್ತು 9ನೇ ಭಾವದ ಅಧಿಪತಿಗಳು ಬಲಿಷ್ಠ, 6, 8, 12ನೇ ಭಾವಾಧಿಪತಿಗಳು ದುರ್ಬಲ: ಅದೃಷ್ಟ ಸೂಚನೆ.','Lords of Arudha and the 9th are strong while the 6th, 8th and 12th lords are weak: a fortunate sign.')}</div>`:''}
+     ${J.bad?`<div style="font-size:14px;margin-top:6px">${L('ಆರೂಢಾಧಿಪತಿ ದುರ್ಬಲ, 8ನೇ ಭಾವಾಧಿಪತಿ ಬಲಿಷ್ಠ: ಅಡೆತಡೆ ಸಾಧ್ಯ, ಎಚ್ಚರ ವಹಿಸಿ.','The Arudha lord is weak while the 8th lord is strong: obstacles are possible, so take care.')}</div>`:''}
+     <div class="mute" style="font-size:12px;margin-top:8px">${L('ಸಂಬಂಧಿತ ರಾಶಿಗಳಲ್ಲಿ ಶುಭ ಗ್ರಹಗಳ ಸ್ಥಿತಿ ಅಥವಾ ದೃಷ್ಟಿ ಇದ್ದರೆ ಬಲಿಷ್ಠ, ಅಶುಭ ಗ್ರಹಗಳಿದ್ದರೆ ದುರ್ಬಲ.','A rasi is strong when benefics occupy or aspect it, and weak when malefics do.')}</div></div>`;
+  }catch(e){el.innerHTML=`<div class="card">${err(e)}</div>`}
 }
 function prashOut(el){
   const L=(a,b)=>lang==='kn'?a:b,K=lang==='kn'?'kn':'en';
@@ -2627,7 +2671,9 @@ function prashOut(el){
   <div class="card"><div style="font-size:15px;margin-bottom:6px"><b>${L('ಸಂಖ್ಯೆಯಿಂದ ಬಂದ ಅಂಗಗಳು','Limbs from the number')}</b></div>
    <div style="font-size:14px;line-height:1.7">${L('ತಿಥಿ','Tithi')}: ${PM.ti[K][o.tithi-1]} (${o.tithi<=15?L('ಶುಕ್ಲ','Shukla'):L('ಕೃಷ್ಣ','Krishna')})<br>${L('ನಕ್ಷತ್ರ','Nakshatra')}: ${NAKS[K][o.nak-1]}<br>${L('ವಾರ','Weekday')}: ${PM.wd[K][o.vara-1]}<br>${L('ರಾಶಿ','Rasi')}: ${RASIS[K][o.rasi-1]}<br>${L('ಗ್ರಹ','Planet')}: ${PM.pl9[K][o.pl-1]}<br>${L('ಭೂತ','Bhuta')}: ${PM.bh[K][o.bh-1]}</div>
    ${o.care.length?`<div style="font-size:13px;margin-top:8px"><b>${L('ಗಮನಿಸಿ','Note')}:</b> ${L('ಈ ನಕ್ಷತ್ರ ಅಥವಾ ರಾಶಿ ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರ ಅಥವಾ ರಾಶಿಯಿಂದ ಪ್ರತಿಕೂಲ ಸ್ಥಾನದಲ್ಲಿದೆ (ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ 3, 5, 7ನೇ ಅಥವಾ ಜನ್ಮ ರಾಶಿಯಿಂದ 8ನೇ). ಎಚ್ಚರ ವಹಿಸಿ.','This nakshatra or rasi falls in an unfavourable place from your birth star or sign (3rd, 5th or 7th star, or the 8th rasi). Take extra care.')}</div>`:''}</div>
+  <div id="pChart"></div>
   <div class="card mute" style="font-size:12px">${L('ಇದು ಸಾಂಪ್ರದಾಯಿಕ ಪ್ರಶ್ನೆ ವಿಧಾನದ ಪ್ರವೃತ್ತಿ ಸೂಚನೆ ಮಾತ್ರ, ಘಟನೆಗಳ ಭವಿಷ್ಯ ಅಲ್ಲ. ಮುಖ್ಯ ನಿರ್ಧಾರಗಳಿಗೆ ಪುರೋಹಿತರು ಅಥವಾ ಜ್ಯೋತಿಷಿಗಳೊಂದಿಗೆ ಸಮಾಲೋಚಿಸಿ.','This is a traditional prashna indication of tendency, not a prediction of events. For important decisions, consult your purohit or astrologer.')}</div>`;
+  prashChart($('#pChart'));
 }
 
 let MSUB='muh';
