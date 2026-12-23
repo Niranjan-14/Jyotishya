@@ -2613,10 +2613,12 @@ function prashBody(el){
   <label style="display:block;margin-top:10px;font-size:13px">${L('ಮೂರು ರಾಶಿ ಕವಡೆಗಳ ಎಣಿಕೆ (ಎಡ, ಮಧ್ಯ, ಬಲ)','Cowries in the three heaps (left, middle, right)')}</label>
   <div style="display:flex;gap:8px"><input id="pc0" type="number" min="0" inputmode="numeric" value="${PS.c[0]||''}" style="flex:1;min-width:0;padding:8px;border-radius:10px"><input id="pc1" type="number" min="0" inputmode="numeric" value="${PS.c[1]||''}" style="flex:1;min-width:0;padding:8px;border-radius:10px"><input id="pc2" type="number" min="0" inputmode="numeric" value="${PS.c[2]||''}" style="flex:1;min-width:0;padding:8px;border-radius:10px"></div>
   <div class="mute" style="font-size:12px;margin-top:4px">${L('ಪ್ರತಿ ರಾಶಿಯಲ್ಲಿ 8ರ ಗುಣಕಗಳನ್ನು ತೆಗೆದು ಉಳಿದದ್ದನ್ನು ಬಳಸಲಾಗುತ್ತದೆ.','Multiples of 8 are removed from each heap and the remainder is used.')}</div>
+  <label style="display:block;margin-top:10px;font-size:13px">${L('ಮುಟ್ಟಿದ ಅಂಗ (ಗಮನಿಸಿದ್ದರೆ ಮಾತ್ರ)','Body part touched (only if you noticed)')}</label>
+  <select id="pSp" style="width:100%;padding:8px;border-radius:10px"><option value="0">${L('ಗಮನಿಸಿಲ್ಲ','Did not notice')}</option>${(lang==='kn'?["ತಲೆ", "ಮುಖ", "ಎದೆ", "ಹೃದಯ", "ಹೊಟ್ಟೆ", "ಸೊಂಟ", "ಕೆಳ ಹೊಟ್ಟೆ", "ಗುಪ್ತಾಂಗ", "ತೊಡೆ", "ಮೊಣಕಾಲು", "ಪೃಷ್ಠ", "ಪಾದ"]:["Head", "Face", "Chest", "Heart", "Belly", "Waist", "Lower abdomen", "Private parts", "Thighs", "Knees", "Buttocks", "Feet"]).map((n,i)=>`<option value="${i+1}" ${PS.sp===i+1?'selected':''}>${n}</option>`).join('')}</select>
   <div style="margin-top:10px">${placeField('pp')}</div>
   <div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="pDraw" class="btn" style="flex:1">${L('ಕವಡೆ ಚೆಲ್ಲಿ','Draw cowries')}</button><button type="button" id="pRead" class="btn" style="flex:1">${L('ಫಲ ನೋಡಿ','Read')}</button></div></div><div id="pOut"></div>`;
   wirePlace('pp');
-  const sync=()=>{PS.topic=$('#pTopic').value;PS.c=[0,1,2].map(i=>parseInt($('#pc'+i).value,10)||0)};
+  const sync=()=>{PS.topic=$('#pTopic').value;PS.c=[0,1,2].map(i=>parseInt($('#pc'+i).value,10)||0);PS.sp=+$('#pSp').value||0};
   el.querySelectorAll('.pgrid button').forEach(b=>b.onclick=()=>{sync();PS.rasi=+b.dataset.r;el.querySelectorAll('.pgrid button').forEach(x=>x.classList.toggle('on',x===b))});
   $('#pDraw').onclick=()=>{const u=new Uint32Array(3);crypto.getRandomValues(u);PS.c=[...u].map(v=>8+(v%33));[0,1,2].forEach(i=>$('#pc'+i).value=PS.c[i])};
   $('#pRead').onclick=()=>{sync();prashOut($('#pOut'))};
@@ -2890,7 +2892,7 @@ function avasthaOf(p,sunLon){
   if(AVT.cb[k]&&(180-d)<AVT.cb[k])kl=6;else if(p.retrograde)kl=4;
   return {st,kl};
 }
-function prashJudge(j,arudha,myrasi){
+function prashJudge(j,arudha,myrasi,sp){
   const P={};j.planets.forEach(p=>P[p.key]=p);
   const rn=n=>RASIS.en.indexOf(n)+1,wrap=x=>((x-1+12)%12)+1;
   const lagna=j.lagna.rasi_no,nav=rn(j.report.navamsa_lagna),sun=P.Sun.rasi_no;
@@ -2901,7 +2903,7 @@ function prashJudge(j,arudha,myrasi){
   const asp={Jupiter:[5,7,9],Mars:[4,7,8],Saturn:[3,7,10]};
   const sc=r=>{let v=0;Object.values(P).forEach(p=>{const d=((r-p.rasi_no+12)%12)+1,sg=ben.includes(p.key)?1:mal.includes(p.key)?-1:0;
     if(d===1)v+=sg;else if(['Rahu','Ketu'].includes(p.key)?false:(asp[p.key]||[7]).includes(d))v+=sg});return v};
-  const rows=[['arudha',arudha],['lagna',lagna],['navamsa',nav],['chatra',chatra]];if(myrasi)rows.push(['janma',myrasi]);
+  const rows=[['arudha',arudha],['lagna',lagna],['navamsa',nav],['chatra',chatra]];if(sp)rows.push(['sprisht',sp]);if(myrasi)rows.push(['janma',myrasi]);
   const out=rows.map(([k,r])=>({k,r,v:sc(r)}));
   const sh={};(j.shadbala.rows||[]).forEach(x=>sh[x.planet]=x.ratio);
   const strong=pl=>(sh[pl]===undefined?false:sh[pl]>=1),weak=pl=>(sh[pl]===undefined?true:sh[pl]<0.85);
@@ -2943,8 +2945,8 @@ async function prashChart(el){
   try{
     const j=await post('/api/chart',{date:iso(n),time:p2(n.getHours())+':'+p2(n.getMinutes()),...pl,lang:'en',system:sysm});
     let tw='';try{const q=new URLSearchParams(Object.fromEntries(Object.entries(pl).filter(([k])=>k!=='place')));q.set('lang','en');q.set('system',sysm);const pj0=await (await fetch('/api/panchang?'+q)).json();tw=prashTimeCheck(j,pj0,n)}catch(e){}
-    const J=prashJudge(j,PS.rasi,+localStorage.getItem('myrasi')||0);
-    const nm={arudha:L('ಆರೂಢ','Arudha'),lagna:L('ಉದಯ ಲಗ್ನ','Udaya lagna'),navamsa:L('ನವಾಂಶ ಲಗ್ನ','Navamsa lagna'),chatra:L('ಛತ್ರ ರಾಶಿ','Chatra rasi'),janma:L('ಜನ್ಮ ರಾಶಿ','Janma rasi')};
+    const J=prashJudge(j,PS.rasi,+localStorage.getItem('myrasi')||0,PS.sp||0);
+    const nm={arudha:L('ಆರೂಢ','Arudha'),lagna:L('ಉದಯ ಲಗ್ನ','Udaya lagna'),navamsa:L('ನವಾಂಶ ಲಗ್ನ','Navamsa lagna'),chatra:L('ಛತ್ರ ರಾಶಿ','Chatra rasi'),sprisht:L('ಮುಟ್ಟಿದ ಅಂಗದ ರಾಶಿ','Sign of the body part touched'),janma:L('ಜನ್ಮ ರಾಶಿ','Janma rasi')};
     const lab=v=>v>0?L('ಬಲಿಷ್ಠ (ಶುಭ ಗ್ರಹ ಸಂಬಂಧ)','Strong (benefic influence)'):v<0?L('ದುರ್ಬಲ (ಅಶುಭ ಗ್ರಹ ಸಂಬಂಧ)','Weak (malefic influence)'):L('ಸಮ','Neutral');
     const tot=J.out.reduce((a,x)=>a+Math.sign(x.v),0);
     const lean=tot>0?L('ಒಟ್ಟಾರೆ ಅನುಕೂಲ','Overall supportive'):tot<0?L('ಒಟ್ಟಾರೆ ಎಚ್ಚರ ಅಗತ್ಯ','Overall needs care'):L('ಮಿಶ್ರ','Mixed');
