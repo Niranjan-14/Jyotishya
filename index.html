@@ -2597,6 +2597,13 @@ function prashBody(el){
   const topics=[['general',L('ಸಾಮಾನ್ಯ','General')],['marriage',L('ವಿವಾಹ','Marriage')],['job',L('ಉದ್ಯೋಗ','Job')],['property',L('ಆಸ್ತಿ, ಮನೆ','Property')],['travel',L('ಪ್ರಯಾಣ','Travel')],['lost',L('ಕಳೆದುಹೋದ ವಸ್ತು','Lost item')],['child',L('ಸಂತಾನ','Children')]];
   const rs=RASIS[K];
   el.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${L('ಅಷ್ಟಮಂಗಲ ಪ್ರಶ್ನೆ','Ashtamangala Prashna')}</h3>
+  <details style="margin:8px 0"><summary style="cursor:pointer;font-size:14px"><b>${L('ಬಳಸುವ ಕ್ರಮ','How to use')}</b></summary><ol style="margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.55">
+   <li>${L('ವಿಷಯ ಆರಿಸಿ. ಒಂದು ಬಾರಿಗೆ ಒಂದೇ ಪ್ರಶ್ನೆ.','Pick the topic. Ask only one question at a time.')}</li>
+   <li>${L('ಪ್ರಶ್ನೆಯನ್ನು ಮನಸ್ಸಿನಲ್ಲಿ ಇಟ್ಟುಕೊಂಡು ಯಾವುದೇ ಆಲೋಚನೆ ಇಲ್ಲದೆ ಒಂದು ರಾಶಿಯನ್ನು ಒತ್ತಿ (ಆರೂಢ ರಾಶಿ).','Hold the question in mind and tap one rasi without overthinking (the Arudha rasi).')}</li>
+   <li>${L('ಕವಡೆಗಳನ್ನು ಮೂರು ರಾಶಿ ಮಾಡಿ ಎಣಿಕೆ ನಮೂದಿಸಿ, ಇಲ್ಲವೇ "ಕವಡೆ ಚೆಲ್ಲಿ" ಒತ್ತಿ.','Count the cowries in three heaps and enter them, or tap "Draw cowries".')}</li>
+   <li>${L('ಪ್ರಶ್ನೆ ಕೇಳುತ್ತಿರುವ ಸ್ಥಳ ಆರಿಸಿ, ನಂತರ "ಫಲ ನೋಡಿ".','Choose the place where you are asking, then tap "Read".')}</li>
+   <li>${L('ಬೆಸ ಅಂಕೆ ಶುಭ, ಸಮ ಅಂಕೆ ಅಶುಭ. ಭವಿಷ್ಯದ (ಒಂದರ) ಅಂಕೆ ಪ್ರಶ್ನೆ ಸೂಚಿಸುವ ದಿಕ್ಕು. ಕೆಳಗಿನ ಪ್ರಶ್ನ ಕುಂಡಲಿ ರಾಶಿಗಳ ಬಲ ತೋರಿಸುತ್ತದೆ.','Odd digits are favourable, even digits unfavourable. The units digit shows where the question points. The Prashna chart below shows the strength of the key rasis.')}</li>
+   <li>${L('ಅದೇ ಪ್ರಶ್ನೆಯನ್ನು ಮತ್ತೆ ಮತ್ತೆ ಕೇಳಬೇಡಿ. ಇದು ಪ್ರವೃತ್ತಿ ಸೂಚನೆ, ಪುರೋಹಿತರ ವಿವೇಚನೆಯೊಂದಿಗೆ ಬಳಸಿ.','Do not ask the same question again and again. It shows a tendency; use it with your purohit\'s judgement.')}</li></ol></details>
   <div class="mute" style="font-size:13px">${L('ಮನಸ್ಸಿನಲ್ಲಿ ಪ್ರಶ್ನೆಯನ್ನು ಧ್ಯಾನಿಸಿ. ಚಕ್ರದಲ್ಲಿ ಒಂದು ರಾಶಿಯಲ್ಲಿ ಸ್ವರ್ಣ ಇಡಿ (ಆರೂಢ ರಾಶಿ). ನಂತರ ಮೂರು ರಾಶಿ ಕವಡೆಗಳನ್ನು ಎಣಿಸಿ.','Hold your question in mind. Place the gold piece on a rasi of the chakra (the Arudha rasi). Then count the three heaps of cowries.')}</div>
   <label style="display:block;margin-top:10px;font-size:13px">${L('ವಿಷಯ','Topic')}</label>
   <select id="pTopic" style="width:100%;padding:8px;border-radius:10px">${topics.map(([k,n])=>`<option value="${k}" ${PS.topic===k?'selected':''}>${n}</option>`).join('')}</select>
