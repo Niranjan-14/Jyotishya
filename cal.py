@@ -27,12 +27,10 @@ FESTIVALS = {
     (6, 1): ("Navaratri begins", "ನವರಾತ್ರಿ ಆರಂಭ"),
     (6, 9): ("Maha Navami (Ayudha Puja)", "ಮಹಾನವಮಿ / ಆಯುಧ ಪೂಜೆ"),
     (6, 10): ("Vijayadashami", "ವಿಜಯದಶಮಿ"),
-    (6, 29): ("Naraka Chaturdashi", "ನರಕ ಚತುರ್ದಶಿ"),
     (7, 1): ("Bali Padyami", "ಬಲಿಪಾಡ್ಯಮಿ"),
     (7, 15): ("Karthika Purnima", "ಕಾರ್ತಿಕ ಪೂರ್ಣಿಮೆ"),
     (8, 11): ("Vaikuntha Ekadashi", "ವೈಕುಂಠ ಏಕಾದಶಿ"),
     (10, 7): ("Ratha Saptami", "ರಥ ಸಪ್ತಮಿ"),
-    (11, 15): ("Holi (Kamadahana)", "ಹೋಳಿ / ಕಾಮದಹನ"),
 }
 
 
@@ -152,6 +150,76 @@ def _ekadashi_tags(day: date, tnum: int, lat, lon, tz_name, kn, system):
     return out
 
 
+def _chandrodaya_chaturdashi(day, lat, lon, tz_name, system):
+    """Tithi number at the moonrise that falls before sunrise of `day` (Krishna Chaturdashi moon rises in the small hours)."""
+    tz = ZoneInfo(tz_name)
+    mr = A.moonrise_moonset(day, lat, lon, tz)["rise"]
+    sr, _ = A.sunrise_sunset(day, lat, lon, tz)
+    if mr is None or mr > sr:
+        return None
+    return _tithi_at(mr, system)
+
+
+def _naraka_tag(day, lat, lon, tz_name, kn, system):
+    """Naraka Chaturdashi (Dharma Sindhu, Ashwina Krishna Chaturdashi): oil bath on the day Chaturdashi is present at
+    moonrise (chandrodaya, before sunrise); if both days have it, the first; if neither, the day with Chaturdashi at sunrise."""
+    f = lambda d: _chandrodaya_chaturdashi(d, lat, lon, tz_name, system) == 29
+    pick = False
+    if f(day) and not f(day - timedelta(days=1)):
+        pick = True
+    elif not f(day) and not f(day - timedelta(days=1)) and not f(day + timedelta(days=1)):
+        pick = _sun_tithi(day, lat, lon, tz_name, system) == 29
+    if not pick:
+        return []
+    d = _day(day, lat, lon, tz_name, system)
+    if d["adhika_masa"] or _masa_index(d["masa"]) != 6:
+        return []
+    return [{"type": "festival", "name": "ನರಕ ಚತುರ್ದಶಿ" if kn else "Naraka Chaturdashi", "rule": "chandrodaya", "approx": False,
+             "note": ("ಚಂದ್ರೋದಯದಲ್ಲಿ ಚತುರ್ದಶಿ ಇರುವ ದಿನ ಅಭ್ಯಂಗಸ್ನಾನ (ಅರುಣೋದಯ ಸಮಯ)." if kn
+                      else "Oil bath (abhyanga snana) at moonrise/arunodaya on the day Chaturdashi is present then.")}]
+
+
+def _is_vishti(jd, system):
+    el = SS.elongation(jd) if system == "ontikoppal" else A.elongation(jd)
+    n = int(el // 6)
+    return 1 <= n <= 56 and (n - 1) % 7 == 6
+
+
+def _holi_tag(day, lat, lon, tz_name, kn, system):
+    """Holika Dahana (Dharma Sindhu): Phalguna Purnima present in pradosha (sunset + 3 muhurtas = 2h24m), free of Bhadra.
+    If both days touch pradosha, the later; if only one, that day; if neither, the first day (Purnima at sunset)."""
+    tz = ZoneInfo(tz_name)
+
+    def pr(d):
+        _, ss = A.sunrise_sunset(d, lat, lon, tz)
+        a, b = _tithi_at(ss, system), _tithi_at(ss + 2.4 / 24, system)
+        return ss, (a == 15 or b == 15)
+    ss0, c0 = pr(day)
+    _, cp = pr(day - timedelta(days=1))
+    _, cn = pr(day + timedelta(days=1))
+    pick = False
+    if c0:
+        pick = not cn if True else False
+        if cn:           # both days: later day
+            pick = False
+        if cp:           # this is the later of two days
+            pick = True
+    elif not cp and not cn:
+        pick = _tithi_at(ss0, system) == 15
+    if not pick:
+        return []
+    d = _day(day, lat, lon, tz_name, system)
+    if d["adhika_masa"] or _masa_index(d["masa"]) != 11:
+        return []
+    bh = _is_vishti(ss0 + 0.5 / 24, system) or _is_vishti(ss0 + 2.4 / 24, system)
+    note = None
+    if bh:
+        note = ("ಪ್ರದೋಷದಲ್ಲಿ ಭದ್ರೆ ಇದೆ: ಭದ್ರೆಯ ಮುಖವನ್ನು ಬಿಟ್ಟು ಅಥವಾ ಭದ್ರೆ ಮುಗಿದ ಮೇಲೆ ಹೋಳಿಕಾ ದಹನ." if kn
+                else "Bhadra falls in pradosha: light Holika after Bhadra ends (avoid Bhadra's mukha).")
+    return [{"type": "festival", "name": "ಹೋಳಿ / ಕಾಮದಹನ" if kn else "Holi (Holika Dahana)", "rule": "pradosha",
+             "approx": False, "note": note}]
+
+
 def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
     d = _day(day, lat, lon, tz_name, system)
     t = d["tithi"][0]
@@ -182,6 +250,8 @@ def day_card(day: date, lat, lon, tz_name, lang="en", system="ontikoppal"):
                              "rule": kind, "approx": False})
     k = (tnum - 1) % 15 + 1
     tags.extend(_ekadashi_tags(day, tnum, lat, lon, tz_name, kn, system))
+    tags.extend(_naraka_tag(day, lat, lon, tz_name, kn, system))
+    tags.extend(_holi_tag(day, lat, lon, tz_name, kn, system))
     if tnum == 30:
         tags.append({"type": "amavasya", "name": "ಅಮಾವಾಸ್ಯೆ" if kn else "Amavasya"})
     if tnum == 15:
