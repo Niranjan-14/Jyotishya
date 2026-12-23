@@ -1498,7 +1498,7 @@ function matchView(j){
    <h3>${L('ವಧು–ವರರ ವಿವರ','Details of bride and groom')}</h3>
    <table class="pd-t cp"><tr><th></th><th>${bn}</th><th>${gn}</th></tr>${pdrows.map(r=>`<tr><td class="k">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
    <h3>${L('ಒಂಟಿಕೊಪ್ಪಲ್ ವಿವಾಹ ಘಟಿತಾರ್ಥ ಗುಣ','Ontikoppal marriage guna table')}</h3>
-   <div class="pd-book"><div class="pd-bigl" style="color:${lb.ok?'#2e7d4f':'#b3261e'}">${lb.total} / 36</div><div><b>${lb.band}</b><br>${lb.bride_slot.join(' / ')} ✕ ${lb.groom_slot.join(' / ')}<br><span class="pd-note">${L('ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ ಕೋಷ್ಟಕ','Ghatitartha Chandrika table')}</span></div></div>
+   <div class="pd-book"><div class="pd-bigl" style="color:${lb.ok?'#2e7d4f':'#b3261e'}">${lb.total} / 36</div><div><b>${lb.band}</b><br>${lb.bride_slot.join(' / ')} ✕ ${lb.groom_slot.join(' / ')}<br><span class="pd-note">${L('ಘಟಿತಾರ್ಥ ರತ್ನಾಕರ ಕೋಷ್ಟಕ','Ghatitartha Ratnakara table')}</span></div></div>
    <h3>${L('ದೋಷ ಪರಿಶೀಲನೆ ಮತ್ತು ಪರಿಹಾರ','Dosha check and cancellations')}</h3>
    <table class="pd-t">${f.doshas.map(x=>`<tr><td class="k">${x.name}</td><td style="width:24mm"><span class="pd-pill ${dstP[x.status][0]}">${dstP[x.status][1]}</span></td><td>${x.text}</td></tr>`).join('')}</table>
    <h3>${L('ದಶಕೂಟ (ದಕ್ಷಿಣ ಭಾರತ ಪೊರುತ್ತಂ)','Dashakoota (South Indian poruthams)')}</h3>

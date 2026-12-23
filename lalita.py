@@ -42,7 +42,7 @@ def book(bride_moon: float, groom_moon: float, lang="en"):
     i, j = gunagrid.slot(bride_moon), gunagrid.slot(groom_moon)
     kn = lang == "kn"
     p = parts(i, j)
-    printed = D.G[i][j]
+    printed = gunagrid.GRID[i][j]   # total from the Ratnakara / Ontikoppal table (verified against the scanned book)
     rows, pts = [], 0
     for k in ORDER:
         nm = NAMES[k]
@@ -54,8 +54,9 @@ def book(bride_moon: float, groom_moon: float, lang="en"):
     total = printed
     note = None
     if pts != printed:
-        note = ("ಪುಸ್ತಕದಲ್ಲಿ ಮುದ್ರಿತ ಒಟ್ಟು ಮತ್ತು ಅದರ ಸಾಲುಗಳ ಮೊತ್ತ ಬೇರೆ ಬೇರೆ (ಪುಸ್ತಕದ ಮುದ್ರಣ ವ್ಯತ್ಯಾಸ)." if kn else
-                "The book's own printed total and the sum of its rows differ for this pair (a discrepancy in the printed book).")
+        note = ("ಒಟ್ಟು ಗುಣ ಪಂಚಾಂಗ (ರತ್ನಾಕರ) ಕೋಷ್ಟಕದಿಂದ; ಕೆಳಗಿನ ಕೂಟಗಳ ಸಾಲುಗಳು ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆಯಿಂದ ಬಂದಿದ್ದು ಈ ಜೋಡಿಗೆ ಒಟ್ಟಿಗೆ ಹೊಂದದಿರಬಹುದು."
+                if kn else
+                "The total is from the panchanga (Ratnakara) table; the koota rows below follow the Chandrika and may not add up to it for this pair.")
     sat = sum(1 for r in rows if (r["points"] or 0) > 0 or r["mark"])
     ok = total >= 18
     if total > 24:

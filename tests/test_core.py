@@ -36,3 +36,15 @@ def test_ashtakoota_bounds_and_symmetric_nadi():
             r = M.ashtakoota(M.moon_from_nakshatra(a, 1), M.moon_from_nakshatra(b, 1))
             total = r["total"] if "total" in r else sum(e["got"] for e in r["koots"])
             assert 0 <= total <= 36
+
+
+def test_guna_totals_match_ratnakara_book():
+    """Totals read by eye from the scanned Ghatitartha Ratnakara (bride, groom, total)."""
+    import gunagrid, lalita, match
+    cases = [((1, 1), (1, 1), 25), ((1, 1), (3, 1), 28), ((1, 1), (7, 4), 21), ((1, 1), (8, 1), 32),
+             ((1, 1), (9, 1), 28), ((3, 2), (1, 1), 27), ((3, 2), (3, 1), 29), ((6, 1), (23, 3), 19),
+             ((6, 1), (24, 1), 8), ((6, 1), (25, 1), 16)]
+    for b, g, tot in cases:
+        bm, gm = match.moon_from_nakshatra(*b), match.moon_from_nakshatra(*g)
+        assert gunagrid.lookup(bm, gm)["score"] == tot
+        assert lalita.book(bm, gm)["total"] == tot
