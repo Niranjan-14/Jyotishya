@@ -239,6 +239,29 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=No
         dash.append({"key": k, "name": p["name_kn"] if kn else p["name_en"], "meaning": MEAN_D[k][L], "ok": ok, "critical": p["weight"] == "critical", "text": txt})
     good = sum(1 for x in dash if x["ok"])
     crit = [x["name"] for x in dash if x["critical"] and not x["ok"]]
+    # ---- Dwadasha koota (12 kootas of the Ratnakara / Ontikoppal table) -- the headline count
+    DW = {  # key: (kn meaning, en meaning)
+        "dina": ("ದಂಪತಿಗಳ ಆರೋಗ್ಯ ಮತ್ತು ಕ್ಷೇಮ (ನಕ್ಷತ್ರ ಎಣಿಕೆ)", "Health and well-being of the couple (star count)"),
+        "gana": ("ಸ್ವಭಾವ ಹೊಂದಾಣಿಕೆ (ದೇವ, ಮನುಷ್ಯ, ರಾಕ್ಷಸ)", "Temperament (Deva, Manushya, Rakshasa)"),
+        "mahendra": ("ಸಂತಾನ ಮತ್ತು ವಂಶ ವೃದ್ಧಿ", "Progeny and growth of the family"),
+        "stri": ("ವಧುವಿನ ಸುಖ ಮತ್ತು ಸಮೃದ್ಧಿ (ಸ್ತ್ರೀದೀರ್ಘ)", "Lasting well-being and prosperity of the bride (Stri-deergha)"),
+        "yoni": ("ದಾಂಪತ್ಯದ ಸ್ವಾಭಾವಿಕ ಹೊಂದಾಣಿಕೆ", "Natural compatibility in married life"),
+        "rashi": ("ರಾಶಿ ಸಂಬಂಧ; ಕುಟುಂಬ ವೃದ್ಧಿ", "Relation of the signs; growth of the family"),
+        "graha": ("ರಾಶ್ಯಾಧಿಪತಿಗಳ ಮೈತ್ರಿ; ಮನಸ್ಸಿನ ಹೊಂದಾಣಿಕೆ", "Friendship of the sign lords; harmony of mind"),
+        "vashya": ("ಪರಸ್ಪರ ಆಕರ್ಷಣೆ ಮತ್ತು ಪ್ರಭಾವ", "Mutual attraction and influence"),
+        "rajju": ("ದಾಂಪತ್ಯದ ಸ್ಥಿರತೆ (ಅತ್ಯಂತ ಮುಖ್ಯ)", "Stability of the marriage (most important)"),
+        "vedha": ("ನಕ್ಷತ್ರ ವೇಧೆ ಇಲ್ಲದಿರುವುದು (ಅತ್ಯಂತ ಮುಖ್ಯ)", "Absence of star-vedha (most important)"),
+        "varna": ("ಆತ್ಮಿಕ ಮತ್ತು ಸಾಮಾಜಿಕ ಹೊಂದಾಣಿಕೆ", "Spiritual and social fit"),
+        "nadi": ("ಆರೋಗ್ಯ ಮತ್ತು ಸಂತಾನದ ಹೊಂದಾಣಿಕೆ", "Constitution and health of children"),
+    }
+    dwadasha = []
+    for k in (book["kootas"] if book else []):
+        ok = (k["points"] or 0) > 0 if k["points"] is not None else bool(k["mark"])
+        txt = ((f"ಗುಣ {k['points']} / {k['max']}" if kn else f"{k['points']} of {k['max']} points") if k["points"] is not None
+               else (("ಕೂಟ ಹೊಂದಿದೆ" if ok else "ಕೂಟ ಹೊಂದಿಲ್ಲ") if kn else ("koota satisfied" if ok else "koota not satisfied")))
+        dwadasha.append({"key": k["key"], "name": k["name"], "meaning": DW[k["key"]][0 if kn else 1], "ok": ok,
+                         "critical": k["key"] in ("rajju", "vedha"), "text": txt})
+    matched12 = book["satisfied"] if book else sum(1 for x in dwadasha if x["ok"])
     if tv["ok"]:
         crit = []          # the book's own table is the authority: this pair is marked shubha
 
@@ -254,12 +277,12 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=No
         weak = [x["name"] for x in ash if x["band"] == "zero"]
     lines = []
     if book:
-        lines.append((f"ಗುಣ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ): {total:g} / 36 ({book['band']}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು." if kn else
-                      f"Guna (Ghatitartha Chandrika): {total:g} / 36 ({book['band']}). A minimum of 18 is needed."))
+        lines.append((f"ಗುಣ (ಘಟಿತಾರ್ಥ ರತ್ನಾಕರ): {total:g} / 36 ({book['band']}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು." if kn else
+                      f"Guna (Ghatitartha Ratnakara): {total:g} / 36 ({book['band']}). A minimum of 18 is needed."))
     else:
       lines.append((f"ಅಷ್ಟಕೂಟ: {total:g} / 36 ({'ಅತ್ಯುತ್ತಮ' if total >= 33 else 'ಉತ್ತಮ' if total >= 25 else 'ಮಧ್ಯಮ (ಒಪ್ಪಬಹುದು)' if total >= 18 else 'ಕಡಿಮೆ'}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು." if kn else
                     f"Ashtakoota: {total:g} / 36 ({a['verdict']}). A minimum of 18 is needed."))
-    lines.append((f"ದಶಕೂಟ: 10 ರಲ್ಲಿ {good} ಹೊಂದಾಣಿಕೆ." if kn else f"Dashakoota: {good} of 10 poruthams match."))
+    lines.append((f"ದ್ವಾದಶಕೂಟ: 12 ರಲ್ಲಿ {matched12} ಕೂಟ ಹೊಂದಿವೆ." if kn else f"Dwadasha koota: {matched12} of 12 kootas satisfied."))
     if strong:
         lines.append(("ಪೂರ್ಣ ಗುಣ ಪಡೆದ ಕೂಟಗಳು: " if kn else "Kootas with full points: ") + ", ".join(strong))
     if weak:
@@ -281,6 +304,6 @@ def build(bride_moon: float, groom_moon: float, lang="en", manglik=None, book=No
         grade, gtxt = "mid", ("ಮಧ್ಯಮ ಹೊಂದಾಣಿಕೆ: ಮೇಲಿನ ಸೂಚನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ." if kn else "A moderate match: review the points above.")
     else:
         grade, gtxt = "bad", ("ಗುಣ ಕಡಿಮೆ; ಶಿಫಾರಸು ಇಲ್ಲ." if kn else "Too few points; not recommended.")
-    return {"profile": profile, "ashtakoota": ash, "total": total, "verdict": a["verdict"], "doshas": dos, "dashakoota": dash,
-            "matched": good, "crit": bool(crit), "unresolved": unresolved, "summary": {"lines": lines, "grade": grade, "text": gtxt},
+    return {"profile": profile, "ashtakoota": ash, "total": total, "verdict": a["verdict"], "doshas": dos, "dashakoota": dash, "dwadasha": dwadasha,
+            "matched": good, "matched12": matched12, "crit": bool(crit), "unresolved": unresolved, "summary": {"lines": lines, "grade": grade, "text": gtxt},
             "bride_head": f"{pb['nak']} · {pb['rasi']}", "groom_head": f"{pg['nak']} · {pg['rasi']}"}

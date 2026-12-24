@@ -414,13 +414,13 @@ def post_match(r: MatchReq):
     consult = bool(problems) or low
     if kn:
         bk = "ಕನಿಷ್ಠ ಮಿತಿ" if bsc == 18 else ("ಮಿತಿಗಿಂತ ಹೆಚ್ಚು" if bsc > 18 else "ಮಿತಿಗಿಂತ ಕಡಿಮೆ")
-        t = (f"ಗುಣ {bsc}/36 ({bk}); ದಶಕೂಟ {f['matched']}/10. ")
+        t = (f"ಗುಣ {bsc}/36 ({bk}); ದ್ವಾದಶಕೂಟ {f['matched12']}/12. ")
         t += ("ಗಮನಿಸಬೇಕಾದದ್ದು: " + "; ".join(problems) + ". " if problems else "ರಜ್ಜು, ವೇಧ, ನಾಡಿ, ಭಕೂಟ ಮತ್ತು ಕುಜ ದೋಷದಲ್ಲಿ ಪರಿಹಾರವಾಗದ ದೋಷ ಕಂಡುಬಂದಿಲ್ಲ. ")
         t += "ಗುಣ ಸಂಖ್ಯೆಗಿಂತ ರಜ್ಜು, ವೇಧ, ನಾಡಿ, ಕುಜ ದೋಷ ಹೆಚ್ಚು ಮುಖ್ಯ."
         head = "ಪುರೋಹಿತರ ಸಲಹೆ ಪಡೆಯಿರಿ" if consult else ("ಶುಭ ಹೊಂದಾಣಿಕೆ" if bsc >= 25 else "ಒಪ್ಪಬಹುದಾದ (ಮಧ್ಯಮ) ಹೊಂದಾಣಿಕೆ")
     else:
         bk = "at the minimum" if bsc == 18 else ("above the minimum" if bsc > 18 else "below the minimum")
-        t = f"Guna {bsc}/36 ({bk}); Dashakoota {f['matched']}/10. "
+        t = f"Guna {bsc}/36 ({bk}); Dwadasha koota {f['matched12']}/12. "
         t += ("Points to note: " + "; ".join(problems) + ". " if problems else "No uncancelled dosha in Rajju, Vedha, Nadi, Bhakoot or Kuja. ")
         t += "Rajju, Vedha, Nadi and Kuja matter more than the total."
         head = "Consult a purohit" if consult else ("A favourable match" if bsc >= 25 else "An acceptable (moderate) match")
@@ -435,10 +435,10 @@ def post_match(r: MatchReq):
         grade = "good" if bsc >= 25 else "mid"
     if kn:
         gtxt = {"bad": "ಈ ಜೋಡಿಗೆ ಶಿಫಾರಸು ಇಲ್ಲ; ಪುರೋಹಿತರ ಸಲಹೆ ಅಗತ್ಯ.", "mid": "ಮಧ್ಯಮ ಹೊಂದಾಣಿಕೆ: ಕೆಳಗಿನ ಸೂಚನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.", "good": "ಹೊಂದಾಣಿಕೆ ಶುಭ."}[grade]
-        l0 = f"ಗುಣ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ): {bsc} / 36 ({bk}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು."
+        l0 = f"ಗುಣ (ಘಟಿತಾರ್ಥ ರತ್ನಾಕರ): {bsc} / 36 ({bk}). ಕನಿಷ್ಠ 18 ಗುಣ ಬೇಕು."
     else:
         gtxt = {"bad": "Not recommended as it stands; consult a purohit.", "mid": "A moderate match: review the points below.", "good": "A favourable match."}[grade]
-        l0 = f"Guna (Ghatitartha Chandrika): {bsc} / 36 ({bk}). A minimum of 18 is needed."
+        l0 = f"Guna (Ghatitartha Ratnakara): {bsc} / 36 ({bk}). A minimum of 18 is needed."
     f["summary"]["lines"] = [l0] + f["summary"]["lines"][1:]
     f["summary"]["grade"], f["summary"]["text"] = grade, gtxt
     out["bride_name"], out["groom_name"] = r.bride.name or "", r.groom.name or ""

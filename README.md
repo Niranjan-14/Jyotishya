@@ -6,7 +6,7 @@ FastAPI + Swiss Ephemeris backend, installable mobile web app (PWA), Play Store 
 - Daily panchanga: tithi, nakshatra (+pada), yoga, karana, vara, masa, samvatsara, ritu, ayana, end times with
   ghati, sunrise/sunset/moonrise/moonset, Rahu Kala, Yamaganda, Gulika, Abhijit, Brahma muhurta, Varjyam
 - Month calendar with ekadashi/amavasya/purnima/pradosha/sankranti and major festivals
-- Kundali milan: Ashtakoota (36 guna) and Dashakoota (10 porutham) + Manglik check
+- Kundali milan: Guna table (36) with the 12 kootas (Dwadasha koota) + Manglik check
 - Birth chart (rasi, South Indian layout), navamsa, Vimshottari dasha
 - Indicative muhurta finder (marriage, griha pravesha, upanayana, vehicle)
 

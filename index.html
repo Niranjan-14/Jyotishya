@@ -360,7 +360,7 @@ const T={
   good:"Auspicious",bad:"Inauspicious",masa:"Masa",samvat:"Samvatsara",saka:"Shaka",ritu:"Ritu",ayana:"Ayana",
   adhika:"Adhika masa",sunrasi:"Sun rasi",moonrasi:"Moon rasi",conv:"Lahiri ayanamsa · Drik ganita · sunrise = upper limb",
   bride:"Bride",groom:"Groom",byStar:"By birth star",byBirth:"By birth details",star:"Janma nakshatra",pada:"Pada",
-  date:"Date",time:"Time (24h)",calc:"Calculate",ashta:"Ashtakoota (36 guna)",dasha:"Dashakoota (10 poruthams)",
+  date:"Date",time:"Time (24h)",calc:"Calculate",ashta:"Ashtakoota (36 guna)",dasha:"Dwadasha koota (12 kootas)",
   manglik:"Kuja dosha (Manglik)",verdict:"Verdict",total:"Total",matched:"matched",yes:"Yes",no:"No",
   lagna:"Lagna",planets:"Planets",house:"House",dashaT:"Vimshottari Dasha",balance:"Dasha balance at birth",yrs:"yrs",
   event:"Event",from:"From",to:"To",find:"Find days",none:"No days matched in this range.",
@@ -405,7 +405,7 @@ const T={
   good:"ಶುಭ",bad:"ಅಶುಭ",masa:"ಮಾಸ",samvat:"ಸಂವತ್ಸರ",saka:"ಶಕ",ritu:"ಋತು",ayana:"ಅಯನ",
   adhika:"ಅಧಿಕ ಮಾಸ",sunrasi:"ಸೂರ್ಯ ರಾಶಿ",moonrasi:"ಚಂದ್ರ ರಾಶಿ",conv:"ಲಾಹಿರಿ ಅಯನಾಂಶ · ದೃಕ್ ಗಣಿತ · ಉದಯ = ಸೂರ್ಯ ಬಿಂಬದ ಮೇಲ್ಭಾಗ",
   bride:"ವಧು",groom:"ವರ",byStar:"ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ",byBirth:"ಜನ್ಮ ವಿವರದಿಂದ",star:"ಜನ್ಮ ನಕ್ಷತ್ರ",pada:"ಪಾದ",
-  date:"ದಿನಾಂಕ",time:"ಸಮಯ (24 ಗಂ)",calc:"ಲೆಕ್ಕ ಹಾಕಿ",ashta:"ಅಷ್ಟಕೂಟ (36 ಗುಣ)",dasha:"ದಶಕೂಟ (10 ಪೊರುತ್ತಂ)",
+  date:"ದಿನಾಂಕ",time:"ಸಮಯ (24 ಗಂ)",calc:"ಲೆಕ್ಕ ಹಾಕಿ",ashta:"ಅಷ್ಟಕೂಟ (36 ಗುಣ)",dasha:"ದ್ವಾದಶಕೂಟ (12 ಕೂಟ)",
   manglik:"ಕುಜ ದೋಷ",verdict:"ಫಲಿತಾಂಶ",total:"ಒಟ್ಟು",matched:"ಹೊಂದಾಣಿಕೆ",yes:"ಹೌದು",no:"ಇಲ್ಲ",
   lagna:"ಲಗ್ನ",planets:"ಗ್ರಹಗಳು",house:"ಭಾವ",dashaT:"ವಿಂಶೋತ್ತರಿ ದಶಾ",balance:"ಜನನ ಕಾಲದ ದಶಾ ಶಿಲ್ಕು",yrs:"ವರ್ಷ",
   event:"ಕಾರ್ಯ",from:"ಇಂದ",to:"ವರೆಗೆ",find:"ದಿನಗಳನ್ನು ಹುಡುಕಿ",none:"ಈ ಅವಧಿಯಲ್ಲಿ ಯಾವ ದಿನವೂ ಸಿಗಲಿಲ್ಲ.",
@@ -1454,8 +1454,8 @@ function matchView(j){
    <div class="card" style="border-left:6px solid var(--${j.verdict.consult?'bad':'ok'})"><h2>${L('ಅಂತಿಮ ಅಭಿಪ್ರಾಯ','Final opinion')}</h2>
      <p style="font-size:18px;font-weight:700;margin:4px 0 6px;color:var(--${j.verdict.consult?'bad':'ok'})">${j.verdict.head}</p><div class="pt">${j.verdict.text}</div></div>
    <div class="card" style="border-left:6px solid var(--${gcol})"><h2>${L('ಒಟ್ಟು ಫಲಿತಾಂಶ','Overall result')}</h2>
-     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center"><div><div class="score" style="color:var(--${lb.ok?'ok':'bad'})">${lb.total}<small> / 36</small></div><div class="mute">${L('ಗುಣ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ ಕೋಷ್ಟಕ)','Guna (Ghatitartha Chandrika table)')}</div><b style="font-size:14px">${lb.band}</b></div>
-       <div><div class="score">${f.matched}<small> / 10</small></div><div class="mute">${L('ದಶಕೂಟ','Dashakoota')}</div></div></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center"><div><div class="score" style="color:var(--${lb.ok?'ok':'bad'})">${lb.total}<small> / 36</small></div><div class="mute">${L('ಗುಣ (ಘಟಿತಾರ್ಥ ರತ್ನಾಕರ ಕೋಷ್ಟಕ)','Guna (Ghatitartha Ratnakara table)')}</div><b style="font-size:14px">${lb.band}</b></div>
+       <div><div class="score">${f.matched12}<small> / 12</small></div><div class="mute">${L('ದ್ವಾದಶಕೂಟ','Dwadasha koota')}</div></div></div>
      <p style="font-size:17px;font-weight:700;margin:10px 0 6px;color:var(--${gcol})">${f.summary.text}</p>
      ${f.summary.lines.map(x=>`<div class="pt">• ${x}</div>`).join('')}</div>`;
   const bi=j.births||{},B=bi.bride,G=bi.groom,mth=x=>x?(x.method==='ontikoppal'?L('ಒಂಟಿಕೊಪ್ಪಲ್','Ontikoppal'):L('ದೃಕ್ (ನಿಖರ)','Drik (exact)')):'—';
@@ -1463,7 +1463,7 @@ function matchView(j){
   const birthRows=(B||G)?brow(L('ಜನ್ಮ ದಿನಾಂಕ','Birth date'),x=>x.date)+brow(L('ಜನ್ಮ ಸಮಯ','Birth time'),x=>x.time)+brow(L('ಜನ್ಮ ಸ್ಥಳ','Birth place'),x=>x.place)+brow(L('ಲಗ್ನ','Lagna'),x=>x.lagna)+brow(L('ಲೆಕ್ಕ ವಿಧಾನ','Method'),mth):'';
   const prof=`<div class="card"><h2>${L('ವಧು–ವರರ ವಿವರ','Bride and groom details')}</h2><table class="tbl"><tr><th></th><th>${bn}</th><th>${gn}</th></tr>${birthRows}
     ${f.profile.map(r=>`<tr><td><b>${r.label}</b></td><td>${r.bride}</td><td>${r.groom}</td></tr>`).join('')}</table></div>`;
-  const ash=`<div class="card"><h2>${L('ಕೂಟವಾರು ಗುಣ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ)','Guna by koota (Ghatitartha Chandrika)')}</h2>
+  const ash=`<div class="card"><h2>${L('ಕೂಟವಾರು ಗುಣ (ಘಟಿತಾರ್ಥ ರತ್ನಾಕರ)','Guna by koota (Ghatitartha Ratnakara)')}</h2>
     <div class="mute" style="margin-bottom:6px">${lb.bride_slot.join(' / ')} ✕ ${lb.groom_slot.join(' / ')}</div>
     <table class="tbl"><tr><th>${L('ಕೂಟ','Koota')}</th><th style="text-align:right">${L('ಗುಣ','Points')}</th></tr>
     ${lb.kootas.map(k=>`<tr><td>${k.name}</td><td style="text-align:right">${k.points!==null?`<b>${k.points}</b> <span class="mute">/ ${k.max}</span>`:(k.mark?'<b style="color:var(--ok)">+</b>':'<span class="mute">—</span>')}</td></tr>`).join('')}
@@ -1472,8 +1472,8 @@ function matchView(j){
     ${lb.note?`<div class="note">${lb.note}</div>`:''}</div>`;
   const dos=`<div class="card"><h2>${L('ದೋಷ ಪರಿಶೀಲನೆ ಮತ್ತು ಪರಿಹಾರ','Dosha check and cancellations')}</h2>
     ${f.doshas.map(x=>`<div class="kv" style="flex-direction:column;gap:2px"><span><b>${x.name}</b> <span class="pill ${dst[x.status][0]}">${dst[x.status][1]}</span></span><span class="mute" style="max-width:none">${x.text}</span></div>`).join('')}</div>`;
-  const dash=`<div class="card"><h2>${L('ದಶಕೂಟ (ದಕ್ಷಿಣ ಭಾರತ ಪೊರುತ್ತಂ) ವಿವರ','Dashakoota (South Indian poruthams) in detail')}</h2>
-    ${f.dashakoota.map(x=>`<div class="slot ${x.ok?'f':'e'}" style="display:block"><div class="kh"><span class="nm" style="font-size:16px">${x.name}${x.critical?' ★':''}</span><span class="pill ${x.ok?'f':'e'}">${x.ok?L('ಹೊಂದಿದೆ','Matches'):L('ಹೊಂದಿಲ್ಲ','No match')}</span></div>
+  const dash=`<div class="card"><h2>${L('ದ್ವಾದಶಕೂಟ ವಿವರ (12 ಕೂಟ)','Dwadasha koota in detail (12 kootas)')}</h2>
+    ${f.dwadasha.map(x=>`<div class="slot ${x.ok?'f':'e'}" style="display:block"><div class="kh"><span class="nm" style="font-size:16px">${x.name}${x.critical?' ★':''}</span><span class="pill ${x.ok?'f':'e'}">${x.ok?L('ಹೊಂದಿದೆ','Matches'):L('ಹೊಂದಿಲ್ಲ','No match')}</span></div>
       <span class="ds">${x.meaning}</span><span class="ds" style="color:var(--ink)">${x.text}</span></div>`).join('')}<div class="note">★ ${L('ರಜ್ಜು ಮತ್ತು ವೇಧ ಶಾಸ್ತ್ರದಲ್ಲಿ ಅತ್ಯಂತ ಮುಖ್ಯ.','Rajju and Vedha matter most in the texts.')}</div></div>`;
   const book=`<div class="card" style="text-align:center;border:2px solid var(--${bg.ok?'ok':'bad'})"><div class="mute">${t('bookG')}</div><div class="score">${bg.score} / 36</div><b>${bg.verdict}</b>
     <div class="mute">${bg.bride_slot.join(' / ')} ✕ ${bg.groom_slot.join(' / ')}</div><div class="note">${t('bookGn')}</div></div>`;
@@ -1494,20 +1494,20 @@ function matchView(j){
    <div class="pd-couple">${pdp(L('ವಧು','Bride'),B)}<div class="pd-amp">&amp;</div>${pdp(L('ವರ','Groom'),G)}</div>
    <div class="pd-verdict" style="border-color:${vc}"><div class="pd-vl"><div class="pd-vh" style="color:${vc}">${j.verdict.head}</div><div class="pd-vt">${j.verdict.text}</div></div>
      <div class="pd-sc"><div class="pd-big" style="color:${bg.ok?'#2e7d4f':'#b3261e'}">${bg.score}<small>/36</small></div><div class="pd-cap">${L('ಪಂಚಾಂಗ ಗುಣ','Panchanga guna')}</div></div>
-     <div class="pd-sc"><div class="pd-big">${f.matched}<small>/10</small></div><div class="pd-cap">${L('ದಶಕೂಟ','Dashakoota')}</div></div></div>
+     <div class="pd-sc"><div class="pd-big">${f.matched12}<small>/12</small></div><div class="pd-cap">${L('ದ್ವಾದಶಕೂಟ','Dwadasha koota')}</div></div></div>
    <h3>${L('ವಧು–ವರರ ವಿವರ','Details of bride and groom')}</h3>
    <table class="pd-t cp"><tr><th></th><th>${bn}</th><th>${gn}</th></tr>${pdrows.map(r=>`<tr><td class="k">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
    <h3>${L('ಒಂಟಿಕೊಪ್ಪಲ್ ವಿವಾಹ ಘಟಿತಾರ್ಥ ಗುಣ','Ontikoppal marriage guna table')}</h3>
    <div class="pd-book"><div class="pd-bigl" style="color:${lb.ok?'#2e7d4f':'#b3261e'}">${lb.total} / 36</div><div><b>${lb.band}</b><br>${lb.bride_slot.join(' / ')} ✕ ${lb.groom_slot.join(' / ')}<br><span class="pd-note">${L('ಘಟಿತಾರ್ಥ ರತ್ನಾಕರ ಕೋಷ್ಟಕ','Ghatitartha Ratnakara table')}</span></div></div>
    <h3>${L('ದೋಷ ಪರಿಶೀಲನೆ ಮತ್ತು ಪರಿಹಾರ','Dosha check and cancellations')}</h3>
    <table class="pd-t">${f.doshas.map(x=>`<tr><td class="k">${x.name}</td><td style="width:24mm"><span class="pd-pill ${dstP[x.status][0]}">${dstP[x.status][1]}</span></td><td>${x.text}</td></tr>`).join('')}</table>
-   <h3>${L('ದಶಕೂಟ (ದಕ್ಷಿಣ ಭಾರತ ಪೊರುತ್ತಂ)','Dashakoota (South Indian poruthams)')}</h3>
+   <h3>${L('ದ್ವಾದಶಕೂಟ (12 ಕೂಟ)','Dwadasha koota (12 kootas)')}</h3>
    <table class="pd-t"><tr><th>${L('ಪೊರುತ್ತಂ','Porutham')}</th><th>${L('ಫಲ','Result')}</th><th>${L('ವಿವರ','Detail')}</th></tr>
-   ${f.dashakoota.map(x=>`<tr><td class="k">${x.name}${x.critical?' ★':''}<div class="pd-note">${x.meaning}</div></td><td style="width:24mm">${pdPill(x.ok,L('ಹೊಂದಿದೆ','Matches'),L('ಹೊಂದಿಲ್ಲ','No match'))}</td><td>${x.text}</td></tr>`).join('')}</table>
+   ${f.dwadasha.map(x=>`<tr><td class="k">${x.name}${x.critical?' ★':''}<div class="pd-note">${x.meaning}</div></td><td style="width:24mm">${pdPill(x.ok,L('ಹೊಂದಿದೆ','Matches'),L('ಹೊಂದಿಲ್ಲ','No match'))}</td><td>${x.text}</td></tr>`).join('')}</table>
    <div class="pd-note">★ ${L('ರಜ್ಜು ಮತ್ತು ವೇಧ ಶಾಸ್ತ್ರದಲ್ಲಿ ಅತ್ಯಂತ ಮುಖ್ಯ.','Rajju and Vedha matter most in the texts.')}</div>
    ${m?`<h3>${t('manglik')}</h3><table class="pd-t"><tr><th></th><th>${L('ದೋಷ','Dosha')}</th><th>${L('ಕುಜ ಸ್ಥಾನ','Mars')}</th><th>${L('ಪರಿಹಾರ','Cancellation')}</th></tr>${mgp}</table><div class="pd-line"><b>${t('verdict')}:</b> ${m.balanced?t('balanced'):t('unbalanced')}</div><div class="pd-note">${m.note}</div>`:''}
    ${j.same_star.length?`<h3>${t('sameS')}</h3>${j.same_star.map(x=>`<div class="pd-line">${x.ok===null?'•':x.ok?'✓':'✗'} ${x.text}</div>`).join('')}`:''}
-   <h3>${L('ಕೂಟವಾರು ಗುಣ (ಘಟಿತಾರ್ಥ ಚಂದ್ರಿಕೆ)','Guna by koota (Ghatitartha Chandrika)')}</h3>
+   <h3>${L('ಕೂಟವಾರು ಗುಣ (ಘಟಿತಾರ್ಥ ರತ್ನಾಕರ)','Guna by koota (Ghatitartha Ratnakara)')}</h3>
    <table class="pd-t"><tr><th>${L('ಕೂಟ','Koota')}</th><th style="width:24mm">${L('ಗುಣ','Points')}</th></tr>
    ${lb.kootas.map(k=>`<tr><td class="k">${k.name}</td><td style="white-space:nowrap">${k.points!==null?`<b>${k.points}</b> / ${k.max}`:(k.mark?'<b>+</b>':'—')}</td></tr>`).join('')}
    <tr class="pd-tot"><td>${L('ಒಟ್ಟು','Total')}: ${lb.kootas.filter(k=>k.points!==null).map(k=>k.points).join(' + ')}</td><td><b>${lb.sum} / 36</b></td></tr></table>
